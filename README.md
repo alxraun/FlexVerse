@@ -20,6 +20,8 @@ Opacity = Visible.Select(v => v ? 1f : 0f); // replaced with a computed dependen
 
 The same prop slot accepts any behavior: start with a static value, replace it with an animation or a computed at any moment — the engine transfers the state and re-subscribes consumers for you.
 
+https://github.com/user-attachments/assets/ff9be3d2-0941-4d7d-b25f-145b26e965be
+
 ## Example
 
 A counter: the value lives in `Behavior<int>`, the label and the button react on their own.
