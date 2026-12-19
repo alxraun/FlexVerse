@@ -17,7 +17,7 @@ namespace FlexVerse.Test.PropertyWeaver
     /// property, the emitted plus declared sources compile into a real fixture
     /// assembly on disk, and the real Fody ModuleWeaver redirects the
     /// auto-property accessors onto the emitted counterparts. Proves
-    /// M-WIDGET-EMITTER.REQ-003 end to end (no hand-written counterparts).
+    /// m-widget-emitter.setter-getter-counterparts end to end (no hand-written counterparts).
     /// </summary>
     public class EmitterWeaverIntegrationTests : IDisposable
     {

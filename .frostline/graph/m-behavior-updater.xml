@@ -1,35 +1,23 @@
 <!-- parents: @.frostline/graph/ss-runtime-services.xml -->
-<M-BEHAVIOR-UPDATER>
-  <Purpose>Global tick loop: drive subscribed behaviors each frame through a weak-reference list, with throttling support for time-sliced work.</Purpose>
+<m-behavior-updater>
+  <purpose>Global tick loop: drive subscribed behaviors each frame through a weak-reference list, with throttling support for time-sliced work.</purpose>
 
-  <Scope>
-    <SCP-IN-001>BehaviorUpdater: subscription list of weak references, per-frame tick.</SCP-IN-001>
-    <SCP-IN-002>Throttler: rate limiting helper.</SCP-IN-001>
-    <SCP-OUT-001>Ownership accounting — owned by M-BEHAVIOR-REGISTRY.</SCP-OUT-001>
-  </Scope>
+  <statements>
+    <weak-subscription-tick-loop>BehaviorUpdater: subscription list of weak references, per-frame tick.</weak-subscription-tick-loop>
+    <throttler-rate-limiter>Throttler: rate limiting helper.</throttler-rate-limiter>
+    <ownership-delegated-registry>Ownership accounting — owned by M-BEHAVIOR-REGISTRY.</ownership-delegated-registry>
+    <collected-owner-auto-untick>A behavior whose owner was collected stops being ticked without manual unregistration per s-runtime-platform.collected-owner-stops-ticking.</collected-owner-auto-untick>
+    <stable-tick-order>Tick order follows subscription order and is stable frame to frame per ss-runtime-services.stable-tick-order.</stable-tick-order>
+    <frame-delta-input>deltaTime: float — frame delta from the root.</frame-delta-input>
+    <update-all-live-behaviors>drives Behavior.Update on every live subscribed behavior.</update-all-live-behaviors>
+    <dead-reference-pruning>May drop dead weak references from the subscription list during tick.</dead-reference-pruning>
+  </statements>
 
-  <Requirements>
-    <REQ-001>A behavior whose owner was collected stops being ticked without manual unregistration per S-RUNTIME-PLATFORM.REQ-002.</REQ-001>
-    <REQ-002>Tick order follows subscription order and is stable frame to frame per SS-RUNTIME-SERVICES.REQ-002.</REQ-002>
-  </Requirements>
-
-  <Contract>
-    <Inputs>
-      <IN-001>deltaTime: float — frame delta from the root.</IN-001>
-    </Inputs>
-    <Outputs>
-      <OUT-001>drives Behavior.Update on every live subscribed behavior.</OUT-001>
-    </Outputs>
-    <SideEffects>
-      <EFF-001>May drop dead weak references from the subscription list during tick.</EFF-001>
-    </SideEffects>
-  </Contract>
-
-  <Codemap>
+  <codemap>
 <![CDATA[
 * `BehaviorUpdater.Tick(deltaTime)` -> `WeakReference` -> `Behavior.Update(deltaTime)`
-* `Throttler(targetFrameRate)` -> `Throttler.{Tick|ShouldUpdate|DidUpdate|ForceNextUpdate}`
+* `Throttler(targetFrameRate)` -> `Throttler.(Tick|ShouldUpdate|DidUpdate|ForceNextUpdate)`
 * `BehaviorUpdater` <= `FlexVerseRoot.Update`
 ]]>
-  </Codemap>
-</M-BEHAVIOR-UPDATER>
+  </codemap>
+</m-behavior-updater>

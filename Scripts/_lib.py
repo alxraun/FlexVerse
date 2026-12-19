@@ -19,7 +19,7 @@ import sys
 from enum import IntEnum
 
 class ExitCode(IntEnum):
-    """The 0/1/2 contract (S-VERIFICATION.REQ-001). Never widen."""
+    """The 0/1/2 contract (s-verification.exit-code-contract). Never widen."""
     PASS = 0
     FAIL = 1
     DID_NOT_RUN = 2
@@ -584,7 +584,7 @@ def appdata(run: str) -> Path:
 
 
 #: The only source axis: where the game comes from (selection by name,
-#: P-FLEXVERSE-TOOLING.PRIN-006). Credentials come from the environment.
+#: p-flexverse-tooling.seam-name-registry). Credentials come from the environment.
 SOURCE_ADAPTERS = {
     Profile.LOCAL: lambda: stage_local(),
     Profile.CI: lambda: stage_ci(os.environ.get("GAME_BRANCH")),
@@ -1615,7 +1615,7 @@ def diff_verdict(base_dir: Path, run_dir: Path, plan: RunPlan,
 
 def report_exit_code(verdict: Verdict, *, differential: bool,
                      diff: DiffResult | None) -> int:
-    """The 0/1/2 contract (S-VERIFICATION.REQ-001), decided in one place."""
+    """The 0/1/2 contract (s-verification.exit-code-contract), decided in one place."""
     if not verdict.harness_ran:
         raise ToolingError(
             "no scenario markers in Player.log — silence is never green")

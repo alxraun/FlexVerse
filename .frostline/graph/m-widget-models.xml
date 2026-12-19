@@ -1,41 +1,25 @@
 <!-- parents: @.frostline/graph/ss-source-generators.xml -->
-<M-WIDGET-MODELS>
-  <Purpose>Schema contract between analysis and emission: the widget/property/structure models produced by M-REACTIVITY-ANALYZER and consumed by M-WIDGET-EMITTER.</Purpose>
+<m-widget-models>
+  <purpose>Schema contract between analysis and emission: the widget/property/structure models produced by M-REACTIVITY-ANALYZER and consumed by M-WIDGET-EMITTER.</purpose>
 
-  <Scope>
-    <SCP-IN-001>WidgetModel and StructureModel: widget identity, hierarchy, usings, members.</SCP-IN-001>
-    <SCP-IN-002>PropertyModel with PropertyKind and Reactivity flags: per-property analysis verdict.</SCP-IN-002>
-    <SCP-IN-003>TypeIdentity and Initializer: type reference and construction description.</SCP-IN-003>
-    <SCP-OUT-001>Extraction of models from source — owned by M-REACTIVITY-ANALYZER.</SCP-OUT-001>
-    <SCP-OUT-002>Consumption of models into generated code — owned by M-WIDGET-EMITTER.</SCP-OUT-002>
-  </Scope>
+  <statements>
+    <widget-and-structure-models>WidgetModel and StructureModel: widget identity, hierarchy, usings, members.</widget-and-structure-models>
+    <property-model-verdicts>PropertyModel with PropertyKind and Reactivity flags: per-property analysis verdict.</property-model-verdicts>
+    <type-identity-initializer>TypeIdentity and Initializer: type reference and construction description.</type-identity-initializer>
+    <extraction-owned-elsewhere>Extraction of models from source — owned by M-REACTIVITY-ANALYZER.</extraction-owned-elsewhere>
+    <consumption-owned-elsewhere>Consumption of models into generated code — owned by M-WIDGET-EMITTER.</consumption-owned-elsewhere>
+    <passive-data-models>Models are passive data: no Roslyn dependencies leak past analysis, no emission logic inside.</passive-data-models>
+    <schema-coordinated-evolution>The model schema evolves only through coordinated change of m-reactivity-analyzer.inference-start-symbols and m-widget-emitter.widget-models-schema-external.</schema-coordinated-evolution>
+    <property-kind-slot-owner>PropertyKind has only Fvp, Prop, State and InheritedContext. SlotOwner stores the original declaration owner as a string, without Roslyn objects or a separate layout category.</property-kind-slot-owner>
+    <analysis-verdict-output>analysis verdicts: extraction output filling the models.</analysis-verdict-output>
+    <emission-sufficient-description>widget models: complete description of a widget sufficient for emission.</emission-sufficient-description>
+  </statements>
 
-  <Principles>
-    <PRIN-001>Models are passive data: no Roslyn dependencies leak past analysis, no emission logic inside.</PRIN-001>
-  </Principles>
-
-  <Requirements>
-    <REQ-001>The model schema evolves only through coordinated change of M-REACTIVITY-ANALYZER.REQ-001 and M-WIDGET-EMITTER.IN-001.</REQ-001>
-    <REQ-002>PropertyKind has only Fvp, Prop, State and InheritedContext. SlotOwner stores the original declaration owner as a string, without Roslyn objects or a separate layout category.</REQ-002>
-  </Requirements>
-
-  <Contract>
-    <Inputs>
-      <IN-001>analysis verdicts: extraction output filling the models.</IN-001>
-    </Inputs>
-    <Outputs>
-      <OUT-001>widget models: complete description of a widget sufficient for emission.</OUT-001>
-    </Outputs>
-    <SideEffects>
-      <None />
-    </SideEffects>
-  </Contract>
-
-  <Codemap>
+  <codemap>
 <![CDATA[
 * `WidgetModel` -> `WidgetModel.GetProperties` + `StructureModel` + `TypeIdentity`
 * `PropertyModel` -> `PropertyKind` + `Reactivity` + `Initializer`
 * `WidgetExtractor.Build` -> `WidgetModel` -> `WidgetEmitter.Emit`
 ]]>
-  </Codemap>
-</M-WIDGET-MODELS>
+  </codemap>
+</m-widget-models>

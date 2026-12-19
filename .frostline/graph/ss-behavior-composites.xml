@@ -1,27 +1,21 @@
 <!-- parents: @.frostline/graph/s-behaviors.xml -->
-<SS-BEHAVIOR-COMPOSITES>
-  <Purpose>Composite behavior strategies: ordered chains, piecewise keyframe interpolation, dependency-triggered effects, lazy computed values, and time-composed action playback.</Purpose>
+<ss-behavior-composites>
+  <purpose>Composite behavior strategies: ordered chains, piecewise keyframe interpolation, dependency-triggered effects, lazy computed values, and time-composed action playback.</purpose>
 
-  <Scope>
-    <SCP-IN-001>SequenceBehavior: ordered behavior chains with squeeze/stretch geometry resolution.</SCP-IN-001>
-    <SCP-IN-002>KeyframeBehavior: piecewise-linear interpolation over a keyframe list.</SCP-IN-002>
-    <SCP-IN-003>EffectBehavior: callback dispatch triggered by dependency behaviors.</SCP-IN-003>
-    <SCP-IN-004>TimelineBehavior: parallel/sequential action composition over time.</SCP-IN-004>
-    <SCP-IN-005>ComputedBehavior: derived values from borrowed dependency instances with lazy recomputation.</SCP-IN-005>
-    <SCP-OUT-001>Primitive interpolation math — reused from SS-BEHAVIOR-PRIMITIVES via composition.</SCP-OUT-001>
-  </Scope>
+  <statements>
+    <sequence-ordered-chains>SequenceBehavior: ordered behavior chains with squeeze/stretch geometry resolution.</sequence-ordered-chains>
+    <keyframe-piecewise-interpolation>KeyframeBehavior: piecewise-linear interpolation over a keyframe list.</keyframe-piecewise-interpolation>
+    <effect-dependency-callbacks>EffectBehavior: callback dispatch triggered by dependency behaviors.</effect-dependency-callbacks>
+    <timeline-action-composition>TimelineBehavior: parallel/sequential action composition over time.</timeline-action-composition>
+    <computed-lazy-derived-values>ComputedBehavior: derived values from borrowed dependency instances with lazy recomputation.</computed-lazy-derived-values>
+    <primitive-math-reuse>Primitive interpolation math — reused from SS-BEHAVIOR-PRIMITIVES via composition.</primitive-math-reuse>
+    <composite-delegates-child-execution>Composites that drive child behaviors delegate each child's execution algorithm to that child. A composite owns its declared orchestration and adaptation policy, including child target distribution where specified, through the inherited public contracts.</composite-delegates-child-execution>
+    <borrowed-vs-owned-dependencies>Dependency-based compositions observe borrowed behaviors without taking ownership of their execution lifecycle; child-owning composites explicitly manage child execution.</borrowed-vs-owned-dependencies>
+    <sequence-advance-on-complete>A sequence advances after the child emits OnComplete, or immediately when child activation finishes without entering IsUpdating. Advancement never relies on universal Value/Target equality or progress == 1.</sequence-advance-on-complete>
+    <effect-configured-events-only>Effect callbacks fire for configured events, not every tick.</effect-configured-events-only>
+  </statements>
 
-  <Principles>
-    <PRIN-001>Composites that drive child behaviors delegate each child's execution algorithm to that child. A composite owns its declared orchestration and adaptation policy, including child target distribution where specified, through the inherited public contracts.</PRIN-001>
-    <PRIN-002>Dependency-based compositions observe borrowed behaviors without taking ownership of their execution lifecycle; child-owning composites explicitly manage child execution.</PRIN-002>
-  </Principles>
-
-  <Requirements>
-    <REQ-001>A sequence advances after the child emits OnComplete, or immediately when child activation finishes without entering IsUpdating. Advancement never relies on universal Value/Target equality or progress == 1.</REQ-001>
-    <REQ-002>Effect callbacks fire for configured events, not every tick.</REQ-002>
-  </Requirements>
-
-  <Codemap>
+  <codemap>
 <![CDATA[
 * `SequenceBehavior<T>` + `KeyframeBehavior<T>` + `EffectBehavior` + `TimelineBehavior` + `ComputedBehavior<TResult>` : `Behavior`
 * `SequenceBehavior.Update` -> child `Behavior.Update` => next
@@ -30,5 +24,5 @@
 * `Behavior.OnUpdate` -> `ComputedBehavior<TResult>.OnUpdate`
 * `ComputedBehavior<TResult>.Value` -> `Func<TResult>`
 * `TimelineBehavior` -> `Timeline` + `TimelinePlayer`]]>
-  </Codemap>
-</SS-BEHAVIOR-COMPOSITES>
+  </codemap>
+</ss-behavior-composites>

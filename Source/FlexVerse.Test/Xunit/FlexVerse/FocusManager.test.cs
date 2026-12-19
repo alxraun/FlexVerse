@@ -150,7 +150,7 @@ namespace FlexVerse.Test
     /// <summary>
     /// Keyboard dispatch through FlexEventDispatcher: KeyDown reaches the
     /// focused widget and bubbles; without a resolvable focus target the
-    /// event is left undelivered (M-FLEX-EVENTS.REQ-003).
+    /// event is left undelivered (m-flex-events.focus-gated-keyboard).
     /// </summary>
     [Collection("IMGUI focus")]
     public class FocusKeyboardDispatchTests

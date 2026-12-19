@@ -9,7 +9,7 @@ namespace FlexVerse.Test.Explorer
     /// <summary>
     /// Interactive-run ergonomics patches, applied only when the game is NOT
     /// launched with -pickle-run (the same guard as the log opt-out,
-    /// M-EXPLORER.REQ-005): automated runs are untouched — markers and stock
+    /// m-explorer.log-optout-guard): automated runs are untouched — markers and stock
     /// game behavior stay the evidence contract.
     /// </summary>
     [HarmonyPatch]

@@ -25,7 +25,7 @@ Harnesses (selection by name, default: xunit):
 (pickle, all) only.
 
 Exit: 0 pass/compatible, 1 fail/incompatible, 2 harness did not run
-(S-VERIFICATION.REQ-001).
+(s-verification.exit-code-contract).
 """
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ from _lib import (  # noqa: E402
 )
 
 #: The harness axis: which test kind runs. Selection by name from a closed
-#: registry (P-FLEXVERSE-TOOLING.PRIN-006); unknown names fail loudly.
+#: registry (p-flexverse-tooling.seam-name-registry); unknown names fail loudly.
 HARNESS = ("xunit", "pickle", "all")
 
 
@@ -91,7 +91,7 @@ def parse_args(argv: list[str]) -> tuple[str, RunSpec]:
 def xunit_leg(spec: RunSpec) -> int:
     """Offline harness: Debug build (cached resume), then dotnet test.
 
-    The verdict is the dotnet exit code itself (M-OP-TEST.REQ-003)."""
+    The verdict is the dotnet exit code itself (m-op-test.xunit-verdict-is-exit-code)."""
     Pipeline().run("build_product", make_product,
                    fingerprint=source_fingerprint,
                    description="dotnet build product + test mods (Debug)")

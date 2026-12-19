@@ -1,30 +1,24 @@
 <!-- parents: @.frostline/graph/p-flexverse.xml -->
-<S-METAPROGRAMMING>
-  <Purpose>Build-time code production pipeline: generate reactive implementations for Widget and ordinary FVP declarations, then weave compiled auto-properties onto those implementations.</Purpose>
+<s-metaprogramming>
+  <purpose>Build-time code production pipeline: generate reactive implementations for Widget and ordinary FVP declarations, then weave compiled auto-properties onto those implementations.</purpose>
 
-  <Scope>
-    <SCP-IN-001>Roslyn source generation for Widget and ordinary FVP partial classes — owned by SS-SOURCE-GENERATORS.</SCP-IN-001>
-    <SCP-IN-002>Generated counterpart contract shared by source generation and IL weaving.</SCP-IN-002>
-    <SCP-IN-003>Post-compile IL redirection of annotated auto-properties via Fody/Mono.Cecil.</SCP-IN-003>
-    <SCP-OUT-001>Runtime behavior of generated code — owned by S-RUNTIME-PLATFORM and S-WIDGETS.</SCP-OUT-001>
-    <SCP-OUT-002>Game engine APIs: pipeline targets netstandard2.0 and never references Unity types.</SCP-OUT-002>
-  </Scope>
+  <statements>
+    <roslyn-source-generation>Roslyn source generation for Widget and ordinary FVP partial classes — owned by SS-SOURCE-GENERATORS.</roslyn-source-generation>
+    <counterpart-contract-shared>Generated counterpart contract shared by source generation and IL weaving.</counterpart-contract-shared>
+    <il-redirection-weaving>Post-compile IL redirection of annotated auto-properties via Fody/Mono.Cecil.</il-redirection-weaving>
+    <runtime-behavior-external>Runtime behavior of generated code — owned by S-RUNTIME-PLATFORM and S-WIDGETS.</runtime-behavior-external>
+    <netstandard-pipeline-target>Game engine APIs: pipeline targets netstandard2.0 and never references Unity types.</netstandard-pipeline-target>
+    <counterpart-symbol-communication>Source generation and IL weaving communicate through generated counterpart symbols.</counterpart-symbol-communication>
+    <diagnostics-and-weaving-errors>Invalid declarations produce source-generation diagnostics; missing generated counterparts produce explicit weaving errors.</diagnostics-and-weaving-errors>
+    <generated-symbols-coupling>Generated symbols are the only coupling to the runtime: e.g. Widget._Update{Prop}FromAncestor (see M-INHERITED-CONTEXT).</generated-symbols-coupling>
+    <reactive-implementation-support>Supported Widget and ordinary FVP declarations receive reactive implementations compatible with property weaving.</reactive-implementation-support>
+    <annotated-property-redirect>The weaver redirects every annotated auto-property getter/setter to its generated counterpart (m-property-weaver.accessors-call-generated-counterparts).</annotated-property-redirect>
+  </statements>
 
-  <Principles>
-    <PRIN-001>Source generation and IL weaving communicate through generated counterpart symbols.</PRIN-001>
-    <PRIN-002>Invalid declarations produce source-generation diagnostics; missing generated counterparts produce explicit weaving errors.</PRIN-002>
-    <PRIN-003>Generated symbols are the only coupling to the runtime: e.g. Widget._Update{Prop}FromAncestor (see M-INHERITED-CONTEXT).</PRIN-003>
-  </Principles>
-
-  <Requirements>
-    <REQ-001>Supported Widget and ordinary FVP declarations receive reactive implementations compatible with property weaving.</REQ-001>
-    <REQ-003>The weaver redirects every annotated auto-property getter/setter to its generated counterpart (M-PROPERTY-WEAVER.REQ-001).</REQ-003>
-  </Requirements>
-
-  <Codemap>
+  <codemap>
 <![CDATA[
 * `FlexVerseGenerator` -> `WidgetEmitter.Emit` | `FvpEmitter.Emit`
 * `WidgetEmitter.Emit` + `FvpEmitter.Emit` -> `ModuleWeaver.Execute`
 ]]>
-  </Codemap>
-</S-METAPROGRAMMING>
+  </codemap>
+</s-metaprogramming>

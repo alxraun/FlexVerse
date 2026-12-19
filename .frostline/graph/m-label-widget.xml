@@ -1,28 +1,25 @@
 <!-- parents: @.frostline/graph/ss-widget-library.xml -->
-<M-LABEL-WIDGET>
-  <Purpose>Read-only text display with intrinsic measurement, wrapping, ellipsis and tooltips.</Purpose>
-  <Scope>
-    <SCP-IN-001>Label Content, Font, TextAlign, TextTransform, TextWrap, TextOverflow and Color.</SCP-IN-001>
-    <SCP-IN-002>Text measurement, overflow behavior and automatic or explicit Tooltip.</SCP-IN-002>
-    <SCP-OUT-001>Text editing, caret and IME — owned by M-TEXT-FIELD-WIDGET.</SCP-OUT-001>
-  </Scope>
-  <Requirements>
-    <REQ-001>Intrinsic text measurement reflects font, transformed content and wrap; Flexbox owns external box constraints and edges.</REQ-001>
-    <REQ-002>Explicit newlines survive TextWrap settings; TextOverflow Ellipsis shortens unwrapped text and falls back to Clip for wrapped text.</REQ-002>
-    <REQ-003>Label draws only text within its content rectangle; general decorative surfaces are composed through View.</REQ-003>
-    <REQ-004>AutoTooltip and explicit Tooltip remain distinct presentation controls.</REQ-004>
-  </Requirements>
-  <Contract>
-    <Inputs><IN-001>Content string, typography, layout and tooltip Props.</IN-001></Inputs>
-    <Outputs><OUT-001>Measured content Size and read-only native drawn text.</OUT-001></Outputs>
-    <SideEffects><None /></SideEffects>
-  </Contract>
-  <Codemap>
+<m-label-widget>
+  <purpose>Read-only text display with intrinsic measurement, wrapping, ellipsis and tooltips.</purpose>
+
+  <statements>
+    <label-props-api>Label Content, Font, TextAlign, TextTransform, TextWrap, TextOverflow and Color.</label-props-api>
+    <text-measurement-overflow>Text measurement, overflow behavior and automatic or explicit Tooltip.</text-measurement-overflow>
+    <text-editing-excluded>Text editing, caret and IME — owned by M-TEXT-FIELD-WIDGET.</text-editing-excluded>
+    <intrinsic-text-measurement>Intrinsic text measurement reflects font, transformed content and wrap; Flexbox owns external box constraints and edges.</intrinsic-text-measurement>
+    <newlines-ellipsis-behavior>Explicit newlines survive TextWrap settings; TextOverflow Ellipsis shortens unwrapped text and falls back to Clip for wrapped text.</newlines-ellipsis-behavior>
+    <text-only-drawing>Label draws only text within its content rectangle; general decorative surfaces are composed through View.</text-only-drawing>
+    <tooltip-controls-distinct>AutoTooltip and explicit Tooltip remain distinct presentation controls.</tooltip-controls-distinct>
+    <label-content-props>Content string, typography, layout and tooltip Props.</label-content-props>
+    <measured-text-output>Measured content Size and read-only native drawn text.</measured-text-output>
+  </statements>
+
+  <codemap>
 <![CDATA[
 * `Label` : `Widget`
-* `Label.{Content|Font|TextAlign|TextTransform|TextWrap|TextOverflow|Color|Tooltip|AutoTooltip}`
+* `Label.(Content|Font|TextAlign|TextTransform|TextWrap|TextOverflow|Color|Tooltip|AutoTooltip)`
 * `Label.MeasureFunc` -> `Text.CalcSize`
 * `Label.OnGUI` -> `Widgets.Label`
 ]]>
-  </Codemap>
-</M-LABEL-WIDGET>
+  </codemap>
+</m-label-widget>

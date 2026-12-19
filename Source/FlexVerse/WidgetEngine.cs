@@ -38,7 +38,7 @@ namespace FlexVerse
         /// <summary>Reports whether layout ran during the current ProcessUI call. (REQ-002)</summary>
         public bool DidLayoutCalculationHappenThisCycle { get; private set; }
 
-        /// <summary>Immutable unique identifier of this engine context (M-WIDGET-ENGINE.REQ-003).</summary>
+        /// <summary>Immutable unique identifier of this engine context (m-widget-engine.immutable-key-auto-guid).</summary>
         public string Key { get; }
 
         /// <summary>Exposes the inherited context manager of this engine.</summary>

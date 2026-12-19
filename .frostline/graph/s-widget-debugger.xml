@@ -1,28 +1,22 @@
 <!-- parents: @.frostline/graph/p-flextools.xml -->
-<S-WIDGET-DEBUGGER>
-  <Purpose>Widget Inspector tool: in-game inspector of the live widget tree and its behaviors — property access, behavior adapters, runtime observation via patches, overlays, and a FlexVerse-built inspector UI.</Purpose>
+<s-widget-debugger>
+  <purpose>Widget Inspector tool: in-game inspector of the live widget tree and its behaviors — property access, behavior adapters, runtime observation via patches, overlays, and a FlexVerse-built inspector UI.</purpose>
 
-  <Scope>
-    <SCP-IN-001>Tool entry: WidgetInspector : Tool, debugger window and tool settings.</SCP-IN-001>
-    <SCP-IN-002>Read-only property access abstraction (IAccessor) and behavior-type presentation (IBehaviorAdapter).</SCP-IN-002>
-    <SCP-IN-003>Inspection tree building and debug view-models.</SCP-IN-003>
-    <SCP-IN-004>Runtime observation: generated property refs, WatchRef, weak change tracking, public-method Harmony observation, a game hotkey hook and whole-engine isolation.</SCP-IN-004>
-    <SCP-IN-005>IMGUI overlays (box model, change flash) and the inspector UI built on FlexVerse widgets.</SCP-IN-005>
-    <SCP-OUT-001>Tool discovery and lifecycle — owned by M-TOOL and M-TOOL-MANAGER (project-level).</SCP-OUT-001>
-  </Scope>
+  <statements>
+    <tool-entry-window>Tool entry: WidgetInspector : Tool, debugger window and tool settings.</tool-entry-window>
+    <accessor-adapter-abstractions>Read-only property access abstraction (IAccessor) and behavior-type presentation (IBehaviorAdapter).</accessor-adapter-abstractions>
+    <inspection-tree-viewmodels>Inspection tree building and debug view-models.</inspection-tree-viewmodels>
+    <runtime-observation-hooks>Runtime observation: generated property refs, WatchRef, weak change tracking, public-method Harmony observation, a game hotkey hook and whole-engine isolation.</runtime-observation-hooks>
+    <imgui-overlays-inspector-ui>IMGUI overlays (box model, change flash) and the inspector UI built on FlexVerse widgets.</imgui-overlays-inspector-ui>
+    <discovery-owned-by-tool-manager>Tool discovery and lifecycle — owned by M-TOOL and M-TOOL-MANAGER (project-level).</discovery-owned-by-tool-manager>
+    <debugger-isolation-rule>Debugger objects must never appear in or affect the inspected product tree (M-DBG-TRACK isolation).</debugger-isolation-rule>
+    <inspector-dogfoods-widgets>Inspector UI dogfoods the framework: every debugger widget is a Widget, no separate UI stack.</inspector-dogfoods-widgets>
+    <live-tree-refresh>The inspector tree refreshes from the live WidgetEngine tree while open without forcing extra reconciliations (m-dbg-track.public-instrumentation-point).</live-tree-refresh>
+    <complete-behavior-adapters>Behavior presentation is complete: every Behavior subtype has an IBehaviorAdapter or falls back to DefaultAdapter (m-dbg-adapt.shared-adapter-all-behaviors).</complete-behavior-adapters>
+    <postfix-only-hotkey-hook>FlexVerse observation uses a postfix only; the game hotkey prefix consumes only F12. P-FLEXVERSE engine behavior is unchanged (m-dbg-track.public-instrumentation-point, p-flextools.observation-noninvasive).</postfix-only-hotkey-hook>
+  </statements>
 
-  <Principles>
-    <PRIN-001>Debugger objects must never appear in or affect the inspected product tree (M-DBG-TRACK isolation).</PRIN-001>
-    <PRIN-002>Inspector UI dogfoods the framework: every debugger widget is a Widget, no separate UI stack.</PRIN-002>
-  </Principles>
-
-  <Requirements>
-    <REQ-001>The inspector tree refreshes from the live WidgetEngine tree while open without forcing extra reconciliations (M-DBG-TRACK.REQ-001).</REQ-001>
-    <REQ-002>Behavior presentation is complete: every Behavior subtype has an IBehaviorAdapter or falls back to DefaultAdapter (M-DBG-ADAPT.REQ-001).</REQ-002>
-    <REQ-003>FlexVerse observation uses a postfix only; the game hotkey prefix consumes only F12. P-FLEXVERSE engine behavior is unchanged (M-DBG-TRACK.REQ-001, P-FLEXTOOLS.PRIN-003).</REQ-003>
-  </Requirements>
-
-  <Codemap>
+  <codemap>
 <![CDATA[
 * `WidgetInspector` : `Tool` -> `InspectorWindow` -> `InspectorApp`
 * `WidgetInspector.Inspect` -> `WidgetEngine.GetChildren` -> `DebugNode` -> `DebugPropertyNode` -> `DebugBehaviorNode`
@@ -31,7 +25,7 @@
 * `Patch_WidgetEngine_Main` -> `WidgetInspector.Observe` -> `WidgetInspector.Observe` -> `ChangeTracker`
 * `Patch_Root_OnGUI` -> `WidgetInspector.ToggleWindow`
 * `InspectorIsolation.IsIsolated` -> `WidgetEngine.Key` + `WidgetEngine.GetRoot`
-* `{BoxModelOverlay|FlashOverlay}.Draw`
-* `{HierarchyTree|HierarchyItem|PropertyRow|BehaviorItem|PropertyBadge|SettingsView|InspectorHeader|InspectorFooter|InspectorTabBar|InspectorTabButton|InspectorTitleBar|HierarchyNodeProperties|SettingsToggle}` : `Widget`]]>
-  </Codemap>
-</S-WIDGET-DEBUGGER>
+* `(BoxModelOverlay|FlashOverlay).Draw`
+* `(HierarchyTree|HierarchyItem|PropertyRow|BehaviorItem|PropertyBadge|SettingsView|InspectorHeader|InspectorFooter|InspectorTabBar|InspectorTabButton|InspectorTitleBar|HierarchyNodeProperties|SettingsToggle)` : `Widget`]]>
+  </codemap>
+</s-widget-debugger>

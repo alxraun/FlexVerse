@@ -13,7 +13,7 @@ uv run Scripts/test pickle tween.feature
 Selection is by file **name** (`DEFAULT_FILTER` in `Scripts/_lib.py`),
 never by path — moving files never changes what runs. Exit: `0`
 pass/compatible, `1` fail/incompatible, `2` harness did not run
-(S-VERIFICATION.REQ-001).
+(s-verification.exit-code-contract).
 
 ## Layout
 

@@ -1,37 +1,25 @@
 <!-- parents: @.frostline/graph/ss-property-refs.xml -->
-<M-BIND-REF>
-  <Purpose>Ephemeral binding: subscribe to events on the behavior instance currently occupying a property slot, releasing when the binding is torn down.</Purpose>
+<m-bind-ref>
+  <purpose>Ephemeral binding: subscribe to events on the behavior instance currently occupying a property slot, releasing when the binding is torn down.</purpose>
 
-  <Scope>
-    <SCP-IN-001>BindRef: acquire handler subscription on the current slot behavior.</SCP-IN-001>
-    <SCP-OUT-001>Following behavior replacement — owned by M-WATCH-REF.</SCP-OUT-001>
-  </Scope>
+  <statements>
+    <slot-behavior-subscription>BindRef: acquire handler subscription on the current slot behavior.</slot-behavior-subscription>
+    <replacement-owned-elsewhere>Following behavior replacement — owned by M-WATCH-REF.</replacement-owned-elsewhere>
+    <no-resubscribe-on-change>A BindRef never resubscribes on slot change; a replaced behavior's subscription is released with the binding.</no-resubscribe-on-change>
+    <strong-handler-teardown>BindRef attaches a strong handler independent of owner type; it unsubscribes on slot Changing or explicit owner cleanup via BehaviorRegistry.</strong-handler-teardown>
+    <slot-propertyref-param>slot: IPropertyRef — the property slot to bind to.</slot-propertyref-param>
+    <handler-delegate-param>handler: Delegate — event handler attached to the current behavior.</handler-delegate-param>
+    <registry-owner-registration>subscription registered in the registry under the binding owner.</registry-owner-registration>
+    <registry-subscribe-release>Registers/releases subscriptions through M-BEHAVIOR-REGISTRY.</registry-subscribe-release>
+  </statements>
 
-  <Requirements>
-    <REQ-001>A BindRef never resubscribes on slot change; a replaced behavior's subscription is released with the binding.</REQ-001>
-    <REQ-002>BindRef attaches a strong handler independent of owner type; it unsubscribes on slot Changing or explicit owner cleanup via BehaviorRegistry.</REQ-002>
-  </Requirements>
-
-  <Contract>
-    <Inputs>
-      <IN-001>slot: IPropertyRef — the property slot to bind to.</IN-001>
-      <IN-002>handler: Delegate — event handler attached to the current behavior.</IN-002>
-    </Inputs>
-    <Outputs>
-      <OUT-001>subscription registered in the registry under the binding owner.</OUT-001>
-    </Outputs>
-    <SideEffects>
-      <EFF-001>Registers/releases subscriptions through M-BEHAVIOR-REGISTRY.</EFF-001>
-    </SideEffects>
-  </Contract>
-
-  <Codemap>
+  <codemap>
 <![CDATA[
 * `BindRef` : `IPropertyRef` ref struct
 * `BindRef(propertyRef)` -> slot `Behavior` events
-* `BindRef.{OnUpdate|OnActivate|OnStart|OnComplete|OnReset}`
+* `BindRef.(OnUpdate|OnActivate|OnStart|OnComplete|OnReset)`
 * `BindRef` -> `BehaviorRegistry.RegisterSubscription` / `UnregisterSubscription`
 * `BindRef` != `WatchRef` : slot change
 ]]>
-  </Codemap>
-</M-BIND-REF>
+  </codemap>
+</m-bind-ref>
