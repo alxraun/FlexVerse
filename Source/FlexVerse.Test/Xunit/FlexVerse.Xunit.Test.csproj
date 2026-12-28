@@ -51,34 +51,24 @@
     <!--
       Runtime-only: not referenced for compilation (compile identity comes
       from Krafs.Rimworld.Ref). Built separately and copied next to the test
-      assembly so the FlexVerse assembly references to
-      UnityEngine.CoreModule / Assembly-CSharp resolve to inert shims instead
-      of Krafs reference assemblies (whose method bodies throw).
+      assembly so the FlexVerse assembly references to UnityStubs /
+      Assembly-CSharp resolve to inert shims instead of Krafs reference
+      assemblies (whose method bodies throw).
     -->
-    <ProjectReference Include="Shims/UnityShim/UnityShim.csproj" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="Shims/VerseShim/VerseShim.csproj" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="Shims/ImGuShim/ImGuShim.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference
-      Include="Shims/TextRenderingShim/TextRenderingShim.csproj"
+      Include="Shims/UnityStubs/UnityStubs.csproj"
       ReferenceOutputAssembly="false"
     />
+    <ProjectReference Include="Shims/VerseShim/VerseShim.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <Target Name="CopyUnityShims" AfterTargets="Build">
     <Copy
-      SourceFiles="Shims/TextRenderingShim/bin/$(Configuration)/net10.0/UnityEngine.TextRenderingModule.dll"
-      DestinationFolder="$(OutDir)"
-    />
-    <Copy
-      SourceFiles="Shims/UnityShim/bin/$(Configuration)/net10.0/UnityEngine.CoreModule.dll"
+      SourceFiles="Shims/UnityStubs/bin/$(Configuration)/net10.0/UnityStubs.dll"
       DestinationFolder="$(OutDir)"
     />
     <Copy
       SourceFiles="Shims/VerseShim/bin/$(Configuration)/net10.0/Assembly-CSharp.dll"
-      DestinationFolder="$(OutDir)"
-    />
-    <Copy
-      SourceFiles="Shims/ImGuShim/bin/$(Configuration)/net10.0/UnityEngine.IMGUIModule.dll"
       DestinationFolder="$(OutDir)"
     />
   </Target>

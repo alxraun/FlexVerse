@@ -110,9 +110,7 @@ namespace FlexVerse
 
         private static bool TryInvert(Matrix4x4 matrix, out Matrix4x4 inverse)
         {
-            var determinant = matrix.determinant;
-            var invertible =
-                !float.IsNaN(determinant) && !float.IsInfinity(determinant) && determinant != 0f;
+            var invertible = MatrixMath.Invertible(matrix, out _);
             inverse = invertible ? matrix.inverse : Matrix4x4.identity;
             return invertible;
         }

@@ -11,8 +11,6 @@
     <ImplicitUsings>disable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../UnityShim/UnityShim.csproj" />
-    <ProjectReference Include="../ImGuShim/ImGuShim.csproj" />
-    <ProjectReference Include="../TextRenderingShim/TextRenderingShim.csproj" />
+    <ProjectReference Include="../UnityStubs/UnityStubs.csproj" />
   </ItemGroup>
 </Project>

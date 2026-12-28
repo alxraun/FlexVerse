@@ -15,7 +15,7 @@ namespace FlexVerse.Test.SourceGenerators
     /// <summary>
     /// Runs FlexVerseGenerator in-process via Microsoft.CodeAnalysis.
     ///
-    /// The fixture widget compiles against the real FlexVerse.dll (net48) plus
+    /// The fixture widget compiles against the real FlexVerse.dll (net10.0) plus
     /// the RimWorld/Unity *reference* assemblies as metadata only; no Unity or
     /// Verse type is ever executed. Oracle substrings in the golden tests are
     /// stable because WidgetEmitter writes every member with a deterministic

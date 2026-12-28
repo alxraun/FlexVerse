@@ -33,15 +33,15 @@ namespace FlexVerse.Test
 
         /// <summary>
         /// Compile a fixture source into [dir]/[assemblyName].dll against
-        /// .NET Framework 4.8 reference assemblies, plus FlexVerse fixture
-        /// references when the fixture uses FlexVerse types.
+        /// .NET 10 reference assemblies, plus FlexVerse fixture references
+        /// when the fixture uses FlexVerse types.
         /// </summary>
         public string Compile(string source, string assemblyName, bool referenceFlexVerse = true)
         {
             var assemblyPath = tempDir.PathFor(assemblyName + ".dll");
 
             var references = TestPaths
-                .Framework48Refs()
+                .FrameworkRefs()
                 .Select(r => (MetadataReference)MetadataReference.CreateFromFile(r))
                 .ToList();
             if (referenceFlexVerse)

@@ -50,6 +50,15 @@ namespace UnityEngine
             get => _height;
             set => _height = value;
         }
+
+        public static bool operator ==(Texture a, Texture b) =>
+            (object)a == null ? (object)b == null : a.Equals(b);
+
+        public static bool operator !=(Texture a, Texture b) => !(a == b);
+
+        public override bool Equals(object obj) => ReferenceEquals(this, obj);
+
+        public override int GetHashCode() => base.GetHashCode();
     }
 
     public enum TextureFormat
@@ -192,13 +201,24 @@ namespace UnityEngine
 
     public struct Matrix4x4
     {
+        // The full m00..m33 surface: FlexVerse.dll's memberrefs name every
+        // field, so the shim must declare them even though its own math only
+        // exercises the 2D affine subset (the rest stays 0).
         public float m00,
-            m01,
-            m03;
-        public float m10,
+            m10,
+            m20,
+            m30;
+        public float m01,
             m11,
-            m13;
-        public float m22,
+            m21,
+            m31;
+        public float m02,
+            m12,
+            m22,
+            m32;
+        public float m03,
+            m13,
+            m23,
             m33;
 
         public static Matrix4x4 identity =>

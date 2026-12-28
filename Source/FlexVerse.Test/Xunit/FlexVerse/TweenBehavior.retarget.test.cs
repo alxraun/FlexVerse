@@ -19,7 +19,7 @@ namespace FlexVerse.Test
         {
             AppDomain.CurrentDomain.AssemblyResolve += (_, args) =>
             {
-                if (new AssemblyName(args.Name).Name != "UnityEngine.CoreModule")
+                if (new AssemblyName(args.Name).Name != "UnityStubs")
                 {
                     return null;
                 }
@@ -47,7 +47,7 @@ namespace FlexVerse.Test
             }
 
             var compilation = CSharpCompilation.Create(
-                "UnityEngine.CoreModule",
+                "UnityStubs",
                 new[] { CSharpSyntaxTree.ParseText(ShimSource) },
                 references,
                 new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
@@ -58,7 +58,7 @@ namespace FlexVerse.Test
             if (!result.Success)
             {
                 throw new InvalidOperationException(
-                    "UnityEngine.CoreModule test-double compilation failed: "
+                    "UnityStubs test-double compilation failed: "
                         + string.Join("; ", result.Diagnostics)
                 );
             }

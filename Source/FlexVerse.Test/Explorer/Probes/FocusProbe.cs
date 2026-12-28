@@ -37,7 +37,7 @@ namespace FlexVerse.Test.Explorer.Probes
         public static bool Seen(string fact) => Facts.Contains(fact);
     }
 
-    public class FocusProbeScreen : Widget
+    public partial class FocusProbeScreen : Widget
     {
         public FocusProbeScreen()
         {

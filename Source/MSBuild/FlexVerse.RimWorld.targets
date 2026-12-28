@@ -3,6 +3,8 @@
   <Target Name="DeployToModFolder" AfterTargets="Build" Condition="'$(ModName)' != ''">
     <PropertyGroup>
       <ModAssembliesDir>$(ModsDir)$(ModName)\Assemblies\</ModAssembliesDir>
+      <ModAboutDir>$(ModsDir)$(ModName)\About\</ModAboutDir>
+      <ProjectAboutDir>$(MSBuildProjectDirectory)\About\</ProjectAboutDir>
     </PropertyGroup>
     <Message Text="Copying $(AssemblyName) to $(ModAssembliesDir)" Importance="High" />
     <MakeDir Directories="$(ModAssembliesDir)" />
@@ -18,6 +20,18 @@
       OverwriteReadOnlyFiles="true"
       SkipUnchangedFiles="true"
       Condition="Exists('$(TargetDir)$(AssemblyName).pdb')"
+    />
+    <!-- Authored mod content (About/ at least) travels with the build so a
+         fresh clone yields loadable mods under Mods/ without manual staging. -->
+    <ItemGroup>
+      <AboutContent Include="$(ProjectAboutDir)**\*" Condition="Exists('$(ProjectAboutDir)')" />
+    </ItemGroup>
+    <Copy
+      SourceFiles="@(AboutContent)"
+      DestinationFiles="@(AboutContent->'$(ModAboutDir)%(RecursiveDir)%(Filename)%(Extension)')"
+      OverwriteReadOnlyFiles="true"
+      SkipUnchangedFiles="true"
+      Condition="@(AboutContent) != ''"
     />
   </Target>
 </Project>

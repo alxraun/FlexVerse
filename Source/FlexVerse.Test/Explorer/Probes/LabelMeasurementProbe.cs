@@ -9,7 +9,7 @@ namespace FlexVerse.Test.Explorer.Probes
     /// Label that exposes its content measurement callback for
     /// Tests/label: constraints in, content Size out.
     /// </summary>
-    public class LabelMeasurementProbe : Label
+    public partial class LabelMeasurementProbe : Label
     {
         public Size Measure(
             float width,

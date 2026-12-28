@@ -157,8 +157,7 @@ namespace FlexVerse
             if (childrenMatrix.Equals(Matrix4x4.identity))
                 return visibleRect;
 
-            var determinant = childrenMatrix.determinant;
-            if (float.IsNaN(determinant) || float.IsInfinity(determinant) || determinant == 0f)
+            if (!MatrixMath.Invertible(childrenMatrix, out var determinant))
             {
                 return Unbounded;
             }

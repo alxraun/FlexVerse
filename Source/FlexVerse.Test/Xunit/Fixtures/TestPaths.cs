@@ -33,7 +33,7 @@ namespace FlexVerse.Test
                 "FlexVerse",
                 "bin",
                 Configuration,
-                "net48",
+                "net10.0",
                 "FlexVerse.dll"
             );
 
@@ -49,23 +49,18 @@ namespace FlexVerse.Test
             );
 
         /// <summary>
-        /// All .NET Framework 4.8 reference assemblies from the
-        /// Microsoft.NETFramework.ReferenceAssemblies.net48 package (mscorlib,
-        /// System, System.Core, ...).
+        /// All .NET 10 reference assemblies from the Microsoft.NETCore.App.Ref
+        /// package (System.Runtime, System.Core, ...).
         /// </summary>
-        public static IReadOnlyList<string> Framework48Refs() =>
+        public static IReadOnlyList<string> FrameworkRefs() =>
             Directory
                 .EnumerateFiles(
-                    SinglePackageDir("microsoft.netframework.referenceassemblies.net48"),
+                    SinglePackageDir("microsoft.netcore.app.ref"),
                     "*.dll",
                     SearchOption.AllDirectories
                 )
                 .Where(p =>
-                    p.Contains($"{Path.DirectorySeparatorChar}v4.8{Path.DirectorySeparatorChar}")
-                )
-                .Where(p =>
-                    !p.EndsWith("Thunk.dll", StringComparison.OrdinalIgnoreCase)
-                    && !p.EndsWith("Wrapper.dll", StringComparison.OrdinalIgnoreCase)
+                    p.Contains($"{Path.DirectorySeparatorChar}ref{Path.DirectorySeparatorChar}")
                 )
                 .ToList();
 
@@ -96,7 +91,7 @@ namespace FlexVerse.Test
         public static IReadOnlyList<string> FlexVerseFixtureRefs()
         {
             var refs = new List<string>();
-            refs.AddRange(Framework48Refs());
+            refs.AddRange(FrameworkRefs());
             refs.AddRange(RimWorldRefs());
             refs.AddRange(HarmonyRefs());
             refs.Add(FlexVerseDll);

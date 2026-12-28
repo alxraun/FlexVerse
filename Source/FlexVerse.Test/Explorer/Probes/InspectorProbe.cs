@@ -10,13 +10,13 @@ namespace FlexVerse.Test.Explorer.Probes
     /// category the inspector must present (base Prop, derived Prop,
     /// override, State, FVP) plus an unannotated member it must ignore.
     /// </summary>
-    public class InspectorProbeBase : Widget
+    public partial class InspectorProbeBase : Widget
     {
         [Prop]
         public virtual Behavior<float> InheritedSpeed { get; set; } = 3f;
     }
 
-    public class InspectorProbeRoot : InspectorProbeBase
+    public partial class InspectorProbeRoot : InspectorProbeBase
     {
         public override Behavior<float> InheritedSpeed
         {

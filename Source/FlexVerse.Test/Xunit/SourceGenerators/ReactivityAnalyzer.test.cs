@@ -17,7 +17,7 @@ namespace FlexVerse.Test.SourceGenerators
     /// Diagnostics contract of the reactivity analyzer: FV0001 for invalid
     /// widget declarations, zero FV* diagnostics for valid ones. Runs
     /// FlexVerseGenerator in-process; fixture widgets compile against the real
-    /// FlexVerse.dll (net48) plus RimWorld/Unity reference assemblies as
+    /// FlexVerse.dll (net10.0) plus RimWorld/Unity reference assemblies as
     /// metadata only.
     /// </summary>
     public class ReactivityAnalyzerTests

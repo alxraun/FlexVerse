@@ -24,22 +24,22 @@ namespace FlexVerse.Test.Explorer.Probes
         public static void Clear() => Facts.Clear();
     }
 
-    public class ProbeParent : Widget
+    public partial class ProbeParent : Widget
     {
         public override void OnMouseDown(FlexEvent e) => EventProbe.Record("click:parent");
     }
 
-    public class ProbeChild : Widget
+    public partial class ProbeChild : Widget
     {
         public override void OnMouseDown(FlexEvent e) => EventProbe.Record("click:child");
     }
 
-    public class ProbeGrandchild : Widget
+    public partial class ProbeGrandchild : Widget
     {
         public override void OnMouseDown(FlexEvent e) => EventProbe.Record("click:grandchild");
     }
 
-    public class StopParent : Widget
+    public partial class StopParent : Widget
     {
         public override void OnMouseDown(FlexEvent e)
         {
@@ -48,7 +48,7 @@ namespace FlexVerse.Test.Explorer.Probes
         }
     }
 
-    public class StopChild : Widget
+    public partial class StopChild : Widget
     {
         public override void OnMouseDown(FlexEvent e)
         {
@@ -57,7 +57,7 @@ namespace FlexVerse.Test.Explorer.Probes
         }
     }
 
-    public class StopGrandchild : Widget
+    public partial class StopGrandchild : Widget
     {
         public override void OnMouseDown(FlexEvent e)
         {
@@ -66,7 +66,7 @@ namespace FlexVerse.Test.Explorer.Probes
         }
     }
 
-    public class HoverProbe : Widget
+    public partial class HoverProbe : Widget
     {
         public override void OnMouseEnter(FlexEvent e) => EventProbe.Record("hover:enter");
 

@@ -26,12 +26,7 @@ namespace FlexVerse.Test.Shims
     /// </summary>
     public class ShimCompletenessTests
     {
-        private static readonly string[] ShimmedAssemblies =
-        {
-            "UnityEngine.CoreModule",
-            "UnityEngine.IMGUIModule",
-            "Assembly-CSharp",
-        };
+        private static readonly string[] ShimmedAssemblies = { "UnityStubs", "Assembly-CSharp" };
 
         [Fact]
         public void FlexVerseMemberRefs_AllResolveAgainstRuntimeShims()
