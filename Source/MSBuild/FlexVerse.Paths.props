@@ -2,7 +2,7 @@
 <Project>
   <PropertyGroup>
     <ProjectRoot>$(MSBuildThisFileDirectory)..\..\</ProjectRoot>
-    <NuGetLocalDir>$(ProjectRoot).cache\pkg\nupkgs\</NuGetLocalDir>
+    <NuGetLocalDir>$(ProjectRoot).work\pkg\nupkgs\</NuGetLocalDir>
     <ModsDir>$(ProjectRoot)Mods\</ModsDir>
   </PropertyGroup>
 </Project>

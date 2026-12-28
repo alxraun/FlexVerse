@@ -1,0 +1,37 @@
+<!-- parents: @.frostline/graph/s-verification.xml -->
+<m-pytest>
+  <purpose>The live pytest suite: C# scenarios (Tests/**/test_*.csx) with shared fixtures and assertions, executed one rwh exec at a time inside a live RimWorld process by the pytest harness (M-OP-TEST), plus the compiled probes the scenarios drive.</purpose>
+
+  <statements>
+    <live-source-layout>Tests/: one directory per topic (behaviors, flexevent, focus, label, layout), compatibility/&lt;packageId&gt;/ for mod-combination scenarios, fixtures/ for shared helpers, lib/assert.csx for assertions; conftest.py and reporting.py own collection, session reuse and the command transcript.</live-source-layout>
+    <one-file-one-scenario>One test_*.csx file is one scenario: top-level statements run on the game thread, compiled fresh per exec; only the live game persists between files.</one-file-one-scenario>
+    <compiled-probes>Probe widgets that need generated or woven code (annotated properties, Label measurement, a window hosting FVUI) live in Source/FlexVerse.Test/Explorer/Probes and are referenced directly by scenarios.</compiled-probes>
+    <direct-references-no-reflection>Scenarios reference every active mod assembly directly (rwh exec compiles against them); no reflection over tool types.</direct-references-no-reflection>
+    <assertions>Scenarios assert through Tests/lib/assert.csx: a failed assertion throws with file:line, expression, Expected and Actual; any unhandled exception fails the item.</assertions>
+    <state-cleanup>A scenario closes the windows, releases the engines and unsubscribes the behaviors it created, so the next scenario starts from the same game state.</state-cleanup>
+    <live-time-and-input>Live timing and input come from the RWH Runtime: Rwh.WaitFrames / Rwh.WaitTicks for the frame loop, Rwh.Keyboard / Rwh.Mouse / Rwh.Screen for real input and screenshots.</live-time-and-input>
+    <offline-facts-owned-by-xunit>Facts provable without the game — owned by M-XUNIT; a scenario here must need the live Unity/Verse session.</offline-facts-owned-by-xunit>
+    <verdict-mapping-owned-by-op-test>The pytest item passes iff rwh exec completes without error; mapping onto the exit-code contract — owned by M-OP-TEST.</verdict-mapping-owned-by-op-test>
+    <markers-evidence-only>FlexVerse [FV][M- markers in Player.log are evidence for humans, never a verdict input.</markers-evidence-only>
+    <directory-markers>Directory names under Tests/ are the pytest markers (pytest.ini); `-m` selects them.</directory-markers>
+    <compat-layout>compatibility/&lt;packageId&gt;/mods.yaml lists extra package IDs under `with:`; its scenarios run with those mods added to the test profile.</compat-layout>
+    <diagnostics-agent-sandbox>Diagnostic scratch scenarios are created freely under a topic directory and pruned when they outlive their purpose.</diagnostics-agent-sandbox>
+    <manual-inspection-owned-by-explorer>Manual/visual inspection — owned by M-EXPLORER.</manual-inspection-owned-by-explorer>
+  </statements>
+
+  <codemap>
+<![CDATA[
+* `Tests/conftest.py` : `pytest_collect_file` -> `Script.collect` -> `Scenario` : `pytest.Item`
+* `Scenario.setup` -> `Game.ensure` -> `rwh run --profile test` ; `Scenario.runtest` -> `rwh exec --file`
+* `Tests/fixtures/probe_window.csx` -> `ProbeWindow.Run` -> `Rwh.WaitFrames`
+* `Tests/fixtures/focus.csx` -> `FocusProbeWindow` -> `FVUI.Render` -> `TextField`
+* `Tests/fixtures/flexevent.csx` -> `WidgetTree.CreateInstance` -> `Widget.OnMouseDown` | `OnMouseEnter` | `OnMouseLeave`
+* `Tests/behaviors/test_live_frame_loop.csx` -> `FlexVerseRoot.BehaviorUpdater` -> `TweenBehavior<float>`
+* `Tests/focus/test_*.csx` -> `Focus.Open` -> `Focus.Click` -> `Focus.Press` => `FocusProbe.Seen`
+* `Tests/label/test_*.csx` -> `LabelMeasurementProbe.Measure`
+* `Tests/layout/test_props_reactive.csx` -> `WidgetEngine.ProcessUI` -> `Flex.CalculateLayout`
+* `Tests/compatibility/flexverse.tools/test_inspector.csx` -> `Inspection.WidgetInspector.Inspect` + `InspectorApp` + `Rwh.Keyboard.Press(F12)`
+* `Source/FlexVerse.Test/Explorer/Probes/*` : compiled probes referenced by scenarios
+* `Assert.True | Equal | Null | Empty` => `Exception` => `SCRIPT_ERROR`]]>
+  </codemap>
+</m-pytest>

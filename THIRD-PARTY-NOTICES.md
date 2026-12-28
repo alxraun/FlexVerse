@@ -57,7 +57,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 | Fody | 6.9.2 | MIT | IL weaving (property change notifications) |
 | FodyHelpers | 6.9.2 | MIT | weaver API for our PropertyWeaver |
 | Microsoft.CodeAnalysis.CSharp (Roslyn) | 4.8.0 | MIT | source generators |
-| Krafs.Rimworld.Ref | 1.6.4871 | MIT | compile-time game API reference (reference-only, never shipped) |
+| Krafs.Rimworld.Ref | 1.7.5041 | MIT | compile-time game API reference (reference-only, never shipped) |
 | Lib.Harmony.Ref | latest | MIT | compile-time Harmony API reference |
 | CSharpier.MSBuild | 1.3.0 | MIT | code formatting |
 | xunit / xunit.runner.visualstudio / Microsoft.NET.Test.Sdk | — | Apache-2.0 / MIT | offline tests only |
@@ -67,17 +67,15 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 | Component | Source | License |
 |---|---|---|
 | Harmony | https://github.com/pardeike/Harmony (workshop: brrainz.harmony) | MIT (c) Andreas Pardeike |
-| Pickle | https://github.com/RimWorks/Rimworld-Pickle | MIT (c) Aaron Scherer |
-| RimLogging | https://github.com/RimWorks/rimworld-logging-framework | MIT (c) CryptikLemur |
 
-These are fetched at verification time by `Scripts/_lib.py` from the pins
-in `Scripts/mods.json` and never committed to this repository. If a release
-artifact ever bundles their assemblies, their LICENSE files must be included
-alongside.
+These are resolved by RimWorldHarness from `rwh.yaml` at verification time
+and never committed to this repository. If a release artifact ever bundles
+their assemblies, their LICENSE files must be included alongside.
 
 ## Tooling infrastructure (development/CI environment only)
 
 - RimWorld by Ludeon Studios: used, never redistributed; verification runs
   require the user to own the game.
-- steamcmd (`cm2network/steamcmd` image), docker, `ubuntu:24.04` base image:
-  used to provision and run the game in verification containers.
+- RimWorldHarness (rwh): runs the game and executes live test scenarios;
+  installed on the developer machine, never committed.
+- pytest, pyyaml: live test collection, fetched by `uv` at run time.

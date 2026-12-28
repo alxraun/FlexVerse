@@ -43,14 +43,15 @@ A declarative reactive framework for RimWorld that includes a UI framework on to
 
 ## Repository
 
-* `Source/FlexVerse/FlexVerse.csproj` -> `net48` + `Verse` + `UnityEngine`
+* `Source/FlexVerse/FlexVerse.csproj` -> `net10.0` + `Verse` + `UnityEngine` (RimWorld 1.7)
 * `Source/FlexVerse.Package` -> `build/FlexVerse.targets` + `FlexVerse.dll`
 * `Source/FlexTools` -> `FlexToolsMod` -> `ToolManager` -> `Tool` -> `WidgetDebugger`
 * `WidgetDebugger` -> `WidgetEngine` + `IPropertyRef` + `InspectorApp`
 * `Source/Directory.Build.props` + `Source/Directory.Build.targets` -> `Source/MSBuild`
-* `Scripts/{test,play}` -> `Scripts/_lib.py` -> `dotnet build` + `Docker`
-* `Scripts/mods.json` + `Source/FlexVerse.Test` -> `.cache/{references,mods,staging,runs,pkg}`
-* `Source/FlexVerse.Test/Xunit` + `Source/FlexVerse.Test/Pickle` + `Source/FlexVerse.Test/Explorer`
-* `Scripts/test` -> `dotnet test` | `Pickle`; `Scripts/play` -> `Explorer`
-* `FlexVerse.Log` -> `Player.log` -> `report.json`
+* `Scripts/test.py` -> `uv run pytest` ; offline suite -> `dotnet test`
+* `rwh.yaml` -> `rwh run` -> `hooks.beforeRun` -> `dotnet build` -> `Mods/{FlexVerse,FlexTools,FlexVerse.Test}`
+* `Source/FlexVerse.Test/Xunit` + `Source/FlexVerse.Test/Explorer` (`Scenarios/`, `Showcases/`, `Probes/`)
+* `Tests/conftest.py` -> `pytest_collect_file` -> `test_*.csx` -> `rwh exec --file`
+* `Tests/fixtures` + `Tests/lib/assert.csx` + `Source/FlexVerse.Test/Explorer/Probes` -> scenarios
+* `Tests/reporting.py` -> `.rwh/runs/<NNNN>/pytest/pytest.log`; `FlexVerse.Log` -> `.rwh/runs/<NNNN>/logs/Player.log`
 * `.frostline` -> `p-*.xml` + `s-*.xml` + `ss-*.xml` + `m-*.xml`

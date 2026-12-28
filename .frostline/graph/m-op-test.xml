@@ -1,24 +1,19 @@
 <!-- parents: @.frostline/graph/s-verification.xml -->
 <m-op-test>
-  <purpose>The test operation: run a harness by name — one in isolation (xunit | pickle) or all of them composed (the gate). The harness axis is a closed name registry (selection by name per p-flexverse-tooling.seam-name-registry); the positional subject after the harness name belongs to that harness.</purpose>
+  <purpose>The live test command: Scripts/test.py runs the pytest suite whose conftest drives RimWorldHarness. Plain and kernel-free, in the shape of a Microtools command file.</purpose>
 
   <statements>
-    <test-script-interface>Scripts/test: harness name (default xunit), harness-owned positional subjects, --profile/--with for the game legs (pickle, all) only; the flow is declared inline as a linear pipeline in the command file.</test-script-interface>
-    <domain-mechanics-delegated>Domain mechanics — owned by M-DOTNET / M-GAME / M-RUNS.</domain-mechanics-delegated>
-    <scheduling-owned-by-core>Scheduling machinery — owned by M-FV-CORE (Pipeline).</scheduling-owned-by-core>
-    <harness-name-closed-registry>Harness selection is by name from the closed HARNESS registry (xunit | pickle | all); unknown names and non-harness positional subjects fail loudly at startup (M-FV-CORE exit-code vocabulary).</harness-name-closed-registry>
-    <flags-apply-only-game-legs>Flags apply only where they are meaningful: --profile/--with exist for the game legs and do not exist for xunit (game not needed).</flags-apply-only-game-legs>
-    <xunit-verdict-is-exit-code>The xunit harness verdict is the dotnet exit code itself (0 pass, 1 fail, 2 infrastructure); the game legs inherit the game gate contract s-verification.exit-code-contract.</xunit-verdict-is-exit-code>
-    <no-cache-skip-for-harness>test never skips harness execution via cache: only builds and staging resume by fingerprint.</no-cache-skip-for-harness>
-    <all-gate-xunit-then-pickle>`all` is the gate: xunit first (cheap, no game); the pickle leg runs only on xunit green, and a feature SUBJECT narrows the pickle leg only.</all-gate-xunit-then-pickle>
+    <test-script-interface>Scripts/test.py: pytest args pass through verbatim; there is no harness axis and no subcommand.</test-script-interface>
+    <pytest-dependencies-inline>The command runs through uv with pytest and pyyaml declared inline; no virtualenv or lockfile in the repository.</pytest-dependencies-inline>
+    <pytest-verdict-is-pytest-exit-code>The pytest verdict is pytest's exit code: 0 pass, 1 failures, anything else (interrupted, internal error, usage error, no tests collected) is did-not-run.</pytest-verdict-is-pytest-exit-code>
+    <offline-suite-is-plain-dotnet-test>The offline xunit suite has no wrapper command: it is plain `dotnet test` on the Xunit project (Release), invoked directly.</offline-suite-is-plain-dotnet-test>
+    <no-cache-skip-for-harness>test.py never skips harness execution: nothing is cached or resumed at this level (dotnet and rwh decide what to rebuild).</no-cache-skip-for-harness>
   </statements>
 
   <codemap>
 <![CDATA[
-* `main` -> `parse_args` -> `HARNESS(xunit | pickle | all)` -> `xunit_leg`/`pickle_leg` -> `Pipeline`
-* `xunit_leg` -> `Pipeline.run('build_product')` (fingerprint resume) -> `xunit_run(dotnet_filter, check=False)` => 0|1
-* `pickle_leg` -> `game_pipeline(spec)` -> `run_container` -> `evidence` => `report_exit_code` 0|1|2
-* `all` -> `xunit_leg`; on green -> `pickle_leg` (the S-VERIFICATION verdict plane)
-* `#!/usr/bin/env -S uv run --script` : invocation]]>
+* `main` -> `parse_args` -> `HARNESS(xunit | pytest | all)` -> `xunit_leg`/`pytest_leg`
+* `main` -> `uv run --quiet --with pytest --with pyyaml pytest <args>` => `rc in (0,1) ? rc : 2`
+* `#!/usr/bin/env python3` + `sys.exit(main())` : invocation]]>
   </codemap>
 </m-op-test>

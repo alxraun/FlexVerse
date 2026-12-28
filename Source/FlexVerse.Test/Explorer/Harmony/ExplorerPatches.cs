@@ -7,19 +7,12 @@ using Verse;
 namespace FlexVerse.Test.Explorer
 {
     /// <summary>
-    /// Interactive-run ergonomics patches, applied only when the game is NOT
-    /// launched with -pickle-run (the same guard as the log opt-out,
-    /// m-explorer.log-optout-guard): automated runs are untouched — markers and stock
-    /// game behavior stay the evidence contract.
+    /// Interactive ergonomics patches, applied in every session that loads
+    /// the Explorer mod (m-explorer.interactive-only-mod).
     /// </summary>
     [HarmonyPatch]
     internal static class ExplorerPatches
     {
-        private static bool Prepare()
-        {
-            return !ExplorerMod.IsAutomatedRun();
-        }
-
         [HarmonyPrefix]
         [HarmonyPatch(typeof(UIRoot), nameof(UIRoot.UIRootOnGUI))]
         internal static void UIRootOnGUI_Prefix()

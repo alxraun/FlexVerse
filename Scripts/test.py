@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+# parents: @.frostline/graph/m-op-test.xml
+"""Run the live test suite: RimWorldHarness (rwh) starts RimWorld once per mod
+set and runs every Tests/**/test_*.csx as one pytest item.
+
+Usage:
+  uv run Scripts/test.py [PYTEST ARGS...]     e.g. -m focus, --no-window, -vv
+
+The offline xunit suite has no wrapper: it is plain `dotnet test`
+(Source/FlexVerse.Test/Xunit, Release). Exit codes: 0 pass, 1 failures,
+2 harness did not run (rwh error, build hook failed, no tests collected).
+"""
+import subprocess
+import sys
+from pathlib import Path
+
+
+def main() -> int:
+    result = subprocess.run(
+        ["uv", "run", "--quiet", "--with", "pytest", "--with", "pyyaml", "pytest", *sys.argv[1:]],
+        cwd=Path(__file__).resolve().parents[1],
+    )
+    return result.returncode if result.returncode in (0, 1) else 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

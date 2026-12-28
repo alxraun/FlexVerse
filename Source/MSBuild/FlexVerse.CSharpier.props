@@ -2,7 +2,7 @@
 <Project>
   <!-- CSharpier: Debug build does not touch sources; Release build formats
        them (check disabled so it rewrites instead of erroring). Package API:
-       CSharpier_Bypass / CSharpier_Check. Projects target net48 /
+       CSharpier_Bypass / CSharpier_Check. Projects target net10.0 /
        netstandard2.0, which would default the tool to net8.0; pinned to
        net10.0 to match the installed SDK runtime (older CSharpier.MSBuild
        builds require the ASP.NET Core 9.0 runtime, which is not present).

@@ -1,0 +1,3 @@
+# parents: @.frostline/graph/m-pytest.xml
+with:
+  - flexverse.tools

@@ -15,7 +15,7 @@
     <IsPackable>false</IsPackable>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <!-- Krafs.Rimworld.Ref is net472 assets on net10.0 by design => NU1701 expected. -->
+    <!-- Reference-assembly assets on net10.0 by design => NU1701 expected. -->
     <NoWarn>$(NoWarn);NU1701</NoWarn>
     <!-- The shim intentionally re-types UnityEngine GUI types already visible
          through Krafs reference assemblies; the compiler resolves to the shim. -->
@@ -24,7 +24,7 @@
   <ItemGroup>
     <PackageReference
       Include="Krafs.Rimworld.Ref"
-      Version="1.6.4871"
+      Version="1.7.5041"
       PrivateAssets="all"
       ExcludeAssets="runtime"
     />

@@ -16,10 +16,10 @@
     <grep-stable-log-marker>All product logging flows through FlexVerse.Log with a grep-stable module marker contract.</grep-stable-log-marker>
     <metaprogramming-isolation>Build-time metaprogramming is isolated from the game runtime; they share only generated symbol names.</metaprogramming-isolation>
     <flat-props-widget-apis>Public widget APIs use flat reactive Props. View owns general decorative surfaces; specialized widgets own content and native control presentation. Decoration is composed around content without an independent Style object or replacement renderer.</flat-props-widget-apis>
-    <csharp-runtime-targets>C# on .NET Framework 4.8 inside RimWorld and Unity; netstandard2.0 for build tools.</csharp-runtime-targets>
+    <csharp-runtime-targets>C# on .NET 10 inside RimWorld 1.7 (Waylith engine); netstandard2.0 for build tools. The 1.7 migration is in progress: the runtime does not compile against the 1.7 reference assemblies yet.</csharp-runtime-targets>
     <unity-imgui-platform>Unity IMGUI for rendering and input; RimWorld mod loading via About.xml.</unity-imgui-platform>
     <roslyn-fody-toolchain>Roslyn source generators and Fody/Mono.Cecil for compile-time code production.</roslyn-fody-toolchain>
-    <verification-branches>Verification branches: XUnit (offline, dotnet test) and Pickle (in-session RimWorld.Pickle scenarios); manual inspection via the Explorer window.</verification-branches>
+    <verification-branches>Verification branches: xunit (offline, dotnet test) and the live pytest suite (C# scenarios executed by RimWorldHarness, M-PYTEST); manual inspection via the Explorer window.</verification-branches>
   </statements>
 
   <codemap>

@@ -9,7 +9,7 @@
     <nuget-config-and-solution>nuget.config, global.json, FlexVerse.slnx.</nuget-config-and-solution>
     <authored-mod-content-identity>Authored mod content (About.xml, Languages/) — product identity owned by P-FLEXVERSE and P-FLEXTOOLS.</authored-mod-content-identity>
     <builds-run-by-verification>Running builds — done by S-VERIFICATION stages and developers via dotnet CLI.</builds-run-by-verification>
-    <debug-conditional-markers-reach-game>A Debug build of the test mod carries [Conditional("DEBUG")] markers into the game container (M-TEST-GAME-SOURCE runs depend on it).</debug-conditional-markers-reach-game>
+    <debug-builds-reach-game>The rwh.yaml beforeRun hook builds the mods in Debug, so [Conditional("DEBUG")] markers reach the live RimWorld session; the FlexVerse.Test assembly deploys through the same DeployToModFolder as the product mods.</debug-builds-reach-game>
     <deploy-copies-assemblies-after-build>DeployToModFolder copies {AssemblyName}.dll (+pdb) into $(ModsDir)$(ModName)/Assemblies after Build when ModName is set.</deploy-copies-assemblies-after-build>
     <local-weaver-path-injection>The weaver path is injected locally (InjectLocalWeaverPath) so consumer builds need no published Fody package.</local-weaver-path-injection>
     <csproj-projects-and-mod-properties>csproj files of Source/ projects; ModName/ModsDir properties.</csproj-projects-and-mod-properties>

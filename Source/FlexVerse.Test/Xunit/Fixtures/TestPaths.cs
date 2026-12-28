@@ -9,7 +9,7 @@ namespace FlexVerse.Test
     /// <summary>
     /// Locates on-disk artifacts (built FlexVerse.dll and NuGet reference-assembly
     /// packages) needed to compile in-memory fixtures for the generator and weaver
-    /// tests. Everything is read from the repository's own .cache/pkg/nuget cache, so
+    /// tests. Everything is read from the repository's own .work/pkg/nuget cache, so
     /// no additional network or machine state is required.
     /// </summary>
     internal static class TestPaths
@@ -24,7 +24,7 @@ namespace FlexVerse.Test
 
         public static string RepoRoot { get; } = FindRepoRoot();
 
-        public static string NuGetRoot => Path.Combine(RepoRoot, ".cache", "pkg", "nuget");
+        public static string NuGetRoot => Path.Combine(RepoRoot, ".work", "pkg", "nuget");
 
         public static string FlexVerseDll =>
             Path.Combine(

@@ -58,12 +58,15 @@ __pycache__/
 .mypy_cache/
 
 # Build
-.cache/
+.work/
 
 # Deployed mod assemblies (build artifacts; mod sources stay in git)
 /Mods/*/Assemblies/
-/Mods/*/Pickle/Assemblies/
 /Mods/*/About/
-/Mods/*/Pickle/Features/
-/Source/FlexVerse.Test/Pickle/Modpacks/profiles/compat-*.json
 /.tmp/
+
+.rwh/
+
+# pytest and RimWorldHarness skill (installed by `rwh init`, regenerable)
+.pytest_cache/
+.agents/skills/rwh/

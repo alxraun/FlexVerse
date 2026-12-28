@@ -4,7 +4,7 @@
   <name>FlexVerse Tools</name>
   <author>Alx</author>
   <supportedVersions>
-    <li>1.6</li>
+    <li>1.7</li>
   </supportedVersions>
   <description>Developer tools for inspecting and diagnosing RimWorld mods, with settings and an inspector built on FlexVerse.</description>
   <modDependencies>

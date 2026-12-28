@@ -13,24 +13,10 @@ namespace FlexVerse.Test.Explorer
             : base(content)
         {
             Settings = GetSettings<ExplorerSettings>();
-
-            if (!IsAutomatedRun())
-            {
-                FlexVerse.Log.Enabled = false;
-                new Harmony("flexverse.test.explorer").PatchAll(typeof(ExplorerMod).Assembly);
-            }
-        }
-
-        internal static bool IsAutomatedRun()
-        {
-            foreach (var arg in System.Environment.GetCommandLineArgs())
-            {
-                if (arg.StartsWith("-pickle-run"))
-                {
-                    return true;
-                }
-            }
-            return false;
+            // Interactive-only mod: opt out of FlexVerse markers and apply the
+            // ergonomics patches (ExplorerPatches) in every session.
+            FlexVerse.Log.Enabled = false;
+            new Harmony("flexverse.test.explorer").PatchAll(typeof(ExplorerMod).Assembly);
         }
     }
 }

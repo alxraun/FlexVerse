@@ -1,0 +1,21 @@
+// parents: @.frostline/graph/m-pytest.xml
+
+using FlexVerse;
+using UnityEngine;
+
+namespace FlexVerse.Test.Explorer.Probes
+{
+    /// <summary>
+    /// Label that exposes its content measurement callback for
+    /// Tests/label: constraints in, content Size out.
+    /// </summary>
+    public class LabelMeasurementProbe : Label
+    {
+        public Size Measure(
+            float width,
+            MeasureMode widthMode,
+            float height,
+            MeasureMode heightMode
+        ) => MeasureFunc(null, width, widthMode, height, heightMode);
+    }
+}
