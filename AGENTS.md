@@ -36,5 +36,5 @@ Scripts/ + Tests/       Live verification via RimWorldHarness
 dotnet build
 dotnet test              # Offline xUnit suite
 uv run Scripts/test.py   # Live pytest suite via RimWorldHarness
-rwh run                  # Manual Explorer session (default profile)
+rwh run -- -FlexVerseExplorer  # Manual Explorer session
 ```

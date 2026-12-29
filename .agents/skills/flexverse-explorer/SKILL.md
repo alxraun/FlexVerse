@@ -5,10 +5,10 @@ description: Run the in-game FlexVerse Explorer and author interactive scenarios
 
 ## Explorer
 
-- Run the default profile from the repository root.
+- Pass `-FlexVerseExplorer` to open Explorer at startup. Add `-FlexVerseLog` for Debug logging.
 
 ```bash
-rwh run
+rwh run -- -FlexVerseExplorer
 ```
 
 - Under `Source/FlexVerse.Test/Explorer/`, use `Scenarios/` for focused examples and `Showcases/` for complete demos.

@@ -13,9 +13,6 @@ namespace FlexVerse.Test.Explorer
             : base(content)
         {
             Settings = GetSettings<ExplorerSettings>();
-            // Interactive-only mod: opt out of FlexVerse markers and apply the
-            // ergonomics patches (ExplorerPatches) in every session.
-            FlexVerse.Log.Enabled = false;
             new Harmony("flexverse.test.explorer").PatchAll(typeof(ExplorerMod).Assembly);
         }
     }

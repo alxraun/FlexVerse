@@ -212,14 +212,18 @@ namespace FlexVerse.Test.Explorer
         public static void ToggleWindow()
         {
             if (_instance != null)
-            {
                 _instance.Close();
-            }
             else
-            {
-                _instance = new Explorer();
-                Find.WindowStack.Add(_instance);
-            }
+                OpenWindow();
+        }
+
+        internal static void OpenWindow()
+        {
+            if (_instance != null)
+                return;
+
+            _instance = new Explorer();
+            Find.WindowStack.Add(_instance);
         }
 
         internal static void HandleFullscreenInput()

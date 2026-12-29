@@ -11,16 +11,9 @@ namespace FlexVerse
     /// <summary>Provides the framework-wide structured logging seam. (M-LOG)</summary>
     public static class Log
     {
-        /// <summary>
-        /// Gates emission of all log messages. Debug builds (the ones the
-        /// verification hooks deploy) log by default; release builds ship
-        /// silent — logging is developer tooling, not player output. (REQ-004)
-        /// </summary>
-#if DEBUG
-        public static bool Enabled = true;
-#else
-        public static bool Enabled = false;
-#endif
+        /// <summary>Initialised from -FlexVerseLog and adjustable at runtime.</summary>
+        public static bool Enabled =
+            Array.IndexOf(Environment.GetCommandLineArgs(), "-FlexVerseLog") >= 0;
 
         /// <summary>Logs a milestone event at the INFO level. (REQ-001)</summary>
         // Release builds compile the call sites out entirely: the mod never

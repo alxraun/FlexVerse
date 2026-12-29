@@ -7,6 +7,8 @@ description: FlexVerse coding rules — logging discipline and module convention
 
 ## Logging
 
+- Enable Debug logging at startup with `-FlexVerseLog` or toggle `FlexVerse.Log.Enabled` at runtime.
+
 Only through `FlexVerse.Log`; never `Verse.Log` / `UnityEngine.Debug`.
 
 Grep-stable format:

@@ -4,7 +4,7 @@
 
   <statements>
     <game-and-mods-owned-by-rwh>Game source, mod sources, profiles, build-before-launch hooks and the Run lifecycle — owned by RimWorldHarness (RWH) through rwh.yaml; this repository never stages a game or a mod set itself.</game-and-mods-owned-by-rwh>
-    <live-runtime>RWH executes live C# scenarios (`rwh exec`) inside a live RimWorld process with the test profile loaded; mod edits relaunch the game.</live-runtime>
+    <live-runtime>RWH executes live C# scenarios (`rwh exec`) inside a live RimWorld process with the test profile and -FlexVerseLog; mod edits relaunch the game.</live-runtime>
     <orchestration>pytest collects scenarios, runs them serially and reports their results.</orchestration>
     <execution-unit>Each Tests/**/test_*.csx file is one pytest item executed by one rwh exec invocation.</execution-unit>
     <session-reuse>The runner reuses its own RWH Run for consecutive scenarios with the same ordered mod list and restarts the game when that list changes; it never adopts a foreign Run.</session-reuse>
@@ -37,8 +37,8 @@
 * `Tests/compatibility/*/mods.yaml` -> `scenario_mods` => `Scenario.mods`
 * `Scenario.setup` -> `Game.ensure` -> `rwh status`
 * `Game.mods != Scenario.mods` => `Game.stop` -> `rwh stop`
-* `Game.run == None` => `rwh run --profile test [--with ID]...`
-* `--no-window` => `rwh run --profile test -- -NoWindow`
+* `Game.run == None` => `rwh run --profile test [--with ID]... -- -FlexVerseLog`
+* `--no-window` => `rwh run --profile test -- -FlexVerseLog -NoWindow`
 * `rwh.yaml` -> `rwh run` -> `hooks.beforeRun` -> `dotnet build`
 * `Scenario.runtest` -> `rwh exec --file` -> `Tests/**/test_*.csx` -> `SCRIPT_ERROR` -> `pytest.fail`
 * `Tests/reporting.py` -> `.rwh/runs/<NNNN>/pytest/pytest.log` ; `.rwh/runs/<NNNN>/logs/Player.log`

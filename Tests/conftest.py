@@ -86,15 +86,14 @@ class Game:
             if self.run is None:
                 # rwh rejects concurrent starts. Never adopt an existing Run.
                 extras = [arg for mod in mods for arg in ("--with", mod)]
-                mode = ["--", "-NoWindow"] if no_window else []
-                result = rwh("run", "--profile", "test", *extras, *mode, mods=mods)
+                args = ["--", "-FlexVerseLog"]
+                if no_window:
+                    args.append("-NoWindow")
+                result = rwh("run", "--profile", "test", *extras, *args, mods=mods)
                 self.run = result["run"]
                 self.mods = mods
                 if not result["ready"]:
                     raise RwhError(f"RimWorld run {self.run} never became ready: {result}")
-                # Automated runs keep the framework log on: the Explorer mod
-                # opts out of the markers for interactive sessions.
-                rwh("exec", "--file", str(TESTS / "fixtures" / "automation_log.csx"))
             status = rwh("status")
             if status["run"] != self.run or status["state"] != "running":
                 raise RwhError(f"lost RimWorld run {self.run}: {status}")

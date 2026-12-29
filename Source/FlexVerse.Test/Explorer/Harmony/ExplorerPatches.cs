@@ -6,13 +6,14 @@ using Verse;
 
 namespace FlexVerse.Test.Explorer
 {
-    /// <summary>
-    /// Interactive ergonomics patches, applied in every session that loads
-    /// the Explorer mod (s-explorer.interactive-only-mod).
-    /// </summary>
     [HarmonyPatch]
     internal static class ExplorerPatches
     {
+        private static readonly bool LaunchExplorer =
+            System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-FlexVerseExplorer")
+            >= 0;
+        private static bool _openedAtStartup;
+
         [HarmonyPrefix]
         [HarmonyPatch(typeof(UIRoot), nameof(UIRoot.UIRootOnGUI))]
         internal static void UIRootOnGUI_Prefix()
@@ -28,10 +29,15 @@ namespace FlexVerse.Test.Explorer
         [HarmonyPatch(typeof(Messages), "Notify_LoadedLevelChanged")]
         internal static void Notify_LoadedLevelChanged_Postfix()
         {
-            if (GenScene.InEntryScene || GenScene.InPlayScene)
-            {
-                Explorer.ToggleWindow();
-            }
+            if (
+                !LaunchExplorer
+                || _openedAtStartup
+                || !(GenScene.InEntryScene || GenScene.InPlayScene)
+            )
+                return;
+
+            _openedAtStartup = true;
+            Explorer.OpenWindow();
         }
 
         /// <summary>
@@ -45,7 +51,7 @@ namespace FlexVerse.Test.Explorer
         [HarmonyPatch(typeof(EditWindow_Log), "TryAutoOpen")]
         internal static bool TryAutoOpen_Prefix()
         {
-            return false;
+            return !LaunchExplorer;
         }
     }
 }

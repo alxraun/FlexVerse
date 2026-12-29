@@ -9,6 +9,7 @@ description: Write, run and diagnose live FlexVerse CSX scenarios through pytest
 uv run Scripts/test.py [--no-window] [-m <marker-expression>] [-k <name-expression>] [path] [pytest-options]
 ```
 
+- The runner passes `-FlexVerseLog` automatically and leaves Explorer closed.
 - Select categories with `-m`, names with `-k`, and individual files or directories by path.
 - Each `Tests/<topic>/**/test_*.csx` file is one scenario. The runner reuses the game across scenarios with the same mod list. Release resources in `finally`.
 - Load shared fixtures from `Tests/fixtures/` and assertions from `Tests/lib/assert.csx` using relative `#load` paths.
