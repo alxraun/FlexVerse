@@ -149,12 +149,15 @@ namespace UnityEngine
         public string normalBackground;
         public Color normalTextColor;
 
-        public Vector2 CalcSize(GUIContent content) => Vector2.zero;
+        public Vector2 CalcSize(GUIContent content) =>
+            new Vector2((content?.text?.Length ?? 0) * 7f, 20f);
+
+        public float CalcHeight(GUIContent content, float width) => CalcSize(content).y;
     }
 
     public class GUIContent
     {
-        public string text;
+        public string text { get; set; }
         public string tooltip;
         public Texture image;
 

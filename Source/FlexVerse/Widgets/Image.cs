@@ -84,11 +84,9 @@ namespace FlexVerse
                 float desiredHeight = -1;
 
                 bool styleWidthDefined =
-                    Width.Value.unit != Unit.Undefined
-                    && Width.Value.unit == Unit.Point;
+                    Width.Value.unit != Unit.Undefined && Width.Value.unit == Unit.Point;
                 bool styleHeightDefined =
-                    Height.Value.unit != Unit.Undefined
-                    && Height.Value.unit == Unit.Point;
+                    Height.Value.unit != Unit.Undefined && Height.Value.unit == Unit.Point;
 
                 if (styleWidthDefined)
                     desiredWidth = Width.Value.value;

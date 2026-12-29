@@ -141,10 +141,7 @@ namespace FlexVerse
                 Widgets.DrawBoxSolid(calculatedRect, BackgroundColor.Value);
             }
 
-            if (
-                BorderAll.Value.unit == Unit.Point
-                && BorderAll.Value.value > 0
-            )
+            if (BorderAll.Value.unit == Unit.Point && BorderAll.Value.value > 0)
             {
                 Color borderColor =
                     (Color.Value != default) ? Color.Value : UnityEngine.Color.white;

@@ -19,7 +19,7 @@
 <![CDATA[
 * `Button` : `Widget`
 * `Button.(Label|OnClick|Disabled|DrawButtonBackground|Font|TextAlign|Color|Tooltip)`
-* `Button.MeasureFunc` -> `Text.CalcSize`
+* `Button.MeasureFunc` -> `Text.CurFontStyle.CalcSize`
 * `Button.OnGUI` -> `Widgets.ButtonText`
 * `Button.OnMouseClick` => `Button.OnClick`
 ]]>

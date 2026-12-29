@@ -18,7 +18,7 @@
 <![CDATA[
 * `Label` : `Widget`
 * `Label.(Content|Font|TextAlign|TextTransform|TextWrap|TextOverflow|Color|Tooltip|AutoTooltip)`
-* `Label.MeasureFunc` -> `Text.CalcSize`
+* `Label.MeasureFunc` -> `Text.CurFontStyle.CalcSize` + `Text.CurFontStyle.CalcHeight`
 * `Label.OnGUI` -> `Widgets.Label`
 ]]>
   </codemap>

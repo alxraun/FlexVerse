@@ -8,6 +8,8 @@ namespace FlexVerse
 {
     public partial class Button : Widget
     {
+        private static readonly GUIContent MeasureContent = new GUIContent();
+
         [Prop]
         public Behavior<string> Label { get; set; }
 
@@ -60,7 +62,8 @@ namespace FlexVerse
                     float internalButtonHorizontalPadding = 8f;
                     float internalButtonVerticalPadding = 4f;
 
-                    Vector2 textSize = Text.CalcSize(Label.Value);
+                    MeasureContent.text = Label.Value;
+                    Vector2 textSize = Text.CurFontStyle.CalcSize(MeasureContent);
                     float measuredWidth = textSize.x + internalButtonHorizontalPadding;
                     float measuredHeight = textSize.y + internalButtonVerticalPadding;
 

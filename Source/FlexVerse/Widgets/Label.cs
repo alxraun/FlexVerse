@@ -22,6 +22,8 @@ namespace FlexVerse
 
     public partial class Label : Widget
     {
+        private static readonly GUIContent MeasureContent = new GUIContent();
+
         [Prop]
         public Behavior<string> Content { get; set; }
 
@@ -71,7 +73,8 @@ namespace FlexVerse
                 {
                     Text.Font = Font.Value;
                     Text.WordWrap = false;
-                    Vector2 naturalSize = Text.CalcSize(transformedContent);
+                    MeasureContent.text = transformedContent;
+                    Vector2 naturalSize = Text.CurFontStyle.CalcSize(MeasureContent);
                     float measuredWidth = ConstrainMeasurement(naturalSize.x, width, widthMode);
                     float measuredHeight = naturalSize.y;
 
@@ -80,7 +83,7 @@ namespace FlexVerse
                         Text.WordWrap = true;
                         measuredHeight =
                             measuredWidth > 0f
-                                ? Text.CalcHeight(transformedContent, measuredWidth)
+                                ? Text.CurFontStyle.CalcHeight(MeasureContent, measuredWidth)
                                 : 0f;
                     }
 
