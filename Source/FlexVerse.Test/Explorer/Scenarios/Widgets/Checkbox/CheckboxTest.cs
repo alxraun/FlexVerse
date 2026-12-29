@@ -14,7 +14,11 @@ namespace FlexVerse.Test.Explorer.Tests
                 {
                     Prefix = "Checkbox",
                     Suffix = "Scenario",
-                    Scenarios = new List<Type> { typeof(CheckboxCheckedScenario) },
+                    Scenarios = new List<Type>
+                    {
+                        typeof(CheckboxCheckedScenario),
+                        typeof(CheckboxDisabledScenario),
+                    },
                 },
             ];
     }

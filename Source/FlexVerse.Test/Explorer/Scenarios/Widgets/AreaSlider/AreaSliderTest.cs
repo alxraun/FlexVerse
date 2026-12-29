@@ -14,7 +14,11 @@ namespace FlexVerse.Test.Explorer.Tests
                 {
                     Prefix = "AreaSlider",
                     Suffix = "Scenario",
-                    Scenarios = new List<Type> { typeof(AreaSliderValueScenario) },
+                    Scenarios = new List<Type>
+                    {
+                        typeof(AreaSliderValueScenario),
+                        typeof(AreaSliderRangeScenario),
+                    },
                 },
             ];
     }

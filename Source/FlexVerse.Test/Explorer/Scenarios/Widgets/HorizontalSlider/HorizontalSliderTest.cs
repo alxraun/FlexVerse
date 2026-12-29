@@ -14,7 +14,11 @@ namespace FlexVerse.Test.Explorer.Tests
                 {
                     Prefix = "HorizontalSlider",
                     Suffix = "Scenario",
-                    Scenarios = new List<Type> { typeof(HorizontalSliderValueScenario) },
+                    Scenarios = new List<Type>
+                    {
+                        typeof(HorizontalSliderValueScenario),
+                        typeof(HorizontalSliderRangeScenario),
+                    },
                 },
             ];
     }
