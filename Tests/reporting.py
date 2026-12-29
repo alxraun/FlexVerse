@@ -1,5 +1,5 @@
 # parents: @.frostline/graph/s-verification.xml
-"""Keep full rwh diagnostics with the Run and show the game log path at the end."""
+"""Keep full rwh diagnostics with the Run and show only the game log path by default."""
 import json
 import shlex
 from pathlib import Path
@@ -11,10 +11,25 @@ class Reporting:
     def __init__(self):
         self.logs = []
         self.path = None
+        self.failures = []
 
     @pytest.hookimpl(tryfirst=True)
     def pytest_configure(self, config):
         self.config = config
+        self.verbose = config.option.verbose
+        self.compact = config.option.verbose < 2 and not config.option.collectonly
+        if self.compact:
+            config.option.no_header = True
+        if self.compact and self.verbose >= 0:
+            config.option.verbose = -1
+
+    @pytest.hookimpl(tryfirst=True)
+    def pytest_collection_finish(self, session):
+        # Keep pytest's native diagnostics for collection errors.
+        if self.compact and not session.testsfailed and session.items:
+            session.config.option.no_summary = True
+            if self.verbose == 1:
+                session.config.option.verbose = 1
 
     def write(self, text):
         if self.path:
@@ -45,13 +60,32 @@ class Reporting:
         self.write(f"{item.nodeid} {report.when} {report.outcome} {report.duration:.3f}s")
         if report.failed:
             self.write(report.longreprtext)
+            if self.compact:
+                message = str(call.excinfo.value) if call.excinfo else report.longreprtext
+                self.failures.append(failure(item, report, message))
         return report
 
     @pytest.hookimpl(wrapper=True, tryfirst=True)
     def pytest_sessionfinish(self, session):
         yield
         terminal = session.config.pluginmanager.getplugin("terminalreporter")
-        if terminal and self.logs:
+        if terminal and (self.logs or self.failures):
             terminal.write_line("")
+            for message in self.failures:
+                terminal.write_line(message, red=True)
+            if self.failures and self.logs:
+                terminal.write_line("")
             for label, player in self.logs:
                 terminal.write_line(f"{label}  {player}" if len(self.logs) > 1 else player)
+
+
+def failure(item, report, message):
+    label = "ERROR" if report.when != "call" else "FAIL"
+    path = item.path.relative_to(item.config.rootpath)
+    lines = message.removeprefix("SCRIPT_ERROR: System.Exception: ").splitlines()
+    first = lines[0] if lines else report.outcome
+    if first.startswith(item.path.name + ":"):
+        path = path.parent / first.split(" ", 1)[0]
+        first = first.partition(" ")[2]
+    details = [first, *(line for line in lines[1:] if line.startswith(("Expected:", "Actual:")))]
+    return f"{label}  {path}" + "".join(f"\n      {line}" for line in details if line)
