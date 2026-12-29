@@ -8,6 +8,8 @@ Checkbox: `Checked`, `OnValueChange`, `Tooltip`, `Disabled`
 
 `Checkbox : Widget`; defaults: `Disabled = false`, `FlexShrink = 0`; native checkbox size.
 
+For clickable text and hover feedback use [CheckboxRow](native-controls.md). Set `Paintable = true` on the row to enable drag painting.
+
 ## Examples
 
 Tree slices; unshown values are the owner's State/Props.

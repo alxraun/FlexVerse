@@ -47,6 +47,8 @@ FlexEvent: `NativeEvent`, `Target`, `CurrentTarget`, `Type`, `MousePosition`, `B
 
 Secondary widgets: [ScrollView](references/widgets/scroll-view.md) · [CanvasView](references/widgets/canvas-view.md) · [TextField](references/widgets/text-field.md) · [Checkbox](references/widgets/checkbox.md) · [HorizontalSlider](references/widgets/horizontal-slider.md) · [AreaSlider](references/widgets/area-slider.md)
 
+- [RimWorld 1.7 controls](references/widgets/native-controls.md) — rows, buttons, dropdowns, fields, ranges, bars, colors, icons, labels, highlights and panels.
+
 ## Behaviors
 
 [Behavior](references/behaviors/behavior.md): `Value`, `Target`, `State`, `IsUpdating`, `SemEquals`, `UnionWith`, `Clone`, `CloneUntyped`, `Reset`

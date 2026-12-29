@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Verse
 {
-    public struct FloatRange
+    public record struct FloatRange
     {
         public float min;
         public float max;
@@ -27,6 +27,7 @@ namespace Verse
     public static class Text
     {
         public static GUIStyle CurTextFieldStyle { get; } = new GUIStyle();
+        public static float SpaceBetweenLines => 0;
         public static GameFont Font { get; set; } = GameFont.Small;
         public static TextAnchor Anchor { get; set; }
         public static bool WordWrap { get; set; }
@@ -48,7 +49,7 @@ namespace Verse
         public static void TipRegion(Rect rect, TipSignal tip) { }
     }
 
-    public static class Widgets
+    public static partial class Widgets
     {
         public static bool ButtonInvisible(Rect butRect, bool doMouseoverSound = true) => false;
 

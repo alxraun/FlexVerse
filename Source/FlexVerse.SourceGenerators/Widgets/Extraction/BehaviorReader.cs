@@ -8,6 +8,12 @@ namespace FlexVerse.SourceGenerators.Widgets.Extraction
     /// <summary>Represents the BehaviorReader.</summary>
     public static class BehaviorReader
     {
+        private static readonly SymbolDisplayFormat PropertyTypeFormat = new SymbolDisplayFormat(
+            typeQualificationStyle: SymbolDisplayTypeQualificationStyle.NameAndContainingTypes,
+            genericsOptions: SymbolDisplayGenericsOptions.IncludeTypeParameters,
+            miscellaneousOptions: SymbolDisplayFormat.MinimallyQualifiedFormat.MiscellaneousOptions
+        );
+
         /// <summary>Performs the Read operation.</summary>
         public static TypeIdentity? Read(INamedTypeSymbol typeSymbol)
         {
@@ -28,9 +34,7 @@ namespace FlexVerse.SourceGenerators.Widgets.Extraction
                     if (current.TypeArguments.Length == 1)
                     {
                         var typeArg = current.TypeArguments[0];
-                        typeArgDisplayName = typeArg.ToDisplayString(
-                            SymbolDisplayFormat.MinimallyQualifiedFormat
-                        );
+                        typeArgDisplayName = typeArg.ToDisplayString(PropertyTypeFormat);
                         typeArgFullName = typeArg
                             .ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)
                             .Replace("global::", "");
@@ -55,9 +59,7 @@ namespace FlexVerse.SourceGenerators.Widgets.Extraction
                 return null;
             }
 
-            var displayName = typeSymbol.ToDisplayString(
-                SymbolDisplayFormat.MinimallyQualifiedFormat
-            );
+            var displayName = typeSymbol.ToDisplayString(PropertyTypeFormat);
 
             return new TypeIdentity(
                 Name: typeSymbol.Name,

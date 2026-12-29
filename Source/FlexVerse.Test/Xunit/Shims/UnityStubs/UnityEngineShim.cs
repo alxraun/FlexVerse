@@ -33,6 +33,8 @@ namespace UnityEngine
 
     public class Behaviour : Component { }
 
+    public class Material : Object { }
+
     public class Texture : Object
     {
         public FilterMode filterMode { get; set; }
@@ -162,6 +164,7 @@ namespace UnityEngine
 
     public struct Vector3
     {
+        public static Vector3 zero => default;
         public float x;
         public float y;
         public float z;
@@ -441,9 +444,21 @@ namespace UnityEngine
         public Vector2 size => new Vector2(width, height);
 
         public float xMin => x;
-        public float yMin => y;
+        public float yMin
+        {
+            get => y;
+            set
+            {
+                height += y - value;
+                y = value;
+            }
+        }
         public float xMax => x + width;
-        public float yMax => y + height;
+        public float yMax
+        {
+            get => y + height;
+            set => height = value - y;
+        }
 
         public bool Contains(Vector2 point) =>
             point.x >= x && point.x < x + width && point.y >= y && point.y < y + height;

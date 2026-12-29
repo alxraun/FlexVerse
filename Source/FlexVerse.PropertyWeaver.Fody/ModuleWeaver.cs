@@ -262,6 +262,26 @@ namespace FlexVerse.PropertyWeaver.Fody
                 var il = original.Body.GetILProcessor();
                 var targetRef = _weaver.ModuleDefinition.ImportReference(target);
 
+                // A MethodDef on an open generic owner is not callable directly.
+                // Bind the counterpart to the same instance (e.g. Dropdown<!0>).
+                if (
+                    target.DeclaringType == original.DeclaringType
+                    && target.DeclaringType.HasGenericParameters
+                )
+                {
+                    var owner = new GenericInstanceType(target.DeclaringType);
+                    foreach (var argument in original.DeclaringType.GenericParameters)
+                        owner.GenericArguments.Add(argument);
+
+                    targetRef = new MethodReference(target.Name, target.ReturnType, owner)
+                    {
+                        HasThis = target.HasThis,
+                        CallingConvention = target.CallingConvention,
+                    };
+                    foreach (var parameter in target.Parameters)
+                        targetRef.Parameters.Add(new ParameterDefinition(parameter.ParameterType));
+                }
+
                 il.Emit(OpCodes.Ldarg_0);
                 if (original.HasParameters)
                 {
