@@ -11,7 +11,8 @@ var updater = FlexVerseRoot.Instance.BehaviorUpdater;
 updater.Subscribe(tween);
 try
 {
-    for (var waited = 0; waited < 300 && completions == 0; waited += 10)
+    var timer = System.Diagnostics.Stopwatch.StartNew();
+    while (completions == 0 && timer.Elapsed < TimeSpan.FromSeconds(5))
         await Rwh.WaitFrames(10);
     Assert.Equal(1, completions);
     Assert.True(Math.Abs(tween.Value - 3f) < 0.001f, $"value {tween.Value}");
