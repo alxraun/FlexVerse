@@ -26,9 +26,9 @@ uv run Scripts/test.py --no-window Tests/label/test_constraints.csx
 - Assert compatibility explicitly in Tests/compatibility/<packageId>/test_*.csx. The runner restarts when the mod list changes.
 
 ```yaml
-# Tests/compatibility/flexverse.tools/mods.yaml — append to the test profile
+# Tests/compatibility/<packageId>/mods.yaml — append to the test profile
 with:
-  - flexverse.tools
+  - <packageId>
 ```
 
 ## Fixture API

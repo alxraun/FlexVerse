@@ -34,7 +34,6 @@ EventProbe.Clear() | Record(fact) | Seen(fact)       // facts: click:*, stop:*, 
 ProbeParent/ProbeChild/ProbeGrandchild, StopParent/StopChild/StopGrandchild, HoverProbe : Widget
 FocusProbe facts: gui:frame, click:emulated, key:injected:<key>, key:submit, key:cancel
 FocusProbeWindow : Window   // FVUI key "focus-probe"; FocusProbeWindow.ReleaseEngine()
-InspectorProbeRoot : Widget // Speed(Prop) Counter, ShowChild(State) Baseline(FVP) InheritedSpeed(Prop, virtual) Unannotated
 LabelMeasurementProbe : Label // Measure(width, MeasureMode, height, MeasureMode) => Size
 
 ```

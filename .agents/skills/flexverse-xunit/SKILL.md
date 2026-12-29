@@ -13,7 +13,6 @@ description: Write, run and filter offline FlexVerse xUnit tests under Source/Fl
 ```text
 Source/FlexVerse.Test/Xunit/
   FlexVerse/         runtime
-  FlexTools/         devtools
   SourceGenerators/  generators and analyzers
   PropertyWeaver/    weaving
   Fixtures/          shared setup

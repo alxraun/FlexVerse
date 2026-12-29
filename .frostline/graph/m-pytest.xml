@@ -30,7 +30,6 @@
 * `Tests/focus/test_*.csx` -> `Focus.Open` -> `Focus.Click` -> `Focus.Press` => `FocusProbe.Seen`
 * `Tests/label/test_*.csx` -> `LabelMeasurementProbe.Measure`
 * `Tests/layout/test_props_reactive.csx` -> `WidgetEngine.ProcessUI` -> `Flex.CalculateLayout`
-* `Tests/compatibility/flexverse.tools/test_inspector.csx` -> `Inspection.WidgetInspector.Inspect` + `InspectorApp` + `Rwh.Keyboard.Press(F12)`
 * `Source/FlexVerse.Test/Explorer/Probes/*` : compiled probes referenced by scenarios
 * `Assert.True | Equal | Null | Empty` => `Exception` => `SCRIPT_ERROR`]]>
   </codemap>

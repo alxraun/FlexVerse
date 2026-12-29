@@ -1,5 +1,5 @@
 <p-flexverse-tooling>
-  <purpose>Repository tooling project: the MSBuild build mechanism and the verification pipeline (live RimWorld runs through RimWorldHarness, evidence) serving both product projects P-FLEXVERSE and P-FLEXTOOLS.</purpose>
+  <purpose>Repository tooling project: the MSBuild build mechanism and the verification pipeline (live RimWorld runs through RimWorldHarness, evidence) serving the product project P-FLEXVERSE.</purpose>
 
   <statements>
     <msbuild-build-config>MSBuild build configuration and deployment layout for all Source/ projects.</msbuild-build-config>
@@ -7,7 +7,7 @@
     <truth-claims-external>Verification truth claims — owned by the test suites M-XUNIT / M-PYTEST / M-EXPLORER; this project only runs commands and records evidence.</truth-claims-external>
     <manifest-inputs>rwh.yaml (mods, profiles, build hooks) is the single input describing the external world; Scripts/mods.json and container definitions are gone.</manifest-inputs>
     <regenerable-artifacts>Regenerable artifacts: .work/ (the agents' workspace: references, package caches, scratch), .rwh/, bin/obj, __pycache__, .pytest_cache, deployed mod folders under Mods/.</regenerable-artifacts>
-    <symmetric-product-serving>Serve both product projects symmetrically; tooling never imports product semantics.</symmetric-product-serving>
+    <symmetric-product-serving>Tooling serves the product project while never importing product semantics.</symmetric-product-serving>
     <anti-false-green-evidence>Evidence is anti-false-green: exit code 0/1/2 separates pass/fail from harness-did-not-run; a harness that did not start or collected nothing is never a pass.</anti-false-green-evidence>
     <cache-regenerable-only>Everything under .work/ and .rwh/ is regenerable; no durable state lives in caches.</cache-regenerable-only>
     <commands-as-operations>Commands are operations, one file each, self-contained: a new operation is a new command file, never a flag and never a shared kernel. Harness selection within a command belongs to the underlying tool, not to a registry in the wrapper.</commands-as-operations>

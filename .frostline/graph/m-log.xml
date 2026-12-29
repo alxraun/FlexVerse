@@ -1,6 +1,6 @@
 <!-- parents: @.frostline/graph/p-flexverse.xml -->
 <m-log>
-  <purpose>Cross-system logging seam of the framework: the single FlexVerse.Log API with a grep-stable line format shared by all systems, devtools and the verification evidence pipeline.</purpose>
+  <purpose>Cross-system logging seam of the framework: the single FlexVerse.Log API with a grep-stable line format shared by all systems and the verification evidence pipeline.</purpose>
 
   <statements>
     <level-api-with-event-token>Level API: Info, Debug, Warning, Error with a semantic dot-notated event token as first argument plus key/value variables; the origin [Class:Method] is derived from the stack, never passed in.</level-api-with-event-token>

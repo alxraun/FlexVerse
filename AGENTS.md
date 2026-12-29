@@ -4,7 +4,6 @@
 
 ```text
 Source/FlexVerse/       Runtime framework
-Source/FlexTools/       In-game developer tools
 Source/FlexVerse.Test/  Explorer, compiled probes and offline tests
 Scripts/ + Tests/       Live verification via RimWorldHarness
 ```

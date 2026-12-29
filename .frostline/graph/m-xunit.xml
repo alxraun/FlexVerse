@@ -1,14 +1,14 @@
 <!-- parents: @.frostline/graph/s-verification.xml -->
 <m-xunit>
-  <purpose>The offline xunit suite: framework facts provable without the game (models, generators, weaver, tools) as a deployed test assembly driven by the xunit harness (M-OP-TEST).</purpose>
+  <purpose>The offline xunit suite: framework facts provable without the game (models, generators, weaver) as a deployed test assembly driven by the xunit harness (M-OP-TEST).</purpose>
 
   <statements>
-    <test-scenario-layout>Source/FlexVerse.Test/Xunit: scenario classes grouped by tested project (FlexVerse, SourceGenerators, PropertyWeaver, FlexTools) plus the Shims and Fixtures support code.</test-scenario-layout>
+    <test-scenario-layout>Source/FlexVerse.Test/Xunit: scenario classes grouped by tested project (FlexVerse, SourceGenerators, PropertyWeaver) plus the Shims and Fixtures support code.</test-scenario-layout>
     <namespace-project-convention>Namespace-per-project convention (FlexVerse.Test, FlexVerse.Test.SourceGenerators, ...) so the harness filter selects by project.</namespace-project-convention>
     <harness-owned-mechanics>Harness mechanics (filter parsing, exit codes, invocation) — invoked as plain `dotnet test`; no wrapper owns them.</harness-owned-mechanics>
     <gameplay-behavior-external>In-game behavior — owned by the live pytest suite (M-PYTEST) and M-EXPLORER.</gameplay-behavior-external>
     <directory-per-project-rule>One top-level directory per tested project, flat inside; an aspect suffix (.weaver / .semantics / .retarget) splits a topic, never a new directory.</directory-per-project-rule>
-    <unity-free-code-only>Only members whose code paths never touch RimWorld/Verse/UnityEngine are exercised; Unity-free FlexTools sources are compiled directly into the test project.</unity-free-code-only>
+    <unity-free-code-only>Only members whose code paths never touch RimWorld/Verse/UnityEngine are exercised.</unity-free-code-only>
     <shim-completeness-guard>ShimCompleteness guards the Unity shim surface of M-TEST-RUNTIME-SHIMS.</shim-completeness-guard>
     <headless-fixtures-caveat>R03–R09 headless tests are authored verification fixtures; presence of a test source does not imply it has been executed or that Unity/Waylith native IMGUI behavior is accepted.</headless-fixtures-caveat>
     <dotnet-filter-expression>A dotnet test filter expression selecting classes or namespaces.</dotnet-filter-expression>
@@ -18,7 +18,7 @@
   <codemap>
 <![CDATA[
 
-* `Xunit/FlexVerse` + `Xunit/SourceGenerators` + `Xunit/PropertyWeaver` + `Xunit/FlexTools` -> `FlexVerse.Test`
+* `Xunit/FlexVerse` + `Xunit/SourceGenerators` + `Xunit/PropertyWeaver` -> `FlexVerse.Test`
 * `ShimCompletenessTests.FlexVerseMemberRefs_AllResolveAgainstRuntimeShims` -> `Shims/UnityStubs` + `Shims/VerseShim` + `Shims/Waylith`
 * `TestPaths` + `TempDir` + `WeaveFixture` + `GeneratorRunner`
 * `WeaveFixture` -> `ModuleWeaver.Execute`

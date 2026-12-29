@@ -58,28 +58,4 @@
     <ProjectReference Include="../../../Source/FlexVerse.SourceGenerators/FlexVerse.SourceGenerators.csproj" />
     <ProjectReference Include="../../../Source/FlexVerse.PropertyWeaver.Fody/FlexVerse.PropertyWeaver.Fody.csproj" />
   </ItemGroup>
-
-  <!--
-    Tools area: FlexTools.csproj cannot be referenced directly here.
-    Its Release configuration requires a local "FlexVerse" NuGet package
-    (.build/nupkgs is empty) and its Debug configuration imports the mod
-    deployment targets. We therefore compile the three Unity-free model
-    sources directly from Source/FlexTools verbatim - the exact same
-    code ships in the tools assembly - and only ever exercise members whose
-    code paths never touch RimWorld/Verse/UnityEngine types.
-  -->
-  <ItemGroup>
-    <Compile
-      Include="../../../Source/FlexTools/WidgetInspector/Models/DebugBehaviorNode.cs"
-      Link="WidgetInspector/DebugBehaviorNode.cs"
-    />
-    <Compile
-      Include="../../../Source/FlexTools/WidgetInspector/Models/DebugPropertyNode.cs"
-      Link="WidgetInspector/DebugPropertyNode.cs"
-    />
-    <Compile
-      Include="../../../Source/FlexTools/WidgetInspector/Models/HierarchyItemState.cs"
-      Link="WidgetInspector/HierarchyItemState.cs"
-    />
-  </ItemGroup>
 </Project>

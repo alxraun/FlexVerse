@@ -1,4 +1,4 @@
-<!-- parents: @.frostline/graph/p-flexverse.xml, @.frostline/graph/p-flextools.xml, @.frostline/graph/p-flexverse-tooling.xml -->
+<!-- parents: @.frostline/graph/p-flexverse.xml, @.frostline/graph/p-flexverse-tooling.xml -->
 # FlexVerse
 
 A declarative reactive framework for RimWorld that includes a UI framework on top of Unity IMGUI.
@@ -45,11 +45,9 @@ A declarative reactive framework for RimWorld that includes a UI framework on to
 
 * `Source/FlexVerse/FlexVerse.csproj` -> `net10.0` + `Verse` + `UnityEngine` (RimWorld 1.7)
 * `Source/FlexVerse.Package` -> `build/FlexVerse.targets` + `FlexVerse.dll`
-* `Source/FlexTools` -> `FlexToolsMod` -> `ToolManager` -> `Tool` -> `WidgetDebugger`
-* `WidgetDebugger` -> `WidgetEngine` + `IPropertyRef` + `InspectorApp`
 * `Source/Directory.Build.props` + `Source/Directory.Build.targets` -> `Source/MSBuild`
 * `Scripts/test.py` -> `uv run pytest` ; offline suite -> `dotnet test`
-* `rwh.yaml` -> `rwh run` -> `hooks.beforeRun` -> `dotnet build` -> `Mods/{FlexVerse,FlexTools,FlexVerse.Test}`
+* `rwh.yaml` -> `rwh run` -> `hooks.beforeRun` -> `dotnet build` -> `Mods/{FlexVerse,FlexVerse.Test}`
 * `Source/FlexVerse.Test/Xunit` + `Source/FlexVerse.Test/Explorer` (`Scenarios/`, `Showcases/`, `Probes/`)
 * `Tests/conftest.py` -> `pytest_collect_file` -> `test_*.csx` -> `rwh exec --file`
 * `Tests/fixtures` + `Tests/lib/assert.csx` + `Source/FlexVerse.Test/Explorer/Probes` -> scenarios
