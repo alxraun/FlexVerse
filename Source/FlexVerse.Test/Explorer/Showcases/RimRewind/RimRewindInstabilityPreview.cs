@@ -1,4 +1,4 @@
-// parents: @.frostline/graph/m-explorer.xml
+// parents: @.frostline/graph/s-explorer.xml
 using System.Collections.Generic;
 
 namespace FlexVerse.Test.Explorer.Showcases

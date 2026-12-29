@@ -1,4 +1,4 @@
-// parents: @.frostline/graph/m-pytest.xml
+// parents: @.frostline/graph/m-pytest-widgets.xml
 
 using FlexVerse;
 using UnityEngine;

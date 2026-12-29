@@ -1,9 +1,8 @@
 <!-- parents: @.frostline/graph/p-flexverse-tooling.xml -->
-<s-verification>
-  <purpose>Verification pipeline: the offline xunit suite and the live pytest suite (C# scenarios executed by RimWorldHarness inside a running RimWorld) with machine-derived verdicts and per-Run evidence — the how of verification, never the truth claims.</purpose>
+<s-pytest>
+  <purpose>Run live C# scenarios serially through pytest and RimWorldHarness, isolate scenarios and retain evidence for each run.</purpose>
 
   <statements>
-    <test-command-gate>Live command Scripts/test.py: pytest args pass through; no profile or mod flags — the world is selected by rwh.yaml profiles and compatibility manifests. The offline xunit suite is plain `dotnet test`, without a wrapper.</test-command-gate>
     <game-and-mods-owned-by-rwh>Game source, mod sources, profiles, build-before-launch hooks and the Run lifecycle — owned by RimWorldHarness (RWH) through rwh.yaml; this repository never stages a game or a mod set itself.</game-and-mods-owned-by-rwh>
     <live-runtime>RWH executes live C# scenarios (`rwh exec`) inside a live RimWorld process with the test profile loaded; mod edits relaunch the game.</live-runtime>
     <orchestration>pytest collects scenarios, runs them serially and reports their results.</orchestration>
@@ -11,22 +10,29 @@
     <session-reuse>The runner reuses its own RWH Run for consecutive scenarios with the same ordered mod list and restarts the game when that list changes; it never adopts a foreign Run.</session-reuse>
     <mod-composition>Compatibility scenarios extend the test profile with the package IDs listed in their local mods.yaml, in declaration order.</mod-composition>
     <evidence-sources-contract>Evidence: the numbered RWH Run's logs/Player.log as the primary source, pytest/pytest.log beside it as the command transcript; the pytest summary names each Run by its Player.log path.</evidence-sources-contract>
-    <truth-owned-by-suites>What is proven — owned by the test suites themselves: M-XUNIT (offline), M-PYTEST (live), M-EXPLORER (manual/visual).</truth-owned-by-suites>
     <build-owned-by-msbuild>Build mechanics — owned by M-MSBUILD; the rwh.yaml beforeRun hook and `dotnet test` invoke dotnet build as a command.</build-owned-by-msbuild>
-    <publication-owned-by-release>Publication and deployment targets — owned by the future release commands; the gate never publishes.</publication-owned-by-release>
-    <two-suite-commands>Two suite commands, one per suite: `dotnet test` (offline) and `uv run Scripts/test.py` (live); no parallel ad-hoc pipelines.</two-suite-commands>
     <verdicts-never-green-on-silence>Verdicts derive only from harness outcomes: an unhandled exception in a scenario fails it, a harness that did not start or collected nothing is exit 2 — silence is never green (p-flexverse-tooling.anti-false-green-evidence).</verdicts-never-green-on-silence>
     <agents-read-log-first>Agents read the pytest summary first, then the Run's pytest.log and Player.log pointwise.</agents-read-log-first>
-    <exit-code-contract>Exit codes: 0 pass, 1 fail, 2 harness did not run.</exit-code-contract>
     <compat-explicit-scenarios>Compatibility with an extra or optional mod is proven by explicit scenarios under Tests/compatibility/&lt;packageId&gt;, never by diffing two runs.</compat-explicit-scenarios>
     <complete-evidence-directory>Each numbered RWH Run under .rwh/runs/&lt;NNNN&gt;/ keeps logs/Player.log, logs/rwh.log, screenshots/ and pytest/pytest.log; .rwh/ is regenerable.</complete-evidence-directory>
-    <manual-play-is-rwh>Manual play is plain `rwh run` with the default profile: a window, no scenarios, no verdict — no wrapper script.</manual-play-is-rwh>
+    <live-source-layout>Tests/: one directory per topic (behaviors, flexevent, focus, label, layout), compatibility/&lt;packageId&gt;/ for mod-combination scenarios, fixtures/ for shared helpers, lib/assert.csx for assertions; conftest.py and reporting.py own collection, session reuse and the command transcript.</live-source-layout>
+    <one-file-one-scenario>One test_*.csx file is one scenario: top-level statements run on the game thread, compiled fresh per exec; only the live game persists between files.</one-file-one-scenario>
+    <direct-references-no-reflection>Scenarios reference every active mod assembly directly (rwh exec compiles against them); no reflection over tool types.</direct-references-no-reflection>
+    <assertions>Scenarios assert through Tests/lib/assert.csx: a failed assertion throws with file:line, expression, Expected and Actual; any unhandled exception fails the item.</assertions>
+    <offline-facts-owned-by-xunit>Facts provable without the game — owned by S-XUNIT; a scenario here must need the live Unity/Verse session.</offline-facts-owned-by-xunit>
+    <markers-evidence-only>FlexVerse [FV][ markers in Player.log are evidence for humans, never a verdict input.</markers-evidence-only>
+    <directory-markers>Directory names under Tests/ are the pytest markers (pytest.ini); `-m` selects them.</directory-markers>
+    <diagnostics-agent-sandbox>Diagnostic scratch scenarios are created freely under a topic directory and pruned when they outlive their purpose.</diagnostics-agent-sandbox>
+    <test-script-interface>Scripts/test.py passes pytest arguments through verbatim. Profiles and compatibility manifests select the mod set.</test-script-interface>
+    <pytest-dependencies-inline>The command runs through uv with pytest and pyyaml declared inline; no virtualenv or lockfile in the repository.</pytest-dependencies-inline>
+    <pytest-verdict-is-pytest-exit-code>The pytest verdict is pytest's exit code: 0 pass, 1 failures, anything else (interrupted, internal error, usage error, no tests collected) is did-not-run.</pytest-verdict-is-pytest-exit-code>
+    <no-cache-skip-for-harness>test.py never skips harness execution: nothing is cached or resumed at this level (dotnet and rwh decide what to rebuild).</no-cache-skip-for-harness>
+    <state-cleanup>Scenarios restore shared game state before the runner reuses the session.</state-cleanup>
   </statements>
 
   <codemap>
 <![CDATA[
-* `Scripts/test.py` -> `uv run --with pytest --with pyyaml pytest` -> `Tests/conftest.py` => `0 | 1 | 2`
-* `dotnet test Source/FlexVerse.Test/Xunit` : offline suite, verdict == dotnet rc
+* `Scripts/test.py` -> `uv run --quiet --with pytest --with pyyaml pytest` -> `Tests/conftest.py`
 * `pytest_collect_file` -> `Script.collect` -> `Scenario` : `pytest.Item`
 * `Tests/compatibility/*/mods.yaml` -> `scenario_mods` => `Scenario.mods`
 * `Scenario.setup` -> `Game.ensure` -> `rwh status`
@@ -37,8 +43,8 @@
 * `Scenario.runtest` -> `rwh exec --file` -> `Tests/**/test_*.csx` -> `SCRIPT_ERROR` -> `pytest.fail`
 * `Tests/reporting.py` -> `.rwh/runs/<NNNN>/pytest/pytest.log` ; `.rwh/runs/<NNNN>/logs/Player.log`
 * `pytest_sessionfinish` -> `Game.stop` -> `rwh stop`
-* `rwh run` -> default profile => `Player.log`
-* `dotnet test` + `uv run Scripts/test.py` : the two suite commands, laptop and CI alike
-* `M-XUNIT` (Xunit/) + `M-PYTEST` (Tests/) : the suites the harnesses drive ; `M-EXPLORER` : manual surface]]>
+* `Tests/fixtures/*.csx` -> `ProbeWindow.Run` | `Focus.Open`
+* `Tests/lib/assert.csx` -> `Exception` => `SCRIPT_ERROR`
+]]>
   </codemap>
-</s-verification>
+</s-pytest>

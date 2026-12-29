@@ -1,18 +1,19 @@
-<!-- parents: @.frostline/graph/s-verification.xml -->
-<m-xunit>
-  <purpose>The offline xunit suite: framework facts provable without the game (models, generators, weaver) as a deployed test assembly driven by the xunit harness (M-OP-TEST).</purpose>
+<!-- parents: @.frostline/graph/p-flexverse-tooling.xml -->
+<s-xunit>
+  <purpose>Verify framework, generator and weaver behavior offline with xUnit and dotnet test.</purpose>
 
   <statements>
     <test-scenario-layout>Source/FlexVerse.Test/Xunit: scenario classes grouped by tested project (FlexVerse, SourceGenerators, PropertyWeaver) plus the Shims and Fixtures support code.</test-scenario-layout>
     <namespace-project-convention>Namespace-per-project convention (FlexVerse.Test, FlexVerse.Test.SourceGenerators, ...) so the harness filter selects by project.</namespace-project-convention>
     <harness-owned-mechanics>Harness mechanics (filter parsing, exit codes, invocation) — invoked as plain `dotnet test`; no wrapper owns them.</harness-owned-mechanics>
-    <gameplay-behavior-external>In-game behavior — owned by the live pytest suite (M-PYTEST) and M-EXPLORER.</gameplay-behavior-external>
+    <gameplay-behavior-external>In-game behavior — owned by the live pytest suite (S-PYTEST).</gameplay-behavior-external>
     <directory-per-project-rule>One top-level directory per tested project, flat inside; an aspect suffix (.weaver / .semantics / .retarget) splits a topic, never a new directory.</directory-per-project-rule>
     <unity-free-code-only>Only members whose code paths never touch RimWorld/Verse/UnityEngine are exercised.</unity-free-code-only>
     <shim-completeness-guard>ShimCompleteness guards the Unity shim surface of M-TEST-RUNTIME-SHIMS.</shim-completeness-guard>
     <headless-fixtures-caveat>R03–R09 headless tests are authored verification fixtures; presence of a test source does not imply it has been executed or that Unity/Waylith native IMGUI behavior is accepted.</headless-fixtures-caveat>
     <dotnet-filter-expression>A dotnet test filter expression selecting classes or namespaces.</dotnet-filter-expression>
-    <exit-code-verdict-mapping>xunit pass/fail verdict == dotnet test exit code, consumed by M-OP-TEST.</exit-code-verdict-mapping>
+    <exit-code-verdict-mapping>xunit pass/fail verdict == dotnet test exit code.</exit-code-verdict-mapping>
+    <offline-suite-is-plain-dotnet-test>The offline xunit suite has no wrapper command: it is plain `dotnet test` on the Xunit project (Release), invoked directly.</offline-suite-is-plain-dotnet-test>
   </statements>
 
   <codemap>
@@ -26,4 +27,4 @@
 * `ControlledInputsTests` + `AppearanceTests` + `ZIndexTests` + `FocusManagerTests` -> `FlexVerse.Test`
 ]]>
   </codemap>
-</m-xunit>
+</s-xunit>

@@ -1,4 +1,4 @@
-// parents: @.frostline/graph/m-pytest.xml
+// parents: @.frostline/graph/s-pytest.xml
 using System.Runtime.CompilerServices;
 using System.IO;
 

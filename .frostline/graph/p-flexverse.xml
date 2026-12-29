@@ -19,7 +19,7 @@
     <csharp-runtime-targets>C# on .NET 10 inside RimWorld 1.7 (Waylith engine); netstandard2.0 for build tools. The runtime compiles against the 1.7 reference assemblies (UnityStubs); Unity engine-only members missing from 1.7 are reimplemented locally (Matrix4x4 determinant via MatrixMath).</csharp-runtime-targets>
     <unity-imgui-platform>Unity IMGUI for rendering and input; RimWorld mod loading via About.xml.</unity-imgui-platform>
     <roslyn-fody-toolchain>Roslyn source generators and Fody/Mono.Cecil for compile-time code production.</roslyn-fody-toolchain>
-    <verification-branches>Verification branches: xunit (offline, dotnet test) and the live pytest suite (C# scenarios executed by RimWorldHarness, M-PYTEST); manual inspection via the Explorer window.</verification-branches>
+    <verification-branches>Verification branches: xunit (offline, dotnet test) and the live pytest suite (C# scenarios executed by RimWorldHarness, S-PYTEST); manual inspection via the Explorer window.</verification-branches>
   </statements>
 
   <codemap>

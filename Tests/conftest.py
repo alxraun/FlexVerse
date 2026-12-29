@@ -1,4 +1,4 @@
-# parents: @.frostline/graph/s-verification.xml
+# parents: @.frostline/graph/s-pytest.xml
 """Collect live C# tests. Start RimWorld lazily, once per contiguous mod set."""
 import json
 import subprocess

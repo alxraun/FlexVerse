@@ -1,4 +1,4 @@
-# parents: @.frostline/graph/s-verification.xml
+# parents: @.frostline/graph/s-pytest.xml
 """Keep full rwh diagnostics with the Run and show only the game log path by default."""
 import json
 import shlex

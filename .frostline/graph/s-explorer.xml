@@ -1,14 +1,14 @@
-<!-- parents: @.frostline/graph/s-verification.xml -->
-<m-explorer>
-  <purpose>Interactive verification and capability demonstration surface of the FlexVerse.Test mod: an in-game Explorer window that discovers screen widgets by path, navigates them, and renders each screen through FVUI. Minimal test scenarios complement the live pytest suite; showcases demonstrate the framework's expressive power. The mod also hosts the compiled probes that suite drives.</purpose>
+<!-- parents: @.frostline/graph/p-flexverse-tooling.xml -->
+<s-explorer>
+  <purpose>Demonstrate FlexVerse through interactive screens and showcases rendered in RimWorld via FVUI.</purpose>
 
   <statements>
     <explorer-mod-entry>ExplorerMod entry, ModSettings-backed DebugData persistence (last visited screen); the assembly deploys as the flexverse.test mod into Mods/FlexVerse.Test and belongs to both rwh.yaml profiles.</explorer-mod-entry>
     <attribute-driven-discovery>ScreenAttribute path declarations and ExplorerRegistry discovery/assembly scanning over loaded mod assemblies.</attribute-driven-discovery>
     <window-navigation-hosting>Explorer window: header navigation (back/prev/next/breadcrumbs), directory listing, screen hosting, error screens.</window-navigation-hosting>
     <fvui-stable-context>Rendering through the FVUI facade under the stable context key "explorer".</fvui-stable-context>
-    <scenarios-and-showcases>Minimal test scenarios under Scenarios/ and capability demonstrations under Showcases/, with their supporting components.</scenarios-and-showcases>
-    <automation-owned-elsewhere>Automated scenario execution — owned by M-PYTEST.</automation-owned-elsewhere>
+    <scenarios-and-showcases>Interactive scenarios under Scenarios/ and capability demonstrations under Showcases/, with their supporting components.</scenarios-and-showcases>
+    <automation-owned-elsewhere>Automated scenario execution — owned by S-PYTEST.</automation-owned-elsewhere>
     <rendering-owned-elsewhere>Framework rendering and reconciliation — owned by M-WIDGET-ENGINE via M-FVUI.</rendering-owned-elsewhere>
     <framework-dogfooding>Explorer dogfoods the framework exclusively: no Verse IMGUI beyond the host Window chrome; content renders through FVUI.</framework-dogfooding>
     <existence-by-declaration>Discovery is declaration-driven: a screen exists iff its class carries ScreenAttribute(path) and derives from Widget.</existence-by-declaration>
@@ -17,7 +17,7 @@
     <navigation-stack-reset>Explorer navigation preserves the navigation stack; switching screens resets the FVUI context with Render(key, Rect.zero, null) before mounting the next instance.</navigation-stack-reset>
     <close-releases-engine>Closing the Explorer releases the engine via FVUI.Release so no zombie engine survives the window (m-engine-registry.release-prevents-zombies).</close-releases-engine>
     <instantiation-failure-error-screen>A screen class that fails to instantiate renders an error screen instead of breaking the Explorer.</instantiation-failure-error-screen>
-    <interactive-only-mod>The Explorer is interactive-only in behavior: every session that loads it opts out of FlexVerse markers (FlexVerse.Log.Enabled = false) and applies the ergonomics patches; there is no launch-argument guard. Live verdicts never depend on markers (s-verification.verdicts-never-green-on-silence).</interactive-only-mod>
+    <interactive-only-mod>The Explorer is interactive-only in behavior: every session that loads it opts out of FlexVerse markers (FlexVerse.Log.Enabled = false) and applies the ergonomics patches; there is no launch-argument guard. Live verdicts never depend on markers (s-pytest.verdicts-never-green-on-silence).</interactive-only-mod>
     <interactive-patches>The ergonomics patches auto-open the Explorer window on the first reachable scene (Messages.Notify_LoadedLevelChanged postfix) and suppress the dev log window's error auto-open (EditWindow_Log.TryAutoOpen prefix) so expected no-Steam startup errors do not steal focus — messages still reach Player.log.</interactive-patches>
     <probe-widgets>Probes/ holds the compiled probe widgets and windows the live pytest suite drives (event probes, focus probe, label measurement probe): plain classes without ScreenAttribute, so they never appear in the Explorer tree.</probe-widgets>
     <scenario-minimality>Each test scenario under Scenarios/ is a minimal declarative usage example demonstrating one idea with only the necessary state, actions and components. Its source and rendered interface must each fit on one screen and make the interaction and expected result understandable without reading fixture internals.</scenario-minimality>
@@ -32,6 +32,7 @@
     <persisted-screen-path>Persisted lastExplorerScreenPath in mod settings.</persisted-screen-path>
     <settings-write-on-switch>Writes mod settings on every screen switch.</settings-write-on-switch>
     <engine-register-release>Registers/releases the "explorer" engine in EngineRegistry.</engine-register-release>
+    <manual-play-is-rwh>Manual play is plain `rwh run` with the default profile: a window, no scenarios, no verdict — no wrapper script.</manual-play-is-rwh>
   </statements>
 
   <codemap>
@@ -56,4 +57,4 @@
 * `CheckboxCheckedScenario` + `HorizontalSliderValueScenario` + `AreaSliderValueScenario`
 ]]>
   </codemap>
-</m-explorer>
+</s-explorer>

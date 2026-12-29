@@ -1,4 +1,4 @@
-// parents: @.frostline/graph/m-explorer.xml
+// parents: @.frostline/graph/s-explorer.xml
 
 using LudeonTK;
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# parents: @.frostline/graph/m-op-test.xml
+# parents: @.frostline/graph/s-pytest.xml
 """Run the live test suite: RimWorldHarness (rwh) starts RimWorld once per mod
 set and runs every Tests/**/test_*.csx as one pytest item.
 

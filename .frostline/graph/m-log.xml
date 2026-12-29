@@ -11,7 +11,7 @@
     <seam-copy-contract-single>Copying the seam into other mods — the contract exists exactly once.</seam-copy-contract-single>
     <missing-line-means-no-event>While Log.Enabled is true, a missing line means the event did not happen: the log is never throttled or deduplicated.</missing-line-means-no-event>
     <debug-hot-path-info-milestones>Debug is hot-path verbosity by design; Info marks milestones only.</debug-hot-path-info-milestones>
-    <log-targets-verification-pipeline>The log targets automated verification and the agent evidence pipeline; interactive test mods opt out via the mode gate.</log-targets-verification-pipeline>
+    <log-targets-pytest-pipeline>The log targets automated verification and the agent evidence pipeline; interactive test mods opt out via the mode gate.</log-targets-pytest-pipeline>
     <grep-stable-frostline-line-format>Log lines are grep-stable and frostline-schema shaped: [frame][FV][Class:Method][LEVEL] event VARIABLES: {k=v, ...} — uppercase level, dot-notated event token, mandatory VARIABLES snapshot ({} when empty), no free-text prose.</grep-stable-frostline-line-format>
     <works-without-unity>The seam works without Unity present (tests) — Unity is behind the sink, never required.</works-without-unity>
     <enabled-default-and-toggle>Log.Enabled defaults to true and exists for Debug builds only: entry points and tests may toggle it at runtime (Explorer opts out for interactive sessions, the automated runner re-enables it).</enabled-default-and-toggle>

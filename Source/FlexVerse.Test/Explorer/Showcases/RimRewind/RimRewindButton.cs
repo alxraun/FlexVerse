@@ -1,4 +1,4 @@
-// parents: @.frostline/graph/m-explorer.xml
+// parents: @.frostline/graph/s-explorer.xml
 using System;
 using System.Collections.Generic;
 using UnityEngine;

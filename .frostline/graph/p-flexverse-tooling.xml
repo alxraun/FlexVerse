@@ -4,7 +4,7 @@
   <statements>
     <msbuild-build-config>MSBuild build configuration and deployment layout for all Source/ projects.</msbuild-build-config>
     <verification-pipeline>Verification pipeline: the offline xunit suite and the RimWorldHarness-driven live pytest suite with evidence contracts.</verification-pipeline>
-    <truth-claims-external>Verification truth claims — owned by the test suites M-XUNIT / M-PYTEST / M-EXPLORER; this project only runs commands and records evidence.</truth-claims-external>
+    <truth-claims-external>S-XUNIT and S-PYTEST own test assertions. S-EXPLORER hosts interactive demonstrations.</truth-claims-external>
     <manifest-inputs>rwh.yaml (mods, profiles, build hooks) is the single input describing the external world; Scripts/mods.json and container definitions are gone.</manifest-inputs>
     <regenerable-artifacts>Regenerable artifacts: .work/ (the agents' workspace: references, package caches, scratch), .rwh/, bin/obj, __pycache__, .pytest_cache, deployed mod folders under Mods/.</regenerable-artifacts>
     <symmetric-product-serving>Tooling serves the product project while never importing product semantics.</symmetric-product-serving>
@@ -21,7 +21,8 @@
   <codemap>
 <![CDATA[
 * `Directory.Build.props` + `Scripts/test.py` : children ; command files declare their own flow
-* `M-MSBUILD` ; `S-VERIFICATION` -> `M-OP-TEST` + `M-XUNIT` + `M-PYTEST`
+* `rwh run` -> `ExplorerMod`
+* `dotnet test` -> `FlexVerse.Xunit.Test.csproj`
 * `DeployToModFolder` -> `Mods/(mod)/Assemblies/` => product + test mods addressed by `rwh.yaml`
 * `rwh.yaml hooks.beforeRun` -> `dotnet build` -> `DeployToModFolder` ; offline suite -> plain `dotnet test`
 * `rwh run` -> `.rwh/runs/<NNNN>/logs/Player.log` ; `Tests/reporting.py` -> `.rwh/runs/<NNNN>/pytest/pytest.log`

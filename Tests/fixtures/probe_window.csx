@@ -1,4 +1,4 @@
-// parents: @.frostline/graph/m-pytest.xml
+// parents: @.frostline/graph/m-pytest-widgets.xml
 #load "../lib/assert.csx"
 using System.Runtime.ExceptionServices;
 using UnityEngine;

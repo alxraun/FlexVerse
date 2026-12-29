@@ -1,4 +1,4 @@
-// parents: @.frostline/graph/m-explorer.xml
+// parents: @.frostline/graph/s-explorer.xml
 
 using HarmonyLib;
 using LudeonTK;
@@ -8,7 +8,7 @@ namespace FlexVerse.Test.Explorer
 {
     /// <summary>
     /// Interactive ergonomics patches, applied in every session that loads
-    /// the Explorer mod (m-explorer.interactive-only-mod).
+    /// the Explorer mod (s-explorer.interactive-only-mod).
     /// </summary>
     [HarmonyPatch]
     internal static class ExplorerPatches
