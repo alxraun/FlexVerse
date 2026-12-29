@@ -196,21 +196,21 @@ namespace FlexVerse.Test
         }
 
         [Fact]
-        public void Button_DisabledPreventsOnMouseUpAction()
+        public void Button_DisabledPreventsOnMouseClickAction()
         {
             int calls = 0;
             var button = new Button { Disabled = true, OnClick = (Action)(() => calls++) };
             button.Disabled.Activate();
             button.OnClick.Activate();
 
-            button.OnMouseUp(
+            button.OnMouseClick(
                 new FlexEvent(new Event { type = EventType.MouseUp, button = 0 }, button)
             );
             Assert.Equal(0, calls);
 
             button.Disabled = false;
             button.Disabled.Activate();
-            button.OnMouseUp(
+            button.OnMouseClick(
                 new FlexEvent(new Event { type = EventType.MouseUp, button = 0 }, button)
             );
             Assert.Equal(1, calls);

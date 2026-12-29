@@ -290,10 +290,7 @@ namespace FlexVerse
         }
 
         /// <summary>Returns the property ref registered under the given key. (REQ-003)</summary>
-        public IPropertyRef GetProperty(string key)
-        {
-            return Refs[key];
-        }
+        public virtual IPropertyRef GetProperty(string key) => Refs[key];
 
         protected void SignalMarkNodeAsDirty()
         {

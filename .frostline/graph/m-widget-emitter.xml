@@ -35,11 +35,13 @@
 * `WidgetPipeline.Run(compilation)` -> `WidgetModel` + `Diagnostic`
 * `WidgetProvider.CreatePipeline` -> `WidgetProvider.IsWidget`
 * `WidgetEmitter.Emit(WidgetModel)` => generated `.g.cs`
-* `IWidgetMemberEmitter.Emit` -> `ActivateBehavior` | `ApplyPropsFromDefinition` | `BindRefs` | `Clone` | `CloneMembersFromDefinition` | `DeinitInheritedContext` | `InitInheritedContext` | `InitMembersFromCreation` | `InitMembersFromDefinition` | `Fvp` | `Prop` | `Refs` | `ReleaseBehavior` | `ReleaseBehaviors` | `State` | `WatchRefs`
+* `IWidgetMemberEmitter.Emit` -> `ActivateBehavior` | `ApplyPropsFromDefinition` | `BindRefs` | `Clone` | `CloneMembersFromDefinition` | `DeinitInheritedContext` | `InitInheritedContext` | `InitMembersFromCreation` | `InitMembersFromDefinition` | `Fvp` | `Prop` | `Refs` | `GetProperty` | `ReleaseBehavior` | `ReleaseBehaviors` | `State` | `WatchRefs`
 * `Prop` -> `LayoutProperties.GetRoute` -> `StyleLogic.GenerateStyleUpdate`
 * `WidgetEmitter` -> `Widget._Get(Prop)` / `Widget._Set(Prop)` => `ModuleWeaver.Execute`
 * `(Fvp|Prop|State|InheritedContext).EmitProperty` -> `EmitGetter` + `EmitSetter`
 * `Refs.Emit` -> `Refs.EmitPropertyRefStruct`
+* `Widget.GetProperty(string)` -> `Widget.Refs[string]`
+* `GetProperty.Emit` -> `override GetProperty(string)` -> `Refs[string]`
 * `WidgetTree.RemoveInstance` -> `ReleaseBehaviors` + `BehaviorRegistry.UnregisterSubscriptions`
 * `Emitters/InheritedContext` -> `Widget._Update(Prop)FromAncestor` => `InheritedContextManager`
 * `Emitters/Refs` -> `Refs` struct -> `IPropertyRef this[string key]` indexer

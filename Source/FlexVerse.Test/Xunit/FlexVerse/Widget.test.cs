@@ -33,6 +33,21 @@ namespace FlexVerse.Test
         }
 
         [Fact]
+        public void GetProperty_BaseReference_ResolvesDerivedStateAndInheritedProp()
+        {
+            Widget widget = new ScrollView();
+
+            foreach (var key in new[] { "ScrollPosition", "Width" })
+            {
+                var property = widget.GetProperty(key);
+                Assert.NotNull(property);
+                Assert.Equal(key, property.Name);
+                Assert.Same(widget, property.Owner);
+            }
+            Assert.Null(widget.GetProperty("NoSuchProperty"));
+        }
+
+        [Fact]
         public void GetProperty_UnknownKey_ReturnsNull()
         {
             var widget = new StubWidget();

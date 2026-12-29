@@ -100,6 +100,7 @@ namespace FlexVerse.SourceGenerators.Widgets
                 new Clone().Emit(cb, model);
 
                 new Refs().Emit(cb, model);
+                new GetProperty().Emit(cb, model);
                 new BindRefs().Emit(cb, model);
                 new WatchRefs().Emit(cb, model);
             });
