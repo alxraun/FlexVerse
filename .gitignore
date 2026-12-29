@@ -62,7 +62,6 @@ __pycache__/
 
 # Deployed mod assemblies (build artifacts; mod sources stay in git)
 /Mods/*/Assemblies/
-/Mods/*/About/
 /.tmp/
 
 .rwh/

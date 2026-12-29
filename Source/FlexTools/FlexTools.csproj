@@ -17,11 +17,4 @@
        packed NuGet artifact is a package-consumption concern, verified by a
        dedicated downstream test, not by building this tool. -->
   <Import Project="$(ProjectRoot)Source\MSBuild\FlexVerse.Debug.targets" />
-  <Target Name="DeployAbout" AfterTargets="Build">
-    <Copy
-      SourceFiles="$(MSBuildThisFileDirectory)About\About.xml"
-      DestinationFolder="$(ModsDir)$(ModName)\About\"
-      SkipUnchangedFiles="true"
-    />
-  </Target>
 </Project>
