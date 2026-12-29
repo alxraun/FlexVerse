@@ -110,11 +110,9 @@ Static.Wait receives the reached target through the slot replacement and holds i
 ```csharp
 [State] private Behavior<float> Checkpoint { get; set; } = 0f;
 
-// OnMount; Signal holds the instance.
-Delta = Group.Combine(Signal, Checkpoint, (signal, checkpoint) => signal - checkpoint);
-// Scenario actions: fix the base after confirmation.
-Timeline.Sequence(
-    Timeline.WaitUntil(() => Confirmed.Value),
-    Timeline.Call(() => Checkpoint.Target = Signal.Value)
-)
+private void HandleConfirm() =>
+    Playback = Timeline.Create(Timeline.Set(Refs.Checkpoint, Static.Value(Signal.Value)));
+
+// BuildRenderTree
+var delta = Group.Combine(Signal, Checkpoint, (signal, checkpoint) => signal - checkpoint);
 ```

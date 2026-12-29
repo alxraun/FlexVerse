@@ -8,7 +8,7 @@ Orders actions, waits, and parallel execution of Behaviors in separate reactive 
 - `Sequence` runs actions in order; `Parallel` waits for all branches to complete.
 - `Set` assigns a clone and observes the actual slot occupant, including a retained equivalent behavior. It completes immediately for an active, idle occupant and otherwise waits for `OnComplete`.
 - Replacing the awaited slot interrupts the scenario. `Stop` ends control while keeping already-installed Behaviors and external effects.
-- Mark a successful result with a final `Call`: `OnComplete` also reports stop and interruption.
+- Record success with a final `Set`. A stopped or interrupted timeline also fires `OnComplete`.
 
 ```text
 Behavior → TimelineBehavior
@@ -49,9 +49,9 @@ Widget slices; unshown properties are existing State/Props, Playback is a Timeli
 
 ```csharp
 Timeline.Sequence(
-    Timeline.Call(() => Status.Target = "Recording"),
+    Timeline.Set(Refs.Status, "Recording"),
     Timeline.Wait(2f),
-    Timeline.Call(() => Status.Target = "Done")
+    Timeline.Set(Refs.Status, "Done")
 )
 ```
 
@@ -88,7 +88,7 @@ private void HandleApply() => Playback = Timeline.Create(Timeline.Sequence(
     Timeline.WaitUntil(() => Ready.Value),
     Timeline.If(
         () => CancelRequested.Value,
-        Timeline.Call(() => Status.Target = "Cancelled"),
+        Timeline.Set(Refs.Status, "Cancelled"),
         Timeline.Call(() => OnApply.Value?.Invoke())
     )
 ));
@@ -100,11 +100,8 @@ private void HandleApply() => Playback = Timeline.Create(Timeline.Sequence(
 Timeline.While(() => Step.Value < StepCount.Value, Timeline.Sequence(
     Timeline.Call(() => OnShowStep.Value?.Invoke(Step.Value)),
     Timeline.WaitUntil(() => Confirmed.Value),
-    Timeline.Call(() =>
-    {
-        Confirmed.Target = false;
-        Step.Target++;
-    })
+    Timeline.Set(Refs.Confirmed, false),
+    Timeline.Call(() => Step.Target++)
 ))
 ```
 

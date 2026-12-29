@@ -81,7 +81,7 @@ public partial class BatchFlow
                 Timeline.Call(() => steps[Completed.Value]()),
                 Timeline.Call(() => Completed.Target++)
             )),
-            Timeline.Call(() => Running.Target = false)
+            Timeline.Set(Refs.Running, false)
         ));
     }
 
