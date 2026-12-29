@@ -13,13 +13,7 @@
     needed.
   -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>UnityStubs</AssemblyName>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
     <RootNamespace>UnityEngine</RootNamespace>
-    <IsPackable>false</IsPackable>
-    <Nullable>disable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
   </PropertyGroup>
 </Project>

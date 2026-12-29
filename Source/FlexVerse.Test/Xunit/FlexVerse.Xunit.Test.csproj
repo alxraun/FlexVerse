@@ -43,40 +43,15 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Shims build as standalone runtime-only assemblies; keep their sources out of this compilation. -->
-    <Compile Remove="Shims/**/*.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <!--
-      Runtime-only: not referenced for compilation (compile identity comes
-      from Krafs.Rimworld.Ref). Built separately and copied next to the test
-      assembly so the FlexVerse assembly references to UnityStubs /
-      Assembly-CSharp resolve to inert shims instead of Krafs reference
-      assemblies (whose method bodies throw).
-    -->
+    <!-- Keep the completeness test in Shims/, excluding only shim project sources. -->
+    <Compile Remove="Shims/*/**/*.cs" />
+    <!-- Compile against Krafs and copy the actual shim outputs for runtime binding. -->
     <ProjectReference
-      Include="Shims/UnityStubs/UnityStubs.csproj"
+      Include="Shims/*/*.csproj"
       ReferenceOutputAssembly="false"
+      OutputItemType="ReferenceCopyLocalPaths"
     />
-    <ProjectReference Include="Shims/VerseShim/VerseShim.csproj" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="Shims/Waylith/Waylith.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
-
-  <Target Name="CopyUnityShims" AfterTargets="Build">
-    <Copy
-      SourceFiles="Shims/UnityStubs/bin/$(Configuration)/net10.0/UnityStubs.dll"
-      DestinationFolder="$(OutDir)"
-    />
-    <Copy
-      SourceFiles="Shims/VerseShim/bin/$(Configuration)/net10.0/Assembly-CSharp.dll"
-      DestinationFolder="$(OutDir)"
-    />
-    <Copy
-      SourceFiles="Shims/Waylith/bin/$(Configuration)/net10.0/Waylith.dll"
-      DestinationFolder="$(OutDir)"
-    />
-  </Target>
 
   <ItemGroup>
     <ProjectReference Include="../../../Source/FlexVerse/FlexVerse.csproj" />

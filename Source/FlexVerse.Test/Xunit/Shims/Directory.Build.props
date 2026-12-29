@@ -1,0 +1,9 @@
+<!-- parents: @.frostline/graph/m-msbuild.xml -->
+<Project>
+  <Import Project="../../../Directory.Build.props" />
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+</Project>

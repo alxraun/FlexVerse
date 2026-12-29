@@ -32,6 +32,10 @@ namespace Verse
         public static bool WordWrap { get; set; }
 
         public static Vector2 CalcSize(string text) => new Vector2((text?.Length ?? 0) * 7f, 20f);
+
+        public static float CalcHeight(string text, float width) => CalcSize(text).y;
+
+        public static string ClampTextWithEllipsis(Rect rect, string text) => text;
     }
 
     public struct TipSignal
@@ -66,6 +70,49 @@ namespace Verse
             LastButtonRect = rect;
             return false;
         }
+
+        public static void Label(Rect rect, string label) { }
+
+        public static void DrawBox(Rect rect, int thickness = 1, Texture2D lineTexture = null) { }
+
+        public static void Checkbox(
+            float x,
+            float y,
+            ref bool checkOn,
+            float size = 24f,
+            bool disabled = false,
+            bool paintable = false,
+            Texture2D texChecked = null,
+            Texture2D texUnchecked = null
+        ) { }
+
+        public static float HorizontalSlider(
+            Rect rect,
+            float value,
+            float min,
+            float max,
+            bool middleAlignment = false,
+            string label = null,
+            string leftAlignedLabel = null,
+            string rightAlignedLabel = null,
+            float roundTo = -1f
+        ) => value;
+
+        public static void ScrollHorizontal(
+            Rect outRect,
+            ref Vector2 scrollPosition,
+            Rect viewRect,
+            float ScrollWheelSpeed = 20f
+        ) { }
+
+        public static void BeginScrollView(
+            Rect outRect,
+            ref Vector2 scrollPosition,
+            Rect viewRect,
+            bool showScrollbars = true
+        ) { }
+
+        public static void EndScrollView() { }
 
         public static void DrawBoxSolid(Rect rect, Color color) { }
     }

@@ -20,7 +20,7 @@ namespace FlexVerse.Test.Shims
     /// unrelated runtime test.
     ///
     /// Scope rule is type-level: a declaring type that is not shimmed at all
-    /// (Verse.Widgets, Verse.Text, ...) is skipped — those paths only run
+    /// (Verse.Mod, Verse.Scribe, ...) is skipped — those paths only run
     /// in-game. A type that IS shimmed must fully cover its referenced
     /// members by name + parameter count.
     /// </summary>

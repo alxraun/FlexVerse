@@ -19,7 +19,7 @@
 <![CDATA[
 
 * `Xunit/FlexVerse` + `Xunit/SourceGenerators` + `Xunit/PropertyWeaver` + `Xunit/FlexTools` -> `FlexVerse.Test`
-* `ShimCompletenessTests.FlexVerseMemberRefs_AllResolveAgainstRuntimeShims` -> `Shims/UnityStubs` + `Shims/VerseShim`
+* `ShimCompletenessTests.FlexVerseMemberRefs_AllResolveAgainstRuntimeShims` -> `Shims/UnityStubs` + `Shims/VerseShim` + `Shims/Waylith`
 * `TestPaths` + `TempDir` + `WeaveFixture` + `GeneratorRunner`
 * `WeaveFixture` -> `ModuleWeaver.Execute`
 * `GeneratorRunner` -> `GeneratorResult`

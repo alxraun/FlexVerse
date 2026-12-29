@@ -1,10 +1,11 @@
 <!-- parents: @.frostline/graph/s-verification.xml -->
 <m-test-runtime-shims>
-  <purpose>Runtime-only UnityEngine/Verse shim assemblies (UnityStubs — the whole UnityEngine surface as RimWorld 1.7 ships it — and Assembly-CSharp) letting the core xunit suite execute FlexVerse.dll under .NET 10 without the game, plus the completeness gate that keeps them in sync.</purpose>
+  <purpose>UnityStubs, Assembly-CSharp and Waylith provide runtime substitutes for offline FlexVerse tests. A completeness test checks their surface against FlexVerse.dll.</purpose>
 
   <statements>
     <unity-stubs-shim-surface>UnityStubs shim: the single UnityEngine surface — Rect/Vector2/Vector4/Color math, the full Matrix4x4 field set, Object/Component/MonoBehaviour hierarchy, GameObject, Texture (with equality operators), Mathf, Debug, Time, Event/EventType/EventModifiers, GUI, GUIStyle, GUIContent, GUIUtility, ScaleMode/FocusType, TextAnchor/FontStyle.</unity-stubs-shim-surface>
     <verse-shim-surface>VerseShim: Assembly-CSharp surface — logging, GameFont/FloatRange, deterministic Text metrics, ButtonText recording and tooltip entrypoint.</verse-shim-surface>
+    <waylith-shim-surface>Waylith supplies the FileLog stack capture switch used by Debug logging.</waylith-shim-surface>
     <memberref-completeness-audit>ShimCompletenessTests: static memberref audit of FlexVerse.dll against the shim surface.</memberref-completeness-audit>
     <compile-identity-via-krafs>Compile-time identity of Unity/Verse types — owned by Krafs.Rimworld.Ref (compile-only reference).</compile-identity-via-krafs>
     <shims-inert-stubs>In-game behavior — owned by the live pytest suite (M-PYTEST); shims are inert stubs, never game truth.</shims-inert-stubs>
@@ -26,7 +27,7 @@
 * `Shims/UnityStubs` + `Shims/VerseShim` -> `UnityStubs` + `Assembly-CSharp`
 * `UnityEngine.GUIStyle` -> `UnityEngine.GUIStyleState`
 * `ShimCompletenessTests.FlexVerseMemberRefs_AllResolveAgainstRuntimeShims` -> `MemberReference`
-* `CopyUnityShims` -> `UnityStubs.dll` + `Assembly-CSharp.dll`
+* `ProjectReference` -> `ReferenceCopyLocalPaths` -> `UnityStubs.dll` + `Assembly-CSharp.dll` + `Waylith.dll`
 ]]>
   </codemap>
 </m-test-runtime-shims>

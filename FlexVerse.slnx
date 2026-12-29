@@ -9,4 +9,9 @@
     <Project Path="Source/FlexVerse.Test/Xunit/FlexVerse.Xunit.Test.csproj" />
     <Project Path="Source/FlexVerse.Test/Explorer/FlexVerse.Test.Explorer.csproj" />
   </Folder>
+  <Folder Name="/Source/Shims/">
+    <Project Path="Source/FlexVerse.Test/Xunit/Shims/UnityStubs/UnityStubs.csproj" />
+    <Project Path="Source/FlexVerse.Test/Xunit/Shims/VerseShim/VerseShim.csproj" />
+    <Project Path="Source/FlexVerse.Test/Xunit/Shims/Waylith/Waylith.csproj" />
+  </Folder>
 </Solution>
