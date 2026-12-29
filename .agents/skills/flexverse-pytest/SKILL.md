@@ -1,82 +1,45 @@
 ---
 name: flexverse-pytest
-description: Write and run live FlexVerse C# scenarios and fixtures with pytest and RimWorldHarness, maintain Scripts/test.py, and diagnose Run failures.
+description: Write, run and diagnose live FlexVerse CSX scenarios through pytest and RimWorldHarness.
 ---
 
-## Live suite
-
-- Use a live Run for Unity frames, text measurement, input, windows or mod integration. Use flexverse-xunit for offline logic.
-- Let the runner own its Run. Never adopt or stop a user's Run.
-- Keep staging, profiles and build hooks in rwh.yaml. Use --no-window unless a visible window is requested.
-- Select directory markers with -m and test names with -k.
-
-```bash
-uv run Scripts/test.py --no-window
-uv run Scripts/test.py --no-window -m focus
-uv run Scripts/test.py --no-window -m "not compatibility"
-uv run Scripts/test.py --no-window -k submit -vv
-uv run Scripts/test.py --no-window Tests/label/test_constraints.csx
-```
-
-## Scenarios
-
-- Write one scenario per Tests/<topic>/test_*.csx. Scripts compile separately and run serially on the game thread at the main menu.
-- Clean up in finally. Close windows, call FVUI.Release and unsubscribe behaviors. The game persists between files.
-- Reference active mod assemblies directly. For generated or woven widgets, see flexverse-explorer and import FlexVerse.Test.Explorer.Probes.
-- Assert compatibility explicitly in Tests/compatibility/<packageId>/test_*.csx. The runner restarts when the mod list changes.
-
-```yaml
-# Tests/compatibility/<packageId>/mods.yaml — append to the test profile
-with:
-  - <packageId>
-```
-
-## Fixture API
-
-```csharp
-#load "../lib/assert.csx"
-#load "../fixtures/probe_window.csx"
-#load "../fixtures/focus.csx"
-#load "../fixtures/flexevent.csx"
-// Implicit usings: System, System.Linq, System.Threading.Tasks, Verse, RimWorld, UnityEngine, RwhRuntime.
-// Fresh compilation per exec; only the live game persists between files.
-
-await Rwh.WaitFrames(2);                       // subsequent game updates, even paused
-await Rwh.WaitTicks(30);                       // simulation ticks
-await Rwh.Keyboard.Press(KeyCode.F12);         // real input: Down/Up, Type, Mouse.Click/Drag/Scroll
-Console.WriteLine(await Rwh.Screen.Screenshot()); // project-relative PNG path under the Run
-
-await ProbeWindow.Run(rect => { /* runs once on Repaint; an exception fails the scenario */ });
-await Focus.Open();                            // opens the probe window, removes startup dialogs
-await Focus.Click();                           // programmatic mouse down on the TextField
-await Focus.Press(KeyCode.Return);             // synthetic key through FVUI
-Focus.Seen("key:submit"); Focus.NotSeen("key:cancel"); Focus.StillOpen(); Focus.Close();
-
-var tree = Events.Tree(new ProbeParent(), new ProbeChild(), new ProbeGrandchild());
-Events.MouseDown(tree, Events.Grandchild(tree));   // bubbles like the engine
-Events.Enter(tree, tree.GetRootInstance()); Events.Leave(tree, tree.GetRootInstance());
-Events.Seen("click:parent"); Events.NotSeen("stop:child");
-
-Assert.True(ok); Assert.False(ok);
-Assert.Equal(expected, actual); Assert.Null(value); Assert.NotNull(value);
-Assert.Empty(items); Assert.Contains(item, items);   // optional trailing message
-// Failure: "<file>:<line> <message>\nExpression: …\nExpected: …\nActual: …" => SCRIPT_ERROR
-```
-
-
-## Evidence
-
-- Start with the pytest summary. Only pytest outcomes determine pass or fail. Missing scenarios and silent logs prove nothing.
-- Check the numbered Run for assertion details, game exceptions and [FV][ events.
-
-```bash
-rwh status --json  # active or last Run, readiness
-```
+## Live tests
 
 ```text
-Scripts/test.py    0 pass | 1 failures | 2 harness error or no tests collected
-.rwh/runs/<NNNN>/
-  pytest/pytest.log    rwh JSON, outcomes, assertions, HOOK_FAILED (beforeRun)
-  logs/Player.log      game exceptions and events
-  logs/rwh.log         hooks, launch, runtime
+uv run Scripts/test.py [--no-window] [-m <marker-expression>] [-k <name-expression>] [path] [pytest-options]
 ```
+
+- Select categories with `-m`, names with `-k`, and individual files or directories by path.
+- Each `Tests/<topic>/**/test_*.csx` file is one scenario. The runner reuses the game across scenarios with the same mod list. Release resources in `finally`.
+- Load shared fixtures from `Tests/fixtures/` and assertions from `Tests/lib/assert.csx` using relative `#load` paths.
+- For compatibility scenarios, list additional mod IDs under `with` in `Tests/compatibility/<packageId>/mods.yaml`.
+
+## Widgets
+
+- Put scenarios in `Tests/widgets/<widget>/` under the shared `widgets` marker.
+- Build the tree directly in CSX. Reserve compiled probes for cases requiring generated or woven code.
+- Load `Tests/fixtures/widget_window.csx`. Use `WidgetWindow.Open` to mount the tree and `WidgetHost.Instance<T>` to access mounted widgets by key.
+- Assert behavior in code and capture each key visual state with `Shot`. Call `Close` in `finally`.
+
+```csharp
+static Task<WidgetHost> WidgetWindow.Open(string widget, string scenario, Widget root, float width = 420f, float height = 260f)
+```
+
+### WidgetHost
+
+```csharp
+T Instance<T>(string key) where T : Widget
+Rect LayoutRect(Widget widget)
+Task WaitRepaints(int count = 1)
+Task Click(string key, float u = 0.5f, float v = 0.5f, MouseButton button = MouseButton.Left)
+Task Drag(string key, Vector2 from, Vector2 to, MouseButton button = MouseButton.Left)
+Task Scroll(string key, float u, float v, int steps)
+Task Type(string text)
+Task Press(params KeyCode[] keys)
+Task<string> Shot(string state)
+void Close()
+```
+
+## Diagnostics
+
+- Use the run directory reported by pytest. Check `pytest/pytest.log` for assertions, `logs/Player.log` for game exceptions, `logs/rwh.log` for launch failures and `screenshots/` for visual evidence.

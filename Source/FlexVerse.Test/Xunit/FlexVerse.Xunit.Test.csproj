@@ -6,13 +6,6 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <IsPackable>false</IsPackable>
     <!--
-      FlexVerse must be built WITHOUT the DEBUG define, otherwise
-      StaticBehavior's Target setter calls FlexVerse.Debug.Info which executes
-      UnityEngine reference-assembly code (forbidden / throws under .NET 10).
-      Run with: dotnet test Tests/FlexVerse.Test -c Release
-    -->
-    <Configuration Condition="'$(Configuration)' == ''">Release</Configuration>
-    <!--
       Krafs.Rimworld.Ref is a reference-assembly package consumed with runtime
       assets excluded (inert shims provide runtime). Any NU1701/NU1702 compat
       warnings are expected, not defects.

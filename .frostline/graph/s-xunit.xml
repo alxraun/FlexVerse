@@ -13,7 +13,7 @@
     <headless-fixtures-caveat>R03–R09 headless tests are authored verification fixtures; presence of a test source does not imply it has been executed or that Unity/Waylith native IMGUI behavior is accepted.</headless-fixtures-caveat>
     <dotnet-filter-expression>A dotnet test filter expression selecting classes or namespaces.</dotnet-filter-expression>
     <exit-code-verdict-mapping>xunit pass/fail verdict == dotnet test exit code.</exit-code-verdict-mapping>
-    <offline-suite-is-plain-dotnet-test>The offline xunit suite has no wrapper command: it is plain `dotnet test` on the Xunit project (Release), invoked directly.</offline-suite-is-plain-dotnet-test>
+    <offline-suite-is-plain-dotnet-test>The offline xunit suite has no wrapper command: it is plain `dotnet test` on the Xunit project, invoked directly.</offline-suite-is-plain-dotnet-test>
   </statements>
 
   <codemap>

@@ -7,7 +7,7 @@ Usage:
   uv run Scripts/test.py [PYTEST ARGS...]     e.g. -m focus, --no-window, -vv
 
 The offline xunit suite has no wrapper: it is plain `dotnet test`
-(Source/FlexVerse.Test/Xunit, Release). Exit codes: 0 pass, 1 failures,
+(Source/FlexVerse.Test/Xunit). Exit codes: 0 pass, 1 failures,
 2 harness did not run (rwh error, build hook failed, no tests collected).
 """
 import subprocess

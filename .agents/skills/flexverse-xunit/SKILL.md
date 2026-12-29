@@ -1,25 +1,13 @@
 ---
 name: flexverse-xunit
-description: Write, run and filter offline FlexVerse xUnit tests under Source/FlexVerse.Test/Xunit.
+description: Write and run offline FlexVerse xUnit tests.
 ---
 
 ## Offline tests
 
-- Cover behavior provable without a running game.
-- Group tests by target project. Follow the neighboring *.test.cs files.
-- Use flexverse-pytest for real frames, text measurement, windows, input or mod integration.
-- If only live tests fail, check Unity and Verse integration first.
+- Place `*.test.cs` under `Source/FlexVerse.Test/Xunit/<target-project>/`. Keep shared setup in `Fixtures/` and runtime substitutes in `Shims/`.
+- Use `flexverse-pytest` for checks that require a running game.
 
 ```text
-Source/FlexVerse.Test/Xunit/
-  FlexVerse/         runtime
-  SourceGenerators/  generators and analyzers
-  PropertyWeaver/    weaving
-  Fixtures/          shared setup
-  Shims/             offline substitutes
-```
-
-```bash
-dotnet test -c Release
-dotnet test -c Release --filter WidgetEngineTests
+dotnet test [--filter <expression>]
 ```

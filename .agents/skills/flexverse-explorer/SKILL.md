@@ -1,39 +1,21 @@
 ---
 name: flexverse-explorer
-description: Run the interactive FlexVerse Explorer, edit its scenarios and showcases, or build compiled probes for live tests.
+description: Run the in-game FlexVerse Explorer and author interactive scenarios and showcases.
 ---
 
 ## Explorer
 
-- Launch the default profile from the repo root. Explorer opens at the main menu.
+- Run the default profile from the repository root.
 
 ```bash
-rwh status --json
 rwh run
 ```
 
-```text
-Source/FlexVerse.Test/Explorer/
-  ExplorerMod.cs    settings, logging, Harmony patches
-  Scenarios/        interactive examples
-  Showcases/        standalone demos
-  Probes/           compiled widgets for Tests/**/*.csx
-.rwh/runs/<NNNN>/logs/
-  rwh.log           hooks and launch
-  Player.log        game exceptions
-```
+- Under `Source/FlexVerse.Test/Explorer/`, use `Scenarios/` for focused examples and `Showcases/` for complete demos.
+- Apply `[Screen]` to the entry widget. Slash-separated path segments define navigation. Set `Order` to control sorting.
+- Use `flexverse-pytest` for automated widget checks.
 
-## Probe API
-
-- Put widgets requiring generators or weaving in Probes/ without [Screen].
-- Use flexverse-pytest for the calling scripts and fixtures.
-
-```text
-namespace FlexVerse.Test.Explorer.Probes
-EventProbe.Clear() | Record(fact) | Seen(fact)       // facts: click:*, stop:*, hover:enter|leave
-ProbeParent/ProbeChild/ProbeGrandchild, StopParent/StopChild/StopGrandchild, HoverProbe : Widget
-FocusProbe facts: gui:frame, click:emulated, key:injected:<key>, key:submit, key:cancel
-FocusProbeWindow : Window   // FVUI key "focus-probe"; FocusProbeWindow.ReleaseEngine()
-LabelMeasurementProbe : Label // Measure(width, MeasureMode, height, MeasureMode) => Size
-
+```csharp
+ScreenAttribute(string path)
+int Order { get; set; }
 ```
