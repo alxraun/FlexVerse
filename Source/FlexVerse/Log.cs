@@ -3,8 +3,10 @@
 using System;
 using System.Diagnostics;
 using System.Globalization;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text;
+using EngineLogLevel = Microsoft.Extensions.Logging.LogLevel;
 
 namespace FlexVerse
 {
@@ -110,25 +112,36 @@ namespace FlexVerse
             return $"{type}:{method.Name}";
         }
 
-        private static bool engineStackTracesDisabled;
+        private static readonly Lazy<Action<string>> Sink = new(CreateSink);
 
-        /// <summary>
-        /// The sink is the engine application log (Player.log in-game), written
-        /// by the engine without a message cap — unlike Verse.Log, which stops
-        /// logging after StopLoggingAtMessageCount. Engine-attached stack traces
-        /// are turned off once per process: they are not part of this contract.
-        /// </summary>
         private static void DefaultSink(string payload)
         {
-            if (!engineStackTracesDisabled)
-            {
-#if DEBUG
-                Waylith.Logging.FileLog.CaptureStackTraces = false;
-#endif
-                engineStackTracesDisabled = true;
-            }
-
-            UnityEngine.Debug.Log($"[{UnityEngine.Time.frameCount}]{payload}");
+            Sink.Value($"[{UnityEngine.Time.frameCount}]{payload}");
         }
+
+        private static Action<string> CreateSink()
+        {
+#if DEBUG
+            // UnityEngine.Debug.Log feeds Verse's 10,000-message counter. Write
+            // directly through the engine's synchronized Player.log writer.
+            Waylith.Logging.FileLog.CaptureStackTraces = false;
+            var method = typeof(Waylith.Logging.FileLog).GetMethod(
+                "Write",
+                BindingFlags.Static | BindingFlags.NonPublic
+            );
+            if (method != null)
+                return BindFileLog(method);
+#endif
+            // Offline shims have no Player.log.
+            return Console.WriteLine;
+        }
+
+#if DEBUG
+        private static Action<string> BindFileLog(MethodInfo method)
+        {
+            var write = method.CreateDelegate<Action<EngineLogLevel, string, string, string>>();
+            return message => write(EngineLogLevel.Information, "FlexVerse", message, null);
+        }
+#endif
     }
 }
