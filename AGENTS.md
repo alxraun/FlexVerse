@@ -1,48 +1,41 @@
 # FlexVerse
 
-FlexVerse is a declarative, reactive modding framework for RimWorld: mod UI and
-behavior are described as behavior trees with computed, dependency-tracked
-properties (FlexProps) that update widgets automatically instead of imperative
-per-frame code. The repo hosts three deliverables: the FlexVerse runtime
-framework (Source/FlexVerse), the FlexTools in-game devtools mod, the
-FlexVerse.Test mod (Explorer + live test probes), and the verification
-pipeline (Scripts/ + Tests/ on RimWorldHarness).
+- Describe RimWorld UI and behavior declaratively with behavior trees.
 
-## Build
-
+```text
+Source/FlexVerse/       Runtime framework
+Source/FlexTools/       In-game developer tools
+Source/FlexVerse.Test/  Explorer, compiled probes and offline tests
+Scripts/ + Tests/       Live verification via RimWorldHarness
 ```
+
+## Documentation style
+
+- Write all `AGENTS.md` and `SKILL.md` files in concise bullet points.
+- Put API signatures in fenced code blocks.
+
+## Workspace and references
+
+- Use `.work/` for reference sources, package caches and scratch files.
+- Treat `.work/` as regenerable. Never edit its contents as project source or commit them.
+- Verify APIs against source. Answer Verse and Unity questions from decompiled game code.
+- Populate missing or empty reference directories with `ilspycmd` or `git clone`. Never edit reference sources.
+
+```text
+.work/references/
+  rimworld/  Decompiled game assemblies by version (target 1.7)
+  fody/      Fody 6.9.3
+  roslyn/    dotnet/roslyn (shallow clone of HEAD)
+```
+
+## Build and verification
+
+- Configure the game, mods, profiles and build hooks in `rwh.yaml`.
+- Put live scenarios in `Tests/**/test_*.csx`.
+
+```bash
 dotnet build
+dotnet test              # Offline xUnit suite (Release)
+uv run Scripts/test.py   # Live pytest suite via RimWorldHarness
+rwh run                  # Manual Explorer session (default profile)
 ```
-
-## Agent Workspace
-
-`.work/` is the agents' workspace: reference sources, package caches and any
-scratch state an agent needs. It is regenerable — never edit its contents as
-source, never commit it.
-
-## Reference Sources
-
-Don't guess APIs: read sources at these paths. If a path is missing or empty, decompile/clone it there yourself (ilspycmd, git clone). `.work/references/` is regenerable — never edit, never commit.
-
-| Path | Content |
-|---|---|
-| `.work/references/rimworld/` | decompiled game assemblies, keyed by game version (current target: 1.7) |
-| `.work/references/fody/` | Fody @ 6.9.3 |
-| `.work/references/roslyn/` | dotnet/roslyn (shallow HEAD) |
-
-Answer Verse/Unity API questions from decompiled game code, not from memory.
-
-## Verification
-
-```
-dotnet test                      # offline xunit suite (Release)
-uv run Scripts/test.py           # live suite via RimWorldHarness
-```
-
-A manual session with the Explorer: `rwh run` (the default profile in
-`rwh.yaml`).
-
-Game, mods, profiles and build hooks are RimWorldHarness configuration
-(`rwh.yaml`); live scenarios are `Tests/**/test_*.csx`. See the
-`flexverse-testing` skill before touching anything under `Scripts/`, `Tests/`
-or `Source/FlexVerse.Test/`.
