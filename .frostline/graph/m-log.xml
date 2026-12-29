@@ -4,8 +4,9 @@
 
   <statements>
     <level-api-with-module-marker>Level API: Info, Debug, Warning, Error with module marker as first argument and a semantic event token plus key/value variables.</level-api-with-module-marker>
-    <origin-prefix-and-sink-selection>Module origin prefix and Unity/no-Unity sink selection.</origin-prefix-and-sink-selection>
-    <global-enabled-mode-gate>Global mode gate Log.Enabled: default-on switch owned by the entry point of the running mode.</global-enabled-mode-gate>
+    <origin-prefix-and-sink-selection>Every line carries the [Class:Method] origin resolved from the stack; the sink is the engine application log (Player.log in-game, console under the offline shims), written without a message cap — unlike Verse.Log, which stops after 10k messages. Once per process, and only in Debug builds, the seam turns off the Waylith FileLog stack capture, so engine-attached stack traces do not pollute Player.log.</origin-prefix-and-sink-selection>
+    <global-enabled-mode-gate>Global mode gate Log.Enabled: on in Debug builds (what the verification hooks deploy), off in release builds; entry points and tests may toggle it at runtime.</global-enabled-mode-gate>
+    <conditional-debug-compilation>Log.(Info|Debug|Warning|Error) are [Conditional(&quot;DEBUG&quot;)]: release builds compile every call site out, so the mod never touches any log there; Debug builds keep the calls, gate them on Log.Enabled (default on) and suppress engine stack traces once per process.</conditional-debug-compilation>
     <suppression-while-enabled>Log suppression while enabled — no throttling, no deduplication, no game log caps.</suppression-while-enabled>
     <seam-copy-contract-single>Copying the seam into other mods — the contract exists exactly once.</seam-copy-contract-single>
     <missing-line-means-no-event>While Log.Enabled is true, a missing line means the event did not happen: the log is never throttled or deduplicated.</missing-line-means-no-event>
@@ -14,7 +15,7 @@
     <manual-module-marker-required>Every call carries a module marker: Log.Info("M-WIDGET-TREE", ...) — written manually, never derived centrally.</manual-module-marker-required>
     <grep-stable-frostline-line-format>Log lines are grep-stable and frostline-schema shaped: [frame][FV][M-module][Class:Method][LEVEL] event VARIABLES: {k=v, ...} — uppercase level, dot-notated event token, mandatory VARIABLES snapshot ({} when empty), no free-text prose.</grep-stable-frostline-line-format>
     <works-without-unity>The seam works without Unity present (tests) — Unity is behind the sink, never required.</works-without-unity>
-    <enabled-default-and-toggle>Log.Enabled defaults to true; when false, Emit discards messages before origin resolution and the sink. Only mode entry points toggle it (automated runs keep it on).</enabled-default-and-toggle>
+    <enabled-default-and-toggle>Log.Enabled defaults to true and exists for Debug builds only: entry points and tests may toggle it at runtime (Explorer opts out for interactive sessions, the automated runner re-enables it).</enabled-default-and-toggle>
     <marker-event-vars-parameters>module: string — M-* marker of the owning module; event: dot-notated token; vars: key/value pairs.</marker-event-vars-parameters>
     <emit-via-default-sink>log line via the default sink (UnityEngine.Debug.Log when Unity is present); nothing when Log.Enabled is false.</emit-via-default-sink>
     <writes-engine-player-log>Writes to the engine log (Player.log in-game).</writes-engine-player-log>
@@ -22,11 +23,12 @@
 
   <codemap>
 <![CDATA[
-* `Log.(Info|Debug|Warning|Error)(module, event, vars)` -> `Log.Emit` + `Log.FormatVars` => `Log.Enabled` -> `Log.UnityWrite`
-* `Log.Origin(module)` => `[FV][M-module][Class:Method][LEVEL] event VARIABLES: (k=v)`
-* `Log.HasUnityRuntime` => sink selection
+* `Log.(Info|Debug|Warning|Error)` : `[Conditional("DEBUG")]` => release call sites compiled out
+* `Log.(Info|Debug|Warning|Error)(module, event, vars)` -> `Log.Emit` + `Log.FormatVars` + `Log.Origin` => `Log.Enabled` -> `Log.DefaultSink` -> `UnityEngine.Debug.Log`
+* `[frame][FV][M-module][Class:Method][LEVEL] event VARIABLES: (k=v)` : grep-stable line; the stack walk runs only while Log.Enabled is true (Debug builds)
 * `Log` <= `(Info|Debug|Warning|Error)` call sites : all modules
-* `ExplorerMod` => `Log.Enabled = false` : interactive mode opt-out
+* `Log.DefaultSink` -> `Waylith.Logging.FileLog.CaptureStackTraces = false` (once, 1.6-safe) + `UnityEngine.Debug.Log`
+* `ExplorerMod` => `Log.Enabled = false` : interactive mode opt-out ; automated runner execs `Tests/fixtures/automation_log.csx` => `Log.Enabled = true`
 * `evidence._marker_matches` -> `[FV][M-` : P-FLEXVERSE-TOOLING marker contract]]>
   </codemap>
 </m-log>

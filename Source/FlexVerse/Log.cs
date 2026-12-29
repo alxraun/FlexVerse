@@ -3,7 +3,6 @@
 using System;
 using System.Diagnostics;
 using System.Globalization;
-using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text;
 
@@ -12,10 +11,21 @@ namespace FlexVerse
     /// <summary>Provides the framework-wide structured logging seam. (M-LOG)</summary>
     public static class Log
     {
-        /// <summary>Gates emission of all log messages. (REQ-004)</summary>
+        /// <summary>
+        /// Gates emission of all log messages. Debug builds (the ones the
+        /// verification hooks deploy) log by default; release builds ship
+        /// silent — logging is developer tooling, not player output. (REQ-004)
+        /// </summary>
+#if DEBUG
         public static bool Enabled = true;
+#else
+        public static bool Enabled = false;
+#endif
 
         /// <summary>Logs a milestone event at the INFO level. (REQ-001)</summary>
+        // Release builds compile the call sites out entirely: the mod never
+        // touches any log there. Debug builds keep them and gate on Enabled.
+        [Conditional("DEBUG")]
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void Info(
             string module,
@@ -27,6 +37,9 @@ namespace FlexVerse
         }
 
         /// <summary>Logs a hot-path event at the DEBUG level.</summary>
+        // Release builds compile the call sites out entirely: the mod never
+        // touches any log there. Debug builds keep them and gate on Enabled.
+        [Conditional("DEBUG")]
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void Debug(
             string module,
@@ -38,6 +51,9 @@ namespace FlexVerse
         }
 
         /// <summary>Logs a recoverable problem at the WARNING level.</summary>
+        // Release builds compile the call sites out entirely: the mod never
+        // touches any log there. Debug builds keep them and gate on Enabled.
+        [Conditional("DEBUG")]
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void Warning(
             string module,
@@ -49,6 +65,9 @@ namespace FlexVerse
         }
 
         /// <summary>Logs a failure at the ERROR level.</summary>
+        // Release builds compile the call sites out entirely: the mod never
+        // touches any log there. Debug builds keep them and gate on Enabled.
+        [Conditional("DEBUG")]
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void Error(
             string module,
@@ -119,34 +138,25 @@ namespace FlexVerse
             return $"{type}:{method.Name}";
         }
 
+        private static bool engineStackTracesDisabled;
+
+        /// <summary>
+        /// The sink is the engine application log (Player.log in-game), written
+        /// by the engine without a message cap — unlike Verse.Log, which stops
+        /// logging after StopLoggingAtMessageCount. Engine-attached stack traces
+        /// are turned off once per process: they are not part of this contract.
+        /// </summary>
         private static void DefaultSink(string payload)
         {
-            if (!HasUnityRuntime())
+            if (!engineStackTracesDisabled)
             {
-                return;
+#if DEBUG
+                Waylith.Logging.FileLog.CaptureStackTraces = false;
+#endif
+                engineStackTracesDisabled = true;
             }
 
-            UnityWrite(payload);
-        }
-
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        private static void UnityWrite(string payload)
-        {
             UnityEngine.Debug.Log($"[{UnityEngine.Time.frameCount}]{payload}");
-        }
-
-        private static bool HasUnityRuntime()
-        {
-            var assemblies = AppDomain.CurrentDomain.GetAssemblies();
-            foreach (var assembly in assemblies)
-            {
-                if (assembly.GetName().Name == "UnityEngine.CoreModule")
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
     }
 }

@@ -60,6 +60,7 @@
       ReferenceOutputAssembly="false"
     />
     <ProjectReference Include="Shims/VerseShim/VerseShim.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="Shims/Waylith/Waylith.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <Target Name="CopyUnityShims" AfterTargets="Build">
@@ -69,6 +70,10 @@
     />
     <Copy
       SourceFiles="Shims/VerseShim/bin/$(Configuration)/net10.0/Assembly-CSharp.dll"
+      DestinationFolder="$(OutDir)"
+    />
+    <Copy
+      SourceFiles="Shims/Waylith/bin/$(Configuration)/net10.0/Waylith.dll"
       DestinationFolder="$(OutDir)"
     />
   </Target>

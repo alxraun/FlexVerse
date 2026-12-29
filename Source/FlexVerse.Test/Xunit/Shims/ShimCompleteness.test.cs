@@ -26,7 +26,12 @@ namespace FlexVerse.Test.Shims
     /// </summary>
     public class ShimCompletenessTests
     {
-        private static readonly string[] ShimmedAssemblies = { "UnityStubs", "Assembly-CSharp" };
+        private static readonly string[] ShimmedAssemblies =
+        {
+            "UnityStubs",
+            "Assembly-CSharp",
+            "Waylith",
+        };
 
         [Fact]
         public void FlexVerseMemberRefs_AllResolveAgainstRuntimeShims()

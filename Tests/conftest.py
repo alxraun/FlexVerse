@@ -84,6 +84,9 @@ class Game:
                 self.mods = mods
                 if not result["ready"]:
                     raise RwhError(f"RimWorld run {self.run} never became ready: {result}")
+                # Automated runs keep the framework log on: the Explorer mod
+                # opts out of the markers for interactive sessions.
+                rwh("exec", "--file", str(TESTS / "fixtures" / "automation_log.csx"))
             status = rwh("status")
             if status["run"] != self.run or status["state"] != "running":
                 raise RwhError(f"lost RimWorld run {self.run}: {status}")
