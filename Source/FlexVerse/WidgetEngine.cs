@@ -56,6 +56,7 @@ namespace FlexVerse
         /// <summary>Exposes the pointer hit tester of this engine.</summary>
         public WidgetHitTester HitTester { get; }
         internal FocusManager FocusManager => _focusManager;
+        internal FlexEventDispatcher EventDispatcher => _eventDispatcher;
 
         /// <summary>Creates an engine with an auto-generated GUID key. (REQ-003)</summary>
         public WidgetEngine()

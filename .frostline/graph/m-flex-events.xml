@@ -4,22 +4,25 @@
 
   <statements>
     <event-router-surface>FlexEvent model, WidgetHitTester and FlexEventDispatcher.ProcessEvents.</event-router-surface>
-    <pointer-event-delivery>Pointer MouseDown/MouseUp/MouseDrag/ScrollWheel delivery and synthesized hover/move.</pointer-event-delivery>
+    <pointer-event-delivery>Capture routes drag and release per button to the owner until release, cancellation, window exit or unmount. Hover, move and wheel follow hit testing.</pointer-event-delivery>
     <keyboard-focus-bubbling>Focused keyboard target via FocusManager and target-first ancestor bubbling.</keyboard-focus-bubbling>
     <geometry-owned-elsewhere>Geometry construction is owned by M-WIDGET-GEOMETRY; coordinate and clip queries are owned by M-TRANSFORM-SERVICE and M-CLIP-SERVICE.</geometry-owned-elsewhere>
     <widget-owned-controls>Native control editing or Button.OnClick's action Prop, independently owned by widgets.</widget-owned-controls>
     <hit-testing-bubbling>WidgetHitTester traverses published paint order in reverse, using shared transforms and clips; dispatch bubbles target-first until StopPropagation.</hit-testing-bubbling>
     <hover-path-events>Hover changes emit OnMouseEnter and OnMouseLeave along the differing ancestor paths.</hover-path-events>
     <focus-gated-keyboard>Keyboard events dispatch only when FocusManager resolves the focused Widget of the current engine.</focus-gated-keyboard>
-    <stop-propagation-independence>StopPropagation halts bubbling and marks the native event used; the existing native button and FlexEvent systems remain independent.</stop-propagation-independence>
+    <stop-propagation-independence>StopPropagation halts bubbling and marks the native event used for native mouse, wheel and keyboard dispatch and synthesized clicks.</stop-propagation-independence>
     <event-and-hit-input>Current UnityEngine.Event and WidgetHitTester result.</event-and-hit-input>
-    <flexevent-delivery>FlexEvent delivered to matching Widget mouse, wheel, hover and keyboard hooks.</flexevent-delivery>
+    <flexevent-delivery>A primary press and unconsumed release on the same hit target without a drag dispatch OnMouseClick after OnMouseUp.</flexevent-delivery>
     <native-event-use>Stops native event propagation through Event.Use on handled events.</native-event-use>
   </statements>
 
   <codemap>
 <![CDATA[
 * `FlexEvent(nativeEvent, target)` -> `FlexEvent.(NativeEvent|Target|CurrentTarget|Type|MousePosition|KeyCode|Character|Modifiers|ScrollDelta|Button)`
+* `FlexEvent.CapturePointer` | `FlexEvent.ReleasePointer` => `PointerPress.Capture`
+* `FlexEventDispatcher.DispatchNativeMouseEvents` -> `Widget.OnMouseUp` -> `Widget.OnMouseClick`
+* `WidgetTree.RemoveInstance` -> `FlexEventDispatcher.ForgetPointerTarget`
 * `FlexEvent.StopPropagation` => `FlexEvent.IsPropagationStopped`
 * `FlexEventDispatcher.ProcessEvents` -> `WidgetHitTester.HitTest` -> `FlexEventDispatcher.DispatchNativeMouseEvents` + `FlexEventDispatcher.DispatchNativeKeyboardEvents`
 * `FlexEventDispatcher.ProcessHoverEvents` -> `Widget.OnMouseEnter` + `Widget.OnMouseLeave`

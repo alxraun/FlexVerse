@@ -35,7 +35,7 @@
 * `WidgetRenderer.RenderWithChildren` -> `Widget.OnGUI` -> `Widget.BeginChildrenGUI` -> `Widget.EndChildrenGUI`
 * `Widget.BeginChildrenGUI` -> `ChildrenGuiSpace`
 * `WidgetRenderer.RenderWithChildren` -> `GUI.BeginGroup` + `GUI.EndGroup`
-* `Widget.(OnMouseDown|OnMouseUp|OnMouseDrag|OnMouseMove|OnMouseEnter|OnMouseLeave|OnScrollWheel|OnKeyDown|OnKeyUp)` -> `FlexEvent`
+* `Widget.(OnMouseDown|OnMouseUp|OnMouseClick|OnMouseDrag|OnMouseMove|OnMouseEnter|OnMouseLeave|OnScrollWheel|OnKeyDown|OnKeyUp)` -> `FlexEvent`
 * `Widget.GetProperty(key)` -> `Refs[key]` -> `IPropertyRef`
 * `WidgetList` + `ImplicitKey` -> `WidgetTree`
 ]]>

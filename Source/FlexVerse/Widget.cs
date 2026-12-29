@@ -310,6 +310,9 @@ namespace FlexVerse
         /// <summary>Handles a native mouse-up event bubbling to this widget.</summary>
         public virtual void OnMouseUp(FlexEvent e) { }
 
+        /// <summary>Handles a primary click after an unconsumed release on the pressed target without a drag.</summary>
+        public virtual void OnMouseClick(FlexEvent e) { }
+
         /// <summary>Handles a native mouse-drag event bubbling to this widget.</summary>
         public virtual void OnMouseDrag(FlexEvent e) { }
 

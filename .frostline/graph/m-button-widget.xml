@@ -6,13 +6,13 @@
     <button-appearance-props>Button Label, Font, TextAlign, Color, DrawButtonBackground, Disabled, Tooltip and OnClick.</button-appearance-props>
     <optional-native-background>Stock native background toggle through DrawButtonBackground; custom decoration is composed through View.</optional-native-background>
     <routing-owned-elsewhere>Global event routing and pointer capture — owned by M-FLEX-EVENTS and game IMGUI.</routing-owned-elsewhere>
-    <single-onclick-action>Button.OnClick is the single action Prop; its OnMouseUp hook remains independent of native Widgets.ButtonText and the FlexEventDispatcher routing machinery.</single-onclick-action>
+    <single-onclick-action>Button.OnMouseClick stops bubbling and invokes the single OnClick action when enabled. Widgets.ButtonText draws with native activation disabled.</single-onclick-action>
     <disabled-suppression>Disabled suppresses the OnClick action and disables native ButtonText activation.</disabled-suppression>
     <native-visual-preservation>Widgets.ButtonText retains native control presentation. DrawButtonBackground false permits an enclosing View to supply the decorative surface.</native-visual-preservation>
     <label-metric-measure>Intrinsic Button measure uses label font metrics and internal padding, respecting imposed width/height modes.</label-metric-measure>
     <button-input-contracts>Button label, OnClick action, Disabled and appearance Props.</button-input-contracts>
     <drawn-content-notification>Native drawn button content and optional click action notification.</drawn-content-notification>
-    <enabled-invocation-effect>Native IMGUI drawing and action invocation via OnMouseUp when enabled.</enabled-invocation-effect>
+    <enabled-invocation-effect>Native IMGUI drawing and action invocation via OnMouseClick when enabled.</enabled-invocation-effect>
   </statements>
 
   <codemap>
@@ -21,7 +21,7 @@
 * `Button.(Label|OnClick|Disabled|DrawButtonBackground|Font|TextAlign|Color|Tooltip)`
 * `Button.MeasureFunc` -> `Text.CalcSize`
 * `Button.OnGUI` -> `Widgets.ButtonText`
-* `Button.OnMouseUp` => `Button.OnClick`
+* `Button.OnMouseClick` => `Button.OnClick`
 ]]>
   </codemap>
 </m-button-widget>

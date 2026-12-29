@@ -1,6 +1,6 @@
 <!-- parents: @.frostline/graph/ss-widget-library.xml -->
 <m-view-widget>
-  <purpose>Decorated layout container with externally supplied children and optional native invisible-button activation.</purpose>
+  <purpose>Decorated layout container with externally supplied children and optional click activation.</purpose>
 
   <statements>
     <visual-surface-decoration>View visual surface: background color/image, image scaling/position/tint, independent borders/radii and BoxShadow.</visual-surface-decoration>
@@ -9,7 +9,7 @@
     <painting-owned-elsewhere>Shared painting algorithms — owned by M-APPEARANCE-DRAWERS.</painting-owned-elsewhere>
     <appearance-only-ownership>View owns only its own appearance and relies on WidgetRenderer for children; decoration does not change layout or clip descendants.</appearance-only-ownership>
     <ongui-delegates-drawing>OnGUI delegates surface, outer shadow, border and optional background image to appearance drawers.</ongui-delegates-drawing>
-    <invisible-button-activation>When enabled and OnClick is present, native Widgets.ButtonInvisible may invoke that action; Disabled prevents activation.</invisible-button-activation>
+    <invisible-button-activation>A View with an OnClick handler stops click bubbling and invokes the action only when enabled. An undecorated click path continues through views without handlers.</invisible-button-activation>
     <rect-and-children-input>Calculated Rect, visual Props, Tooltip and child WidgetList.</rect-and-children-input>
     <decorated-imgui-container>Decorated native IMGUI container with its declarative children.</decorated-imgui-container>
     <draw-and-click-actions>Native drawing and optional OnClick action on activation.</draw-and-click-actions>
@@ -21,7 +21,8 @@
 * `View.(BackgroundColor|BackgroundImage|BackgroundSize|BackgroundPosition|BackgroundImageTintColor|BorderColor|BorderRadius|BorderTopLeftRadius|BorderTopRightRadius|BorderBottomRightRadius|BorderBottomLeftRadius|BoxShadow)`
 * `View.(OnClick|Disabled|Tooltip|Children)`
 * `View.OnGUI` -> `CornerRadii.Resolve` -> `ShadowDrawer.Draw` + `BackgroundDrawer.Draw` + `BorderDrawer.Draw`
-* `View.OnGUI` -> `Widgets.ButtonInvisible` => `View.OnClick`
+* `View.OnMouseClick` => `View.OnClick`
+* `View.OnGUI` -> `MouseoverSounds.DoRegion`
 * `View.BuildRenderTree` -> `Widget.Children`
 ]]>
   </codemap>

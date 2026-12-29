@@ -45,11 +45,34 @@ namespace FlexVerse
         /// <summary>Gets the mouse button index.</summary>
         public int Button => NativeEvent.button;
 
+        internal PointerPress Press { get; set; }
+
+        /// <summary>Route this button's drag and release to the current handler, even outside its bounds.</summary>
+        public void CapturePointer()
+        {
+            if (Press != null && Type is (EventType.MouseDown or EventType.MouseDrag))
+                Press.Capture = CurrentTarget;
+        }
+
+        /// <summary>Resume hit testing for this button if the current handler owns capture.</summary>
+        public void ReleasePointer()
+        {
+            if (Press != null && ReferenceEquals(Press.Capture, CurrentTarget))
+                Press.Capture = null;
+        }
+
         /// <summary>Halts further bubbling of the event. (REQ-004)</summary>
         public void StopPropagation()
         {
             _isPropagationStopped = true;
         }
+    }
+
+    internal sealed class PointerPress(Widget target)
+    {
+        public Widget Target { get; } = target;
+        public Widget Capture { get; set; }
+        public bool Dragged { get; set; }
     }
 
     internal class FlexEventDispatcher(
@@ -61,6 +84,7 @@ namespace FlexVerse
         private readonly WidgetTree _widgetTree = widgetTree;
         private readonly WidgetHitTester _hitTester = hitTester;
         private readonly FocusManager _focusManager = focusManager;
+        private readonly Dictionary<int, PointerPress> _presses = new();
 
         private List<Widget> _lastHoverPath = [];
         private Vector2 _lastMousePosition;
@@ -111,43 +135,80 @@ namespace FlexVerse
             }
         }
 
-        private void DispatchNativeMouseEvents(Event nativeEvent, Widget currentHoveredWidget)
+        internal void ForgetPointerTarget(Widget widget)
         {
-            Widget target = null;
-            if (nativeEvent.isMouse || nativeEvent.type == EventType.ScrollWheel)
+            foreach (var (button, press) in _presses)
             {
-                target = currentHoveredWidget;
+                if (ReferenceEquals(press.Target, widget) || ReferenceEquals(press.Capture, widget))
+                    _presses.Remove(button);
             }
+        }
 
+        private void DispatchNativeMouseEvents(Event nativeEvent, Widget hit)
+        {
             switch (nativeEvent.type)
             {
                 case EventType.MouseDown:
+                    _presses.Remove(nativeEvent.button);
+                    if (hit == null)
+                        break;
+                    var down = new PointerPress(hit);
+                    _presses.Add(nativeEvent.button, down);
                     DispatchMouseEvent(
                         nativeEvent,
-                        target,
-                        (widget, flexEvent) => widget.OnMouseDown(flexEvent)
+                        hit,
+                        (widget, flexEvent) => widget.OnMouseDown(flexEvent),
+                        down
                     );
                     break;
                 case EventType.MouseUp:
+                    // Detach before callbacks so a reentrant press cannot inherit capture.
+                    _presses.Remove(nativeEvent.button, out var up);
+                    var recipient = up?.Capture ?? hit;
+                    bool click =
+                        nativeEvent.button == 0
+                        && up != null
+                        && !up.Dragged
+                        && ReferenceEquals(up.Target, hit);
                     DispatchMouseEvent(
                         nativeEvent,
-                        target,
-                        (widget, flexEvent) => widget.OnMouseUp(flexEvent)
+                        recipient,
+                        (widget, flexEvent) => widget.OnMouseUp(flexEvent),
+                        up
                     );
+                    if (
+                        click
+                        && nativeEvent.type == EventType.MouseUp
+                        && _widgetTree.Contains(recipient)
+                        && _widgetTree.Contains(hit)
+                    )
+                        DispatchMouseEvent(
+                            nativeEvent,
+                            recipient,
+                            (widget, e) => widget.OnMouseClick(e)
+                        );
                     break;
                 case EventType.MouseDrag:
+                    _presses.TryGetValue(nativeEvent.button, out var drag);
+                    if (drag != null)
+                        drag.Dragged = true;
                     DispatchMouseEvent(
                         nativeEvent,
-                        target,
-                        (widget, flexEvent) => widget.OnMouseDrag(flexEvent)
+                        drag?.Capture ?? hit,
+                        (widget, flexEvent) => widget.OnMouseDrag(flexEvent),
+                        drag
                     );
                     break;
                 case EventType.ScrollWheel:
                     DispatchMouseEvent(
                         nativeEvent,
-                        target,
+                        hit,
                         (widget, flexEvent) => widget.OnScrollWheel(flexEvent)
                     );
+                    break;
+                case EventType.MouseLeaveWindow:
+                case EventType.Ignore:
+                    _presses.Clear();
                     break;
             }
         }
@@ -233,7 +294,8 @@ namespace FlexVerse
         private void DispatchMouseEvent(
             Event nativeEvent,
             Widget target,
-            Action<Widget, FlexEvent> dispatchAction
+            Action<Widget, FlexEvent> dispatchAction,
+            PointerPress press = null
         )
         {
             if (target == null)
@@ -243,8 +305,15 @@ namespace FlexVerse
 
             Log.Debug("event.dispatch.begin", ("type", nativeEvent.type), ("target", target));
 
-            var flexEvent = new FlexEvent(nativeEvent, target);
-            BubbleEvent(target, flexEvent, dispatchAction);
+            var flexEvent = new FlexEvent(nativeEvent, target) { Press = press };
+            try
+            {
+                BubbleEvent(target, flexEvent, dispatchAction);
+            }
+            finally
+            {
+                flexEvent.Press = null;
+            }
 
             if (flexEvent.IsPropagationStopped)
             {

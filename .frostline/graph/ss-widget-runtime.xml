@@ -28,7 +28,7 @@
 * `WidgetGeometryBuilder.Refresh` -> `WidgetTree.GetChildrenInPaintOrder` + `WidgetLayoutCalculator.Results` + `WidgetLayoutCalculator.PaddingBoxes` -> `WidgetGeometrySnapshot.Publish`
 * `WidgetRenderer.RenderWithChildren` -> `Widget.OnGUI` + `Widget.BeginChildrenGUI` + `Widget.EndChildrenGUI`
 * `WidgetHitTester.HitTest` -> `ClipService.ContainsChildrenPoint`
-* `FlexEventDispatcher.ProcessEvents` -> `WidgetHitTester.HitTest` -> `Widget.OnMouseDown` | `Widget.OnMouseUp` | `Widget.OnMouseDrag`
+* `FlexEventDispatcher.ProcessEvents` -> `WidgetHitTester.HitTest` -> `Widget.OnMouseDown` | `Widget.OnMouseUp` | `Widget.OnMouseClick` | `Widget.OnMouseDrag`
 * `FocusManager.Register` + `FocusManager.GetFocusedWidget` -> `FlexEventDispatcher.DispatchNativeKeyboardEvents`
 * `FVUI.Render` -> `EngineRegistry.GetOrCreate` -> `WidgetEngine.ProcessUI`
 * `Widget.GetProperty` -> `Refs` -> `IPropertyRef`

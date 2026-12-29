@@ -86,11 +86,11 @@ namespace FlexVerse
                 }
             };
 
-        public override void OnMouseUp(FlexEvent e)
+        public override void OnMouseClick(FlexEvent e)
         {
+            e.StopPropagation();
             if (!Disabled.Value)
                 OnClick.Value?.Invoke();
-            e.StopPropagation();
         }
 
         public override void OnGUI(Rect calculatedRect)
@@ -114,8 +114,8 @@ namespace FlexVerse
                     Label.Value ?? "",
                     DrawButtonBackground.Value,
                     true,
-                    !Disabled.Value,
-                    TextAlign.Value
+                    active: false,
+                    overrideTextAnchor: TextAlign.Value
                 );
 
                 if (!string.IsNullOrEmpty(Tooltip.Value))

@@ -32,7 +32,7 @@
 * `WidgetEngine.ProcessUI` -> `FlexEventDispatcher.ProcessEvents` -> `WidgetReconciler` -> `WidgetLayoutCalculator` -> `WidgetGeometryBuilder.Refresh` -> `WidgetRenderer.RenderInstanceTree`
 * `WidgetGeometryBuilder.Refresh` -> `WidgetTree.GetChildrenInPaintOrder` -> `WidgetGeometrySnapshot.Publish`
 * `WidgetRenderer.RenderInstanceTree` -> `WidgetGeometrySnapshot.TryGet` -> `WidgetRenderer.RenderWithChildren`
-* `FlexEventDispatcher.ProcessEvents` -> `WidgetHitTester.HitTest` -> `Widget.OnMouseDown` | `Widget.OnMouseUp` | `Widget.OnMouseDrag` | `Widget.OnKeyDown`
+* `FlexEventDispatcher.ProcessEvents` -> `WidgetHitTester.HitTest` -> `Widget.OnMouseDown` | `Widget.OnMouseUp` | `Widget.OnMouseClick` | `Widget.OnMouseDrag` | `Widget.OnKeyDown`
 * `ClipService.ContainsChildrenPoint` -> `TransformService.TryToLocal`
 * `View` + `ScrollView` + `CanvasView` + `Button` + `Checkbox` + `TextField` + `HorizontalSlider` + `AreaSlider` + `Label` + `Image` : `Widget`
 * `BackgroundDrawer` + `BorderDrawer` + `ShadowDrawer` + `ImageDrawer` + `GradientTextures` -> `UnityEngine.GUI` + `Texture2D`

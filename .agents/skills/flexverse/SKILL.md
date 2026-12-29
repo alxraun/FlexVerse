@@ -33,9 +33,13 @@ Widget.Refs: `Refs`, `Bind`, `Watch`, `GetProperty`
 
 Reconciliation: matching `Key` and type among children of the same parent → the previous instance and its State; a new declaration → Props. Without an explicit Key, a positional key is used.
 
-Widget.Input: `OnMouseDown`, `OnMouseUp`, `OnMouseDrag`, `OnMouseMove`, `OnMouseEnter`, `OnMouseLeave`, `OnScrollWheel`, `OnKeyDown`, `OnKeyUp`
+Widget.Input: `OnMouseDown`, `OnMouseUp`, `OnMouseClick`, `OnMouseDrag`, `OnMouseMove`, `OnMouseEnter`, `OnMouseLeave`, `OnScrollWheel`, `OnKeyDown`, `OnKeyUp`
 
-FlexEvent: `NativeEvent`, `Target`, `CurrentTarget`, `Type`, `MousePosition`, `Button`, `ScrollDelta`, `KeyCode`, `Character`, `Modifiers`, `IsPropagationStopped`, `StopPropagation`
+FlexEvent: `NativeEvent`, `Target`, `CurrentTarget`, `Type`, `MousePosition`, `Button`, `ScrollDelta`, `KeyCode`, `Character`, `Modifiers`, `IsPropagationStopped`, `StopPropagation`, `CapturePointer`, `ReleasePointer`
+
+- A primary press and release on the same hit target without MouseDrag dispatches OnMouseClick after OnMouseUp. Consuming MouseUp suppresses the click.
+- Call `e.CapturePointer()` during MouseDown or MouseDrag to receive drag and release for that button outside the widget. Hover still follows the cursor. Only the owner can release early with `e.ReleasePointer()`.
+- Capture ends on release, cancellation, window exit or unmount. Capture alone does not stop bubbling.
 
 [View](references/widgets/view.md): `Tooltip`, `OnClick`, `Disabled`, `BackgroundColor`, `BorderColor`, `BackgroundImage`, `BackgroundSize`, `BackgroundPosition`, `BackgroundImageTintColor`, `BorderRadius`, `BorderTopLeftRadius`, `BorderTopRightRadius`, `BorderBottomRightRadius`, `BorderBottomLeftRadius`, `BoxShadow`
 

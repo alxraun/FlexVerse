@@ -87,6 +87,7 @@ namespace FlexVerse
                 }
             }
 
+            _engine.EventDispatcher.ForgetPointerTarget(instance);
             instance.OnUnmount();
             instance.UnmountInvoke();
             _registry.UnregisterSubscriptions(instance);

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using Verse;
+using Verse.Sound;
 
 namespace FlexVerse
 {
@@ -66,6 +67,17 @@ namespace FlexVerse
             return (Children.Value != default) ? Children.Value : Enumerable.Empty<Widget>();
         }
 
+        public override void OnMouseClick(FlexEvent e)
+        {
+            var action = OnClick.Value;
+            if (action == null)
+                return;
+
+            e.StopPropagation();
+            if (!Disabled.Value)
+                action();
+        }
+
         public override void OnGUI(Rect calculatedRect)
         {
             var radii = CornerRadii.Resolve(
@@ -89,10 +101,7 @@ namespace FlexVerse
             BorderDrawer.Draw(this, calculatedRect, BorderColor.Value, radii);
 
             if (!Disabled.Value && OnClick.Value != null)
-            {
-                if (Widgets.ButtonInvisible(calculatedRect))
-                    OnClick.Value.Invoke();
-            }
+                MouseoverSounds.DoRegion(calculatedRect);
 
             if (!string.IsNullOrEmpty(Tooltip.Value))
             {

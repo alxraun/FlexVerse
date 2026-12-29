@@ -3,6 +3,14 @@
 using System;
 using UnityEngine;
 
+namespace Verse.Sound
+{
+    public static class MouseoverSounds
+    {
+        public static void DoRegion(Rect rect) { }
+    }
+}
+
 namespace Verse
 {
     public struct FloatRange
