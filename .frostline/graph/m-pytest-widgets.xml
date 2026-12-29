@@ -12,6 +12,10 @@
   <codemap>
 <![CDATA[
 * `Tests/fixtures/probe_window.csx` -> `ProbeWindow.Run` -> `EventType.Repaint`
+* `Tests/fixtures/widget_window.csx` -> `WidgetWindow.Open` -> `WidgetHostWindow.DoWindowContents` -> `FVUI.Render`
+* `WidgetHost.(Click|Drag|Scroll|Type|Press|Shot)` -> `Rwh.Mouse` + `Rwh.Keyboard` + `Rwh.Screen` + `Rwh.WaitFrames`
+* `WidgetHost.Close` -> `Find.WindowStack.TryRemove` + `FVUI.Release`
+* `Tests/widgets/(view|label|image|button|checkbox|textfield|horizontalslider|areaslider|scrollview|canvasview)/test_*.csx` -> `WidgetHost` -> `WidgetEngine.GetInstanceByKey`
 * `Tests/layout/test_props_reactive.csx` -> `WidgetEngine.ProcessUI` -> `WidgetEngine.GetRoot`
 * `Tests/label/test_constraints.csx` -> `LabelMeasurementProbe.Measure`
 * `Tests/fixtures/focus.csx` -> `FocusProbeWindow` -> `FVUI.Render` -> `TextField`

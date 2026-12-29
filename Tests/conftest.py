@@ -14,7 +14,15 @@ TESTS = ROOT / "Tests"
 reporting = Reporting()
 
 #: Directory names under Tests/ that double as pytest markers (pytest.ini).
-MARKERS = {"behaviors", "compatibility", "flexevent", "focus", "label", "layout"}
+MARKERS = {
+    "behaviors",
+    "compatibility",
+    "flexevent",
+    "focus",
+    "label",
+    "layout",
+    "widgets",
+}
 
 
 class RwhError(Exception):
@@ -133,9 +141,8 @@ class Script(pytest.File):
         if item.mods:
             item.add_marker("compatibility")
             parts = parts[2:]  # package IDs are not markers
-        for name in parts:
-            if name in MARKERS:
-                item.add_marker(name)
+        if parts and parts[0] in MARKERS:
+            item.add_marker(parts[0])
         yield item
 
 
