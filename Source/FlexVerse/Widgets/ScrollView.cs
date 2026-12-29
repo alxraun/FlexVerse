@@ -142,8 +142,7 @@ namespace FlexVerse
             }
 
             if (
-                BorderAll.Value != null
-                && BorderAll.Value.unit == Unit.Point
+                BorderAll.Value.unit == Unit.Point
                 && BorderAll.Value.value > 0
             )
             {

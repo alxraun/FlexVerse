@@ -84,12 +84,10 @@ namespace FlexVerse
                 float desiredHeight = -1;
 
                 bool styleWidthDefined =
-                    Width.Value != null
-                    && Width.Value.unit != Unit.Undefined
+                    Width.Value.unit != Unit.Undefined
                     && Width.Value.unit == Unit.Point;
                 bool styleHeightDefined =
-                    Height.Value != null
-                    && Height.Value.unit != Unit.Undefined
+                    Height.Value.unit != Unit.Undefined
                     && Height.Value.unit == Unit.Point;
 
                 if (styleWidthDefined)
@@ -182,29 +180,25 @@ namespace FlexVerse
                     }
 
                     if (
-                        MinWidth.Value != null
-                        && MinWidth.Value.unit != Unit.Undefined
+                        MinWidth.Value.unit != Unit.Undefined
                         && MinWidth.Value.unit == Unit.Point
                         && MinWidth.Value.value >= 0
                     )
                         resultWidth = Mathf.Max(resultWidth, MinWidth.Value.value);
                     if (
-                        MinHeight.Value != null
-                        && MinHeight.Value.unit != Unit.Undefined
+                        MinHeight.Value.unit != Unit.Undefined
                         && MinHeight.Value.unit == Unit.Point
                         && MinHeight.Value.value >= 0
                     )
                         resultHeight = Mathf.Max(resultHeight, MinHeight.Value.value);
                     if (
-                        MaxWidth.Value != null
-                        && MaxWidth.Value.unit != Unit.Undefined
+                        MaxWidth.Value.unit != Unit.Undefined
                         && MaxWidth.Value.unit == Unit.Point
                         && MaxWidth.Value.value >= 0
                     )
                         resultWidth = Mathf.Min(resultWidth, MaxWidth.Value.value);
                     if (
-                        MaxHeight.Value != null
-                        && MaxHeight.Value.unit != Unit.Undefined
+                        MaxHeight.Value.unit != Unit.Undefined
                         && MaxHeight.Value.unit == Unit.Point
                         && MaxHeight.Value.value >= 0
                     )
