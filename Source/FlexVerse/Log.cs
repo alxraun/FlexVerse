@@ -27,13 +27,9 @@ namespace FlexVerse
         // touches any log there. Debug builds keep them and gate on Enabled.
         [Conditional("DEBUG")]
         [MethodImpl(MethodImplOptions.NoInlining)]
-        public static void Info(
-            string module,
-            string @event,
-            params (string key, object value)[] vars
-        )
+        public static void Info(string @event, params (string key, object value)[] vars)
         {
-            Emit("INFO", module, @event, vars);
+            Emit("INFO", @event, vars);
         }
 
         /// <summary>Logs a hot-path event at the DEBUG level.</summary>
@@ -41,13 +37,9 @@ namespace FlexVerse
         // touches any log there. Debug builds keep them and gate on Enabled.
         [Conditional("DEBUG")]
         [MethodImpl(MethodImplOptions.NoInlining)]
-        public static void Debug(
-            string module,
-            string @event,
-            params (string key, object value)[] vars
-        )
+        public static void Debug(string @event, params (string key, object value)[] vars)
         {
-            Emit("DEBUG", module, @event, vars);
+            Emit("DEBUG", @event, vars);
         }
 
         /// <summary>Logs a recoverable problem at the WARNING level.</summary>
@@ -55,13 +47,9 @@ namespace FlexVerse
         // touches any log there. Debug builds keep them and gate on Enabled.
         [Conditional("DEBUG")]
         [MethodImpl(MethodImplOptions.NoInlining)]
-        public static void Warning(
-            string module,
-            string @event,
-            params (string key, object value)[] vars
-        )
+        public static void Warning(string @event, params (string key, object value)[] vars)
         {
-            Emit("WARNING", module, @event, vars);
+            Emit("WARNING", @event, vars);
         }
 
         /// <summary>Logs a failure at the ERROR level.</summary>
@@ -69,28 +57,19 @@ namespace FlexVerse
         // touches any log there. Debug builds keep them and gate on Enabled.
         [Conditional("DEBUG")]
         [MethodImpl(MethodImplOptions.NoInlining)]
-        public static void Error(
-            string module,
-            string @event,
-            params (string key, object value)[] vars
-        )
+        public static void Error(string @event, params (string key, object value)[] vars)
         {
-            Emit("ERROR", module, @event, vars);
+            Emit("ERROR", @event, vars);
         }
 
-        private static void Emit(
-            string level,
-            string module,
-            string @event,
-            (string key, object value)[] vars
-        )
+        private static void Emit(string level, string @event, (string key, object value)[] vars)
         {
             if (!Enabled)
             {
                 return;
             }
 
-            DefaultSink($"[FV][{module}][{Origin()}][{level}] {@event} {FormatVars(vars)}");
+            DefaultSink($"[FV][{Origin()}][{level}] {@event} {FormatVars(vars)}");
         }
 
         private static string FormatVars((string key, object value)[] vars)

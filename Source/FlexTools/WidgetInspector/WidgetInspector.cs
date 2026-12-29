@@ -40,7 +40,7 @@ namespace FlexTools.WidgetInspector
             _inspector = new Inspector(_changes);
             _harmony = new Harmony(HarmonyCategory);
             _harmony.PatchCategory(typeof(WidgetInspector).Assembly, HarmonyCategory);
-            FlexVerse.Log.Info("M-DBG-CORE", "debugger.initialized");
+            FlexVerse.Log.Info("debugger.initialized");
         }
 
         /// <summary>Removes patches, closes the window, and disposes inspection state.</summary>
@@ -56,7 +56,7 @@ namespace FlexTools.WidgetInspector
             _snapshot = null;
             _selected = null;
             _changes.Clear();
-            FlexVerse.Log.Info("M-DBG-CORE", "debugger.shutdown");
+            FlexVerse.Log.Info("debugger.shutdown");
         }
 
         /// <summary>Opens or closes the inspector window.</summary>

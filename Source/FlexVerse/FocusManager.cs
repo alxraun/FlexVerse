@@ -30,12 +30,7 @@ namespace FlexVerse
                 name = Prefix + _nextControlSequence++;
                 _widgetToName[widget] = name;
                 _nameToWidget[name] = widget;
-                Log.Debug(
-                    "M-FOCUS",
-                    "focusable.registered",
-                    ("widget", widget),
-                    ("controlName", name)
-                );
+                Log.Debug("focusable.registered", ("widget", widget), ("controlName", name));
             }
 
             _liveWidgets.Add(widget);
@@ -51,12 +46,12 @@ namespace FlexVerse
 
             if (!_widgetToName.TryGetValue(widget, out var name))
             {
-                Log.Warning("M-FOCUS", "focus.request.unregistered", ("widget", widget));
+                Log.Warning("focus.request.unregistered", ("widget", widget));
                 return;
             }
 
             GUI.FocusControl(name);
-            Log.Info("M-FOCUS", "focus.requested", ("widget", widget), ("controlName", name));
+            Log.Info("focus.requested", ("widget", widget), ("controlName", name));
         }
 
         public Widget GetFocusedWidget()
@@ -94,12 +89,7 @@ namespace FlexVerse
                 GUI.FocusControl(null);
             }
 
-            Log.Debug(
-                "M-FOCUS",
-                "focusable.unregistered",
-                ("widget", widget),
-                ("controlName", name)
-            );
+            Log.Debug("focusable.unregistered", ("widget", widget), ("controlName", name));
         }
 
         internal void BeginFrame()

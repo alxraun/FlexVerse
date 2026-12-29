@@ -79,7 +79,7 @@ namespace FlexVerse.Test.SourceGenerators
             var (_, generated) = GeneratorRunner.Run(FixtureViewModel);
 
             Assert.Contains("@old.SemEquals(@new) == true) return;", generated);
-            Assert.Contains("\"M-FLEXVERSE-PROPERTY\"", generated);
+            Assert.Contains("\"prop.changed\"", generated);
             Assert.Contains("_healthChanging?.Invoke();", generated);
             Assert.Contains("_healthChanged?.Invoke();", generated);
             Assert.Contains("if (@old is not null) @new.UnionWith(@old);", generated);

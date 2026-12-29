@@ -16,7 +16,7 @@ namespace FlexVerse.Test.Explorer.Probes
         public static void Record(string fact)
         {
             Facts.Add(fact);
-            Log.Info("M-FLEX-EVENTS", $"probe:{fact}");
+            Log.Info($"probe:{fact}");
         }
 
         public static bool Seen(string fact) => Facts.Contains(fact);

@@ -226,7 +226,7 @@ namespace FlexVerse
             {
                 if (signal.Source != null && !_widgetTree.Contains(signal.Source))
                     continue;
-                Log.Debug("M-WIDGET-ENGINE", "signal.executed", ("signal", signal));
+                Log.Debug("signal.executed", ("signal", signal));
                 signal.Action();
                 _isLayoutDirty = true;
             }
@@ -238,7 +238,7 @@ namespace FlexVerse
                 return;
 
             DidLayoutCalculationHappenThisCycle = true;
-            Log.Info("M-WIDGET-ENGINE", "layout.calculated", ("rect", availableRect));
+            Log.Info("layout.calculated", ("rect", availableRect));
             _layoutCalculator.CalculateLayout(availableRect);
             _isLayoutDirty = false;
         }

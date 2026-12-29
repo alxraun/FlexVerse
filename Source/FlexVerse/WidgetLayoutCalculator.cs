@@ -32,7 +32,7 @@ namespace FlexVerse
             var rootNode = _widgetTree.GetRootNode();
             if (rootNode == null)
             {
-                Log.Error("M-LAYOUT-TRANSFORMER", "layout.null_root");
+                Log.Error("layout.null_root");
                 Clear();
                 return;
             }
@@ -45,19 +45,14 @@ namespace FlexVerse
                     availableRect.height,
                     Directions.LTR
                 );
-                Log.Debug(
-                    "M-LAYOUT-TRANSFORMER",
-                    "layout.calculate.begin",
-                    ("root", rootNode),
-                    ("rect", availableRect)
-                );
+                Log.Debug("layout.calculate.begin", ("root", rootNode), ("rect", availableRect));
 
                 Clear();
                 StoreLayoutResultsRecursive(rootNode, availableRect.x, availableRect.y);
             }
             catch (Exception e)
             {
-                Log.Error("M-LAYOUT-TRANSFORMER", "layout.exception", ("error", e));
+                Log.Error("layout.exception", ("error", e));
                 Clear();
             }
         }
@@ -76,12 +71,7 @@ namespace FlexVerse
                     node.LayoutGetWidth(),
                     node.LayoutGetHeight()
                 );
-                Log.Debug(
-                    "M-LAYOUT-TRANSFORMER",
-                    "layout.result.stored",
-                    ("widget", widget),
-                    ("rect", rect)
-                );
+                Log.Debug("layout.result.stored", ("widget", widget), ("rect", rect));
                 _layoutResults[widget] = rect;
                 _paddingBoxes[widget] = PaddingBox(
                     rect.size,

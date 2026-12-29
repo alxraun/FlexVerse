@@ -21,9 +21,7 @@ namespace FlexVerse.SourceGenerators.Widgets.Emitters
             {
                 cb.Line("if (this.LifecycleState != Widget.Lifecycle.Instance) return;");
                 cb.Line("if (behavior is null) return;");
-                cb.Line(
-                    "FlexVerse.Log.Debug(\"M-WIDGET\", \"behavior.activated\", (\"behavior\", behavior));"
-                );
+                cb.Line("FlexVerse.Log.Debug(\"behavior.activated\", (\"behavior\", behavior));");
                 cb.Line("FlexVerseRoot.Instance.BehaviorRegistry.Increment(behavior);");
                 cb.Line("switch (behavior.State)");
                 cb.Block(() =>

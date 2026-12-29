@@ -61,7 +61,7 @@ namespace FlexVerse.SourceGenerators.Fvp.Emitters
             cb.Line($"var @old = {prop.FieldName};");
             cb.Line("if (@old is not null && @old.SemEquals(@new) == true) return;");
             cb.Line(
-                $"FlexVerse.Log.Debug(\"M-FLEXVERSE-PROPERTY\", \"prop.changed\", (\"property\", \"{prop.Name}\"), (\"new\", @new), (\"old\", @old));"
+                $"FlexVerse.Log.Debug(\"prop.changed\", (\"property\", \"{prop.Name}\"), (\"new\", @new), (\"old\", @old));"
             );
             cb.Line($"{prop.FieldName}Changing?.Invoke();");
             cb.Line($"{prop.FieldName} = @new;");

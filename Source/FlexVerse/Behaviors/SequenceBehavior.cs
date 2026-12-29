@@ -112,12 +112,7 @@ namespace FlexVerse
                 _isTargetSetByUser = true;
                 _target = value;
 
-                Log.Debug(
-                    "M-SEQUENCE-BEHAVIOR",
-                    "target.assigned",
-                    ("behavior", this),
-                    ("target", _target)
-                );
+                Log.Debug("target.assigned", ("behavior", this), ("target", _target));
 
                 if (State == Lifecycle.Active)
                 {

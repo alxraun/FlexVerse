@@ -88,7 +88,7 @@ namespace FlexVerse
             Widget target = _focusManager.GetFocusedWidget();
             if (target == null)
             {
-                Log.Debug("M-FLEX-EVENTS", "key.no.focus", ("type", nativeEvent.type));
+                Log.Debug("key.no.focus", ("type", nativeEvent.type));
                 return;
             }
 
@@ -186,7 +186,6 @@ namespace FlexVerse
             if (currentHoveredWidget != lastHoveredWidget)
             {
                 Log.Debug(
-                    "M-FLEX-EVENTS",
                     "hover.changed",
                     ("current", currentHoveredWidget),
                     ("last", lastHoveredWidget)
@@ -242,12 +241,7 @@ namespace FlexVerse
                 return;
             }
 
-            Log.Debug(
-                "M-FLEX-EVENTS",
-                "event.dispatch.begin",
-                ("type", nativeEvent.type),
-                ("target", target)
-            );
+            Log.Debug("event.dispatch.begin", ("type", nativeEvent.type), ("target", target));
 
             var flexEvent = new FlexEvent(nativeEvent, target);
             BubbleEvent(target, flexEvent, dispatchAction);
@@ -272,17 +266,12 @@ namespace FlexVerse
             foreach (var widget in _widgetTree.TraverseAncestors(startWidget))
             {
                 flexEvent.CurrentTarget = widget;
-                Log.Debug(
-                    "M-FLEX-EVENTS",
-                    "event.bubble",
-                    ("widget", widget),
-                    ("eventType", flexEvent.Type)
-                );
+                Log.Debug("event.bubble", ("widget", widget), ("eventType", flexEvent.Type));
                 dispatchAction(widget, flexEvent);
 
                 if (flexEvent.IsPropagationStopped)
                 {
-                    Log.Debug("M-FLEX-EVENTS", "event.propagation.stopped", ("widget", widget));
+                    Log.Debug("event.propagation.stopped", ("widget", widget));
                     break;
                 }
             }

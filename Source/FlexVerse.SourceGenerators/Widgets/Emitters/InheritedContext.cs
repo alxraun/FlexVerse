@@ -88,7 +88,7 @@ namespace FlexVerse.SourceGenerators.Widgets.Emitters
                 );
 
                 cb.Line(
-                    $"FlexVerse.Log.Debug(\"M-WIDGET\", \"prop.changed\", (\"property\", \"{prop.Name}\"), (\"new\", @new), (\"old\", @old));"
+                    $"FlexVerse.Log.Debug(\"prop.changed\", (\"property\", \"{prop.Name}\"), (\"new\", @new), (\"old\", @old));"
                 );
 
                 cb.Line($"{prop.FieldName}Changing?.Invoke();");

@@ -157,7 +157,6 @@ namespace FlexTools.WidgetInspector.Inspection
             catch (Exception exception)
             {
                 FlexVerse.Log.Warning(
-                    "M-DBG-INSPECT",
                     "property.read.failed",
                     ("property", accessor.Name),
                     ("error", exception.Message)

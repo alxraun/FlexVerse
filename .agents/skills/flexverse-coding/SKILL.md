@@ -12,7 +12,7 @@ Only through `FlexVerse.Log`; never `Verse.Log` / `UnityEngine.Debug`.
 Grep-stable format:
 
 ```
-[frame][FV][M-module][Class:Method][LEVEL] event VARIABLES: {k=v}
+[frame][FV][Class:Method][LEVEL] event VARIABLES: {k=v}
 ```
 
 - dot-notated event, no prose

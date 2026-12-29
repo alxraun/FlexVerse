@@ -29,7 +29,7 @@ namespace FlexVerse
         {
             if (Instance != null)
             {
-                Log.Error("M-FLEXVERSE-ROOT", "root.duplicate", ("gameObject", gameObject));
+                Log.Error("root.duplicate", ("gameObject", gameObject));
                 Destroy(gameObject);
                 return;
             }

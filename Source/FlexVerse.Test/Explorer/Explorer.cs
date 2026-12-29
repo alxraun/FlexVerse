@@ -67,11 +67,7 @@ namespace FlexVerse.Test.Explorer
                 var parts = ParsePath(attribute.Path);
                 if (parts.Length == 0)
                 {
-                    FlexVerse.Log.Warning(
-                        "M-EXPLORER",
-                        "explorer.path.invalid",
-                        ("type", type.FullName)
-                    );
+                    FlexVerse.Log.Warning("explorer.path.invalid", ("type", type.FullName));
                     continue;
                 }
 
@@ -474,7 +470,6 @@ namespace FlexVerse.Test.Explorer
             catch (Exception e)
             {
                 FlexVerse.Log.Error(
-                    "M-EXPLORER",
                     "explorer.screen.create_failed",
                     ("path", node.FullPath),
                     ("error", e)

@@ -16,9 +16,7 @@ namespace FlexVerse.SourceGenerators.Widgets.Emitters
             );
             cb.Block(() =>
             {
-                cb.Line(
-                    "FlexVerse.Log.Debug(\"M-WIDGET\", \"props.applied\", (\"definition\", definition));"
-                );
+                cb.Line("FlexVerse.Log.Debug(\"props.applied\", (\"definition\", definition));");
                 if (!model.IsBase)
                 {
                     cb.Line("base.ApplyPropsFromDefinition(definition);");

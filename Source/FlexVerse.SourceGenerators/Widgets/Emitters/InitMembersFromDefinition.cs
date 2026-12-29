@@ -19,7 +19,7 @@ namespace FlexVerse.SourceGenerators.Widgets.Emitters
                 cb.Line("bool isEntryPoint = !this._isInitializing;");
                 cb.Line("if (isEntryPoint) this._isInitializing = true;");
                 cb.Line(
-                    "FlexVerse.Log.Debug(\"M-WIDGET\", \"members.initialized\", (\"definition\", definition), (\"widget\", this));"
+                    "FlexVerse.Log.Debug(\"members.initialized\", (\"definition\", definition), (\"widget\", this));"
                 );
                 cb.Line("try");
                 cb.Block(() =>

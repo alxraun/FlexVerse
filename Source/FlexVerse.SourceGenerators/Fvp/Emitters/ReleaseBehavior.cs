@@ -18,9 +18,7 @@ namespace FlexVerse.SourceGenerators.Fvp.Emitters
             cb.Block(() =>
             {
                 cb.Line("if (behavior is null) return;");
-                cb.Line(
-                    "FlexVerse.Log.Debug(\"M-FLEXVERSE-PROPERTY\", \"behavior.released\", (\"behavior\", behavior));"
-                );
+                cb.Line("FlexVerse.Log.Debug(\"behavior.released\", (\"behavior\", behavior));");
                 cb.Line(
                     "if (FlexVerseRoot.Instance.BehaviorRegistry.Decrement(behavior)) behavior.Reset();"
                 );

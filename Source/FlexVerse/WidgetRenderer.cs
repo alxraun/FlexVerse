@@ -112,12 +112,7 @@ namespace FlexVerse
             }
             catch (Exception e)
             {
-                Log.Error(
-                    "M-WIDGET-ENGINE",
-                    "render.exception",
-                    ("widget", instance.GetType().Name),
-                    ("error", e)
-                );
+                Log.Error("render.exception", ("widget", instance.GetType().Name), ("error", e));
             }
         }
 

@@ -20,9 +20,7 @@ namespace FlexVerse.SourceGenerators.Widgets.Emitters
                 }
 
                 cb.Line("var registry = FlexVerseRoot.Instance.BehaviorRegistry;");
-                cb.Line(
-                    "FlexVerse.Log.Debug(\"M-WIDGET\", \"members.initialized\", (\"widget\", this));"
-                );
+                cb.Line("FlexVerse.Log.Debug(\"members.initialized\", (\"widget\", this));");
 
                 foreach (
                     var prop in model.GetProperties(

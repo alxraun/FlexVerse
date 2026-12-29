@@ -26,7 +26,7 @@ namespace FlexVerse
                 if (rootInstance != null)
                 {
                     _widgetTree.RemoveInstance(rootInstance);
-                    Log.Debug("M-WIDGET-TREE", "root.instance.removed", ("root", rootInstance));
+                    Log.Debug("root.instance.removed", ("root", rootInstance));
                     return true;
                 }
                 return false;
@@ -64,7 +64,6 @@ namespace FlexVerse
             SyncChildOrder(parentInstance, newChildren);
 
             Log.Info(
-                "M-WIDGET-TREE",
                 "children.reconciled",
                 ("parent", parentInstance),
                 ("definitions", childDefinitions.Count),

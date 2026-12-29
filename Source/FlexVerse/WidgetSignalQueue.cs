@@ -12,7 +12,7 @@ namespace FlexVerse
         {
             if (signal == null)
                 return;
-            Log.Debug("M-WIDGET-TREE", "signal.posted", ("signal", signal));
+            Log.Debug("signal.posted", ("signal", signal));
             _signalQueue.Enqueue(signal);
         }
 

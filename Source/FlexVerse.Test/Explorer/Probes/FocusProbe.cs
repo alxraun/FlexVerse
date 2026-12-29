@@ -31,7 +31,7 @@ namespace FlexVerse.Test.Explorer.Probes
         public static void Record(string fact)
         {
             Facts.Add(fact);
-            Log.Debug("M-FOCUS-MANAGER", "fact.recorded", ("fact", fact));
+            Log.Debug("fact.recorded", ("fact", fact));
         }
 
         public static bool Seen(string fact) => Facts.Contains(fact);

@@ -14,9 +14,7 @@ namespace FlexVerse.SourceGenerators.Widgets.Emitters
             cb.Line($"public {model.LifecycleMethodModifier} void DeinitInheritedContext()");
             cb.Block(() =>
             {
-                cb.Line(
-                    "FlexVerse.Log.Debug(\"M-WIDGET\", \"context.deinitialized\", (\"widget\", this));"
-                );
+                cb.Line("FlexVerse.Log.Debug(\"context.deinitialized\", (\"widget\", this));");
 
                 if (!model.IsBase)
                 {

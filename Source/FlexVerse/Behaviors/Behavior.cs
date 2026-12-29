@@ -153,7 +153,7 @@ namespace FlexVerse
 
                 _target = value;
 
-                Log.Debug("M-BEHAVIOR", "target.assigned", ("behavior", this), ("target", _target));
+                Log.Debug("target.assigned", ("behavior", this), ("target", _target));
 
                 if (State == Lifecycle.Active)
                 {

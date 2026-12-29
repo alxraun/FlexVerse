@@ -127,7 +127,6 @@ namespace FlexTools
             catch (Exception ex)
             {
                 FlexVerse.Log.Error(
-                    "M-TOOL-MANAGER",
                     "tool.activate.failed",
                     ("tool", toolMetadata.Id),
                     ("error", ex.Message)

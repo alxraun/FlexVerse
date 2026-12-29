@@ -51,7 +51,6 @@ namespace FlexVerse
             }
 
             Log.Info(
-                "M-WIDGET-TREE",
                 "instance.created",
                 ("definition", definition),
                 ("instance", newInstance),
@@ -77,7 +76,7 @@ namespace FlexVerse
                 return;
             }
 
-            Log.Debug("M-WIDGET-TREE", "instance.removed", ("instance", instance));
+            Log.Debug("instance.removed", ("instance", instance));
 
             var childrenSnapshot = GetChildInstances(instance).ToArray();
             foreach (var child in childrenSnapshot)
@@ -120,7 +119,6 @@ namespace FlexVerse
             }
 
             Log.Info(
-                "M-WIDGET-TREE",
                 "instance.moved",
                 ("instance", instance),
                 ("newParent", newParent),
@@ -271,12 +269,7 @@ namespace FlexVerse
 
         private void RegisterInstance(Widget instance, Node node, Widget parent)
         {
-            Log.Debug(
-                "M-WIDGET-TREE",
-                "instance.registered",
-                ("instance", instance),
-                ("parent", parent)
-            );
+            Log.Debug("instance.registered", ("instance", instance), ("parent", parent));
             var data = new InstanceData(instance, node, parent);
             _instances[instance] = data;
             if (instance.Key != null)
@@ -287,7 +280,7 @@ namespace FlexVerse
 
         private void UnregisterInstance(Widget instance)
         {
-            Log.Debug("M-WIDGET-TREE", "instance.unregistered", ("instance", instance));
+            Log.Debug("instance.unregistered", ("instance", instance));
             if (instance.Key != null)
             {
                 if (
@@ -312,7 +305,6 @@ namespace FlexVerse
             }
 
             Log.Debug(
-                "M-WIDGET-TREE",
                 "instance.attached",
                 ("instance", instance),
                 ("parent", parent),
@@ -361,12 +353,7 @@ namespace FlexVerse
             }
 
             var parentInstance = instanceData.Parent;
-            Log.Debug(
-                "M-WIDGET-TREE",
-                "instance.detached",
-                ("instance", instance),
-                ("parent", parentInstance)
-            );
+            Log.Debug("instance.detached", ("instance", instance), ("parent", parentInstance));
             if (
                 parentInstance != null
                 && _instances.TryGetValue(parentInstance, out var parentData)

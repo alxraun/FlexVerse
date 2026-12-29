@@ -271,7 +271,7 @@ namespace FlexVerse
                 var texture = ContentFinder<Texture2D>.Get(TexturePath.Value, false);
                 if (texture == null)
                 {
-                    Log.Warning("M-IMAGE-WIDGET", "texture.not_found", ("path", TexturePath.Value));
+                    Log.Warning("texture.not_found", ("path", TexturePath.Value));
                 }
                 ResolvedTexture.Target = texture;
             }

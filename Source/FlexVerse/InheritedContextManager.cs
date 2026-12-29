@@ -18,7 +18,6 @@ namespace FlexVerse
         public void RegisterProvider(Widget provider, string propertyName, Behavior behavior)
         {
             Log.Info(
-                "M-INHERITED-CONTEXT",
                 "provider.registered",
                 ("provider", provider),
                 ("property", propertyName),
@@ -33,7 +32,6 @@ namespace FlexVerse
         public void SubscribeConsumer(Widget consumer, string propertyName, string typeName)
         {
             Log.Info(
-                "M-INHERITED-CONTEXT",
                 "consumer.subscribed",
                 ("consumer", consumer),
                 ("property", propertyName),
@@ -46,12 +44,7 @@ namespace FlexVerse
         /// <summary>Releases a widget's provider or consumer registration.</summary>
         public void ReleaseInheritedContext(Widget widget, string propertyName)
         {
-            Log.Debug(
-                "M-INHERITED-CONTEXT",
-                "context.released",
-                ("widget", widget),
-                ("property", propertyName)
-            );
+            Log.Debug("context.released", ("widget", widget), ("property", propertyName));
             TryReleaseProvider(widget, propertyName);
             UnsubscribeConsumer(widget, propertyName);
         }
@@ -59,7 +52,6 @@ namespace FlexVerse
         private void UpdateProviderState(Widget provider, string propertyName, Behavior behavior)
         {
             Log.Info(
-                "M-INHERITED-CONTEXT",
                 "provider.state.updated",
                 ("provider", provider),
                 ("property", propertyName),
@@ -82,12 +74,7 @@ namespace FlexVerse
 
         private void TryReleaseProvider(Widget provider, string propertyName)
         {
-            Log.Debug(
-                "M-INHERITED-CONTEXT",
-                "provider.released",
-                ("provider", provider),
-                ("property", propertyName)
-            );
+            Log.Debug("provider.released", ("provider", provider), ("property", propertyName));
             if (
                 !_providers.TryGetValue(propertyName, out var registry)
                 || !registry.TryGetValue(provider, out var behavior)
@@ -156,7 +143,6 @@ namespace FlexVerse
         )
         {
             Log.Info(
-                "M-INHERITED-CONTEXT",
                 "consumer.bound",
                 ("consumer", consumer),
                 ("provider", provider),
@@ -239,7 +225,6 @@ namespace FlexVerse
         )
         {
             Log.Info(
-                "M-INHERITED-CONTEXT",
                 "consumer.updated",
                 ("consumer", consumer),
                 ("property", propertyName),

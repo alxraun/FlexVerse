@@ -11,7 +11,7 @@ description: Run FlexVerse tests — xunit offline and the live pytest suite via
 - Probe widgets that need generated or woven code are compiled in `Source/FlexVerse.Test/Explorer/Probes/` (namespace `FlexVerse.Test.Explorer.Probes`); scenarios reference them and every active mod assembly directly, never through reflection.
 - Compatibility: `Tests/compatibility/<packageId>/mods.yaml` lists extra package IDs after the test profile; the runner restarts the game when the mod list changes. Prove compatibility with explicit scenarios, not by diffing runs.
 - Directory names under `Tests/` are pytest markers (`pytest.ini`): `-m focus`, `-m "not compatibility"`.
-- Verdicts come from pytest outcomes only; `[FV][M-` markers in `Player.log` are evidence for humans.
+- Verdicts come from pytest outcomes only; `[FV][` markers in `Player.log` are evidence for humans.
 - Game, mods, profiles and the build-before-launch hook live in `rwh.yaml`; never add staging or launch logic to `Scripts/`.
 - Run harnesses only when the change is significant enough to verify; read failures per Evidence.
 
@@ -105,7 +105,7 @@ Exit codes: 0 pass · 1 failures · 2 harness did not run (build hook failed, rw
 
 ## Evidence
 
-- Start with the pytest summary, then `.rwh/runs/<NNNN>/pytest/pytest.log` (every rwh command with its JSON result, item outcomes, assertion text), then `logs/Player.log` for game exceptions and `[FV][M-` events.
+- Start with the pytest summary, then `.rwh/runs/<NNNN>/pytest/pytest.log` (every rwh command with its JSON result, item outcomes, assertion text), then `logs/Player.log` for game exceptions and `[FV][` events.
 - `Player.log` of the numbered Run is the primary source; `pytest.log` is the transcript. Silence is never green: a scenario that did not run is not a pass.
 - xunit green + live red points at runtime integration (Unity/Verse behavior), not module logic.
 - `rwh status --json` tells which Run is live and whether the game is `ready`; a failed `beforeRun` hook surfaces as `HOOK_FAILED` in pytest.log and exit 2.

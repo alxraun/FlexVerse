@@ -96,7 +96,6 @@ namespace FlexVerse.Test.Explorer.Tests
             if (!Ready || _originField is null)
             {
                 FlexVerse.Log.Warning(
-                    "M-EXPLORER",
                     "sequence.canvas.geometry.unavailable",
                     ("sequence", sequence)
                 );
