@@ -12,9 +12,13 @@ mods:
     path: Mods/FlexVerse.Test
     exclude: [bin/, obj/]
 hooks:
+  # DOTNET_ROLL_FORWARD=LatestMinor: the shell environment may set LatestMajor,
+  # which rolls the build host onto the newest installed runtime; Roslyn then
+  # anchors System.Private.CoreLib to it and the game's .NET 10 script
+  # compiler rejects the assemblies with CS1705.
   beforeRun:
-    - dotnet build Source/FlexTools/FlexTools.csproj -p:NuGetAudit=false --nologo -v q
-    - dotnet build Source/FlexVerse.Test/Explorer/FlexVerse.Test.Explorer.csproj -p:NuGetAudit=false --nologo -v q
+    - env DOTNET_ROLL_FORWARD=LatestMinor dotnet build Source/FlexTools/FlexTools.csproj -p:NuGetAudit=false --nologo -v q
+    - env DOTNET_ROLL_FORWARD=LatestMinor dotnet build Source/FlexVerse.Test/Explorer/FlexVerse.Test.Explorer.csproj -p:NuGetAudit=false --nologo -v q
 timeouts:
   run: 900
 profiles:

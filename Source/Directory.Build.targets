@@ -1,5 +1,11 @@
 <!-- parents: @.frostline/graph/m-msbuild.xml -->
 <Project>
+  <!-- The game's runtime is .NET 10 (waylithclr, CoreLib 10.0) and its script
+       compiler rejects mod assemblies anchored to a newer System.Private.
+       CoreLib with CS1705. global.json pins the SDK major so the compiler
+       host — and the CoreLib reference it emits — stay on 10. Do not pin
+       KnownFrameworkReference TargetingPackVersion here: under the Arch SDK
+       that pin makes the pack resolution fall back and anchor CoreLib 11. -->
   <Import Project="$(MSBuildDir)FlexVerse.Environment.targets" />
   <Import Project="$(MSBuildDir)FlexVerse.RimWorld.targets" />
 </Project>

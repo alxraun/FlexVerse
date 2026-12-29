@@ -1,5 +1,7 @@
 #load "../../fixtures/probe_window.csx"
+using FlexTools;
 using FlexTools.WidgetInspector;
+using FlexTools.WidgetInspector.Inspection;
 using FlexTools.WidgetInspector.Models;
 using FlexTools.WidgetInspector.Overlays;
 using FlexTools.WidgetInspector.Tracking;
@@ -88,6 +90,15 @@ void CheckUi(DebugNode snapshot, DebugNode updatedSnapshot, Rect rect)
 
 // Inspection preserves the live FlexVerse API: targets stay untouched,
 // snapshots are immutable, observation follows rebinding and stops on dispose.
+
+// The F12 hotkey is a no-op while the tool is disabled in the host's stored
+// settings; the scenario owns its enable state instead of the machine's.
+if (FlexTools.ToolManager.GetTool<FlexTools.WidgetInspector.WidgetInspector>() == null)
+{
+    FlexTools.FlexToolsMod.Settings.SetToolEnabled("WidgetInspector", true);
+    FlexTools.ToolManager.RefreshTool("WidgetInspector", true);
+}
+
 await ProbeWindow.Run(rect =>
 {
     var tracker = new ChangeTracker();
@@ -103,7 +114,7 @@ await ProbeWindow.Run(rect =>
         engine.ProcessUI(definition, rect);
         Assert.False(engine.DidLayoutCalculationHappenThisCycle, "inspection forced an extra layout pass");
         var child = first.Children.Single();
-        Assert.True(ReferenceEquals(child.GetTarget(), engine.GetChildren(root).Single()),
+        Assert.True(object.ReferenceEquals(child.GetTarget(), engine.GetChildren(root).Single()),
             "debugger did not inspect the live generated child instance");
         Assert.Equal("2.5", Prop(first, "Speed").ValueDisplay);
         Assert.Equal("State", Prop(first, "Counter").Kind);
