@@ -1,4 +1,4 @@
-# parents: @.frostline/graph/s-pytest.xml
+# parents: @.frostline/graph/s-pytest.xml, @.frostline/graph/m-pytest-performance.xml
 """Collect live C# tests. Start RimWorld lazily, once per contiguous mod set."""
 import json
 import subprocess
@@ -21,8 +21,11 @@ MARKERS = {
     "focus",
     "label",
     "layout",
+    "performance",
     "widgets",
 }
+_performance_manifest = None
+performance_summaries = []
 
 
 class RwhError(Exception):
@@ -35,6 +38,22 @@ def pytest_configure(config):
 
 def pytest_addoption(parser):
     parser.addoption("--no-window", action="store_true", help="Render without a visible window")
+
+
+def performance_manifest():
+    global _performance_manifest
+    if _performance_manifest is None:
+        data = yaml.safe_load((ROOT / "rwh.yaml").read_text(encoding="utf-8"))
+        hooks = data.setdefault("hooks", {})
+        hooks["beforeRun"] = [
+            "dotnet build Source/FlexVerse.Test/Explorer/FlexVerse.Test.Explorer.csproj "
+            "-c Release -p:NuGetAudit=false --nologo -v q"
+        ]
+        path = ROOT / ".rwh" / "performance.yaml"
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
+        _performance_manifest = path
+    return _performance_manifest
 
 
 def rwh(*args, mods=()):
@@ -78,20 +97,30 @@ def scenario_mods(path):
 class Game:
     run = None
     mods = None
+    launch = None
 
-    def ensure(self, mods, no_window):
+    def ensure(self, mods, no_window, performance=False):
+        launch = (mods, no_window, performance)
         try:
-            if self.run is not None and self.mods != mods:
+            if self.run is not None and self.launch != launch:
                 self.stop()
             if self.run is None:
                 # rwh rejects concurrent starts. Never adopt an existing Run.
                 extras = [arg for mod in mods for arg in ("--with", mod)]
-                args = ["--", "-FlexVerseLog"]
+                config = []
+                args = ["--"]
+                if performance:
+                    config = ["--config", str(performance_manifest())]
+                else:
+                    args.append("-FlexVerseLog")
                 if no_window:
                     args.append("-NoWindow")
-                result = rwh("run", "--profile", "test", *extras, *args, mods=mods)
+                result = rwh(
+                    "run", *config, "--profile", "test", *extras, *args, mods=mods
+                )
                 self.run = result["run"]
                 self.mods = mods
+                self.launch = launch
                 if not result["ready"]:
                     raise RwhError(f"RimWorld run {self.run} never became ready: {result}")
             status = rwh("status")
@@ -114,6 +143,7 @@ class Game:
             if status.get("run") == self.run and status.get("state") == "running":
                 rwh("stop")
             self.run = None
+            self.launch = None
             reporting.path = None
 
 
@@ -150,10 +180,33 @@ class Scenario(pytest.Item):
         return self.path, 0, self.name
 
     def setup(self):
-        game.ensure(self.mods, self.config.getoption("--no-window"))
+        game.ensure(
+            self.mods,
+            self.config.getoption("--no-window"),
+            bool(self.get_closest_marker("performance")),
+        )
 
     def runtest(self):
         try:
-            rwh("exec", "--file", str(self.path), "--timeout", "120")
+            timeout = "300" if self.get_closest_marker("performance") else "120"
+            result = rwh("exec", "--file", str(self.path), "--timeout", timeout)
         except RwhError as error:
             pytest.fail(str(error), pytrace=False)
+        if self.get_closest_marker("performance"):
+            from performance_report import save
+
+            performance_summaries.extend(
+                save(
+                    result["stdout"],
+                    reporting.path.parent,
+                    self.path.relative_to(TESTS),
+                    reporting.write,
+                )
+            )
+
+
+def pytest_terminal_summary(terminalreporter):
+    if terminalreporter and performance_summaries:
+        terminalreporter.write_line("")
+        for line in performance_summaries:
+            terminalreporter.write_line(line)

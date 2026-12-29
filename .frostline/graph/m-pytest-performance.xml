@@ -1,0 +1,22 @@
+<!-- parents: @.frostline/graph/s-pytest.xml -->
+<m-pytest-performance>
+  <purpose>Measure the cost of FlexVerse workloads and compare equivalent interfaces in vanilla RimWorld and FlexVerse.</purpose>
+  <statements>
+    <opt-in>Performance scenarios run under the performance marker and are excluded from the default suite.</opt-in>
+    <environment>Measure Release builds with Explorer and FlexVerse logging disabled, using .NET counters without DPA or runtime instrumentation patches.</environment>
+    <workloads>Exercise static trees, layout changes, reconciliation, behaviors, rendering and input at controlled sizes.</workloads>
+    <measurement>After warmup, record elapsed time and managed bytes allocated on the calling thread per UI pass. Aggregate passes by game frame and report whole-frame timing and GC counts separately.</measurement>
+    <sampling>Keep sample storage preallocated and screenshots, serialization and assertions outside timed sections.</sampling>
+    <comparison>Compare idiomatic vanilla and FlexVerse implementations with the same content, geometry, styling, visible range, input sequence and state transitions. Check equivalence and capture visual evidence before timing.</comparison>
+    <evidence>Preserve samples, workload and environment metadata, means, P50, P95, P99 and paired differences in the producing Run.</evidence>
+    <validity>Fail incomplete samples, invalid workloads and mismatched interfaces. Timing differences are diagnostic and have no pass threshold.</validity>
+  </statements>
+  <codemap>
+<![CDATA[
+* `Tests/performance/**/test_*.csx` -> `Tests/fixtures/benchmark.csx` -> `Stopwatch.GetTimestamp` + `GC.GetAllocatedBytesForCurrentThread` + `GC.CollectionCount`
+* `Tests/conftest.py` -> `Tests/performance_report.py` -> `.rwh/runs/<NNNN>/pytest/performance/`
+* `Tests/conftest.py` -> `rwh.yaml` + `.rwh/performance.yaml` -> `rwh run --config ... [-- -NoWindow]` -> `dotnet build -c Release` -> Release assemblies without `-FlexVerseLog`
+* `Tests/conftest.py` -> `rwh exec --timeout 300` -> `BENCH_CASE` + `BENCH_FRAME` + `BENCH_PASS` -> `samples.csv` + `frames.csv` + `results.csv` + `paired.csv` + `metadata.json` + `summary.txt`
+]]>
+</codemap>
+</m-pytest-performance>

@@ -9,9 +9,9 @@ description: Write, run and diagnose live FlexVerse CSX scenarios through pytest
 uv run Scripts/test.py [--no-window] [-m <marker-expression>] [-k <name-expression>] [path] [pytest-options]
 ```
 
-- The runner passes `-FlexVerseLog` automatically and leaves Explorer closed.
-- Select categories with `-m`, names with `-k`, and individual files or directories by path.
-- Each `Tests/<topic>/**/test_*.csx` file is one scenario. The runner reuses the game across scenarios with the same mod list. Release resources in `finally`.
+- For functional scenarios the runner passes `-FlexVerseLog` automatically and leaves Explorer closed.
+- The default run excludes `widgets` and `performance`. Override it with `-m widgets` or `-m performance`. Use `-k` or a path to narrow the selection.
+- Each `Tests/<topic>/**/test_*.csx` file is one scenario. The runner reuses the game across scenarios with the same mod list and launch configuration. Release resources in `finally`.
 - Load shared fixtures from `Tests/fixtures/` and assertions from `Tests/lib/assert.csx` using relative `#load` paths.
 - For compatibility scenarios, list additional mod IDs under `with` in `Tests/compatibility/<packageId>/mods.yaml`.
 
@@ -40,6 +40,16 @@ Task Press(params KeyCode[] keys)
 Task<string> Shot(string state)
 void Close()
 ```
+
+## Performance
+
+```bash
+uv run Scripts/test.py --no-window -m performance
+```
+
+- Benchmarks run separately in Release with logging and Explorer disabled. Use `-k` to select workloads.
+- Load `Tests/fixtures/benchmark.csx` in `Tests/performance/`. Validate equivalent vanilla and FlexVerse states before timing comparisons.
+- Read `pytest/performance/` in the reported Run. Compare UI pass costs and whole-frame timing separately.
 
 ## Diagnostics
 
