@@ -34,7 +34,7 @@ namespace FlexVerse
                 throw new InvalidOperationException("Set behavior clone cannot be null.");
 
             _property.Changing += OnPropertyChanging;
-            _observed.OnComplete += OnBehaviorComplete;
+            _observed.OnComplete += Complete;
             _ignoreOwnChanging = true;
             try
             {
@@ -66,7 +66,7 @@ namespace FlexVerse
 
             if (!ReferenceEquals(actual, _observed))
             {
-                _observed.OnComplete -= OnBehaviorComplete;
+                _observed.OnComplete -= Complete;
                 _observed = actual;
 
                 if (_observed == null)
@@ -74,14 +74,17 @@ namespace FlexVerse
                     Interrupt();
                     return;
                 }
-                _observed.OnComplete += OnBehaviorComplete;
+                _observed.OnComplete += Complete;
             }
+
+            if (_observed.State == Behavior.Lifecycle.Active && !_observed.IsUpdating)
+                Complete();
         }
 
         /// <summary>Advances the action with no per-tick work.</summary>
         public void Update(float deltaTime) { }
 
-        private void OnBehaviorComplete()
+        private void Complete()
         {
             if (Status != TimelineActionStatus.Running)
                 return;
@@ -116,7 +119,7 @@ namespace FlexVerse
             _property.Changing -= OnPropertyChanging;
             if (_observed != null)
             {
-                _observed.OnComplete -= OnBehaviorComplete;
+                _observed.OnComplete -= Complete;
                 _observed = null;
             }
         }

@@ -6,7 +6,7 @@ Orders actions, waits, and parallel execution of Behaviors in separate reactive 
 
 - `Create` builds a description; assigning it to a reactive slot activates the scenario.
 - `Sequence` runs actions in order; `Parallel` waits for all branches to complete.
-- `Set` installs a clone of a Behavior and waits for the `OnComplete` of the slot's actual value. Perform instant changes through `Call`; skip motionless tweens through `If`.
+- `Set` assigns a clone and observes the actual slot occupant, including a retained equivalent behavior. It completes immediately for an active, idle occupant and otherwise waits for `OnComplete`.
 - Replacing the awaited slot interrupts the scenario. `Stop` ends control while keeping already-installed Behaviors and external effects.
 - Mark a successful result with a final `Call`: `OnComplete` also reports stop and interruption.
 

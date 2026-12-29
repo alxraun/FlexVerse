@@ -199,6 +199,44 @@ namespace FlexVerse.Test
         }
 
         [Fact]
+        public void ImmediateStaticAdvancesSequenceDuringActivation()
+        {
+            var slot = new RefSlot();
+            float seen = 0f;
+            var timeline = Timeline.Create(
+                Timeline.Sequence(
+                    Timeline.Set(slot, Static.Value(42f)),
+                    Timeline.Call(() => seen = slot.Get().Value)
+                )
+            );
+
+            timeline.Activate();
+
+            Assert.Equal(42f, seen);
+            Assert.False(timeline.IsUpdating);
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void RetainedIdleBehaviorCompletesSetOnlyWhenActive(bool active)
+        {
+            var old = new EquivalentBehavior();
+            if (active)
+            {
+                old.Activate();
+                old.Finish();
+            }
+            var slot = new RefSlot(old);
+            var timeline = Timeline.Create(Timeline.Set(slot, new EquivalentBehavior()));
+
+            timeline.Activate();
+
+            Assert.Same(old, slot.Get());
+            Assert.Equal(!active, timeline.IsUpdating);
+        }
+
+        [Fact]
         public void SemanticallyEqualAssignmentWaitsForRetainedInstance()
         {
             var old = new EquivalentBehavior();
