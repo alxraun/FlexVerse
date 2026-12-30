@@ -34,6 +34,8 @@ var root = new View
     Height = 100f.Percent(),
     PaddingAll = 14f.Point(),
     BackgroundColor = new Color(0.07f, 0.08f, 0.11f, 1f),
+    AlignItems = Align.Center,
+    JustifyContent = Justify.Center,
     Children = new WidgetList { frame },
 };
 
@@ -61,6 +63,11 @@ try
     Assert.False(instance.TextWrap.Value);
     Assert.Equal(TextOverflowMode.Ellipsis, instance.TextOverflow.Value);
     await host.Shot("uppercase_ellipsis");
+    instance.AutoFit = true;
+    await host.WaitRepaints(2);
+    Assert.True(instance.AutoFit.Value, "AutoFit must apply");
+    await host.Shot("auto_fit");
+    instance.AutoFit = false;
 
     instance.Content = "ok";
     instance.TextTransform = TextTransformMode.Capitalize;

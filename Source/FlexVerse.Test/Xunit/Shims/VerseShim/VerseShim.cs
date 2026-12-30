@@ -35,6 +35,8 @@ namespace Verse
     public static class Text
     {
         public static GUIStyle CurTextFieldStyle { get; } = new GUIStyle();
+        public static GUIStyle CurTextAreaStyle { get; } = new GUIStyle();
+        public static GUIStyle CurTextAreaReadOnlyStyle { get; } = new GUIStyle();
         public static GUIStyle CurFontStyle { get; } = new GUIStyle();
         public static GameFont Font { get; set; } = GameFont.Small;
         public static TextAnchor Anchor { get; set; }

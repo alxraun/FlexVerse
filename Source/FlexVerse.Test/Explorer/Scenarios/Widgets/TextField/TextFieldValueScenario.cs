@@ -8,8 +8,7 @@ namespace FlexVerse.Test.Explorer.Tests
 {
     public partial class TextFieldValueScenario : Scenario
     {
-        public static new string Description =>
-            "Edits propose values; the owner accepts them through OnValueChange.";
+        public static new string Description => "Enter adds a line. The second field is read-only.";
 
         [State]
         private Behavior<string> TextValue { get; set; } = "";
@@ -19,9 +18,20 @@ namespace FlexVerse.Test.Explorer.Tests
                 new TextField
                 {
                     Width = 300.Point(),
-                    Height = 36.Point(),
+                    Height = 100.Point(),
+                    Multiline = true,
+                    TextAlign = TextAnchor.UpperLeft,
                     Value = TextValue,
-                    OnValueChange = (Action<string>)(v => TextValue = v),
+                    OnValueChange = (Action<string>)(v => TextValue.Target = v),
+                },
+                new TextField
+                {
+                    Width = 300.Point(),
+                    Height = 100.Point(),
+                    Multiline = true,
+                    ReadOnly = true,
+                    TextAlign = TextAnchor.UpperLeft,
+                    Value = TextValue,
                 },
             ];
     }

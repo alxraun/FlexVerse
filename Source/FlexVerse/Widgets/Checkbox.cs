@@ -20,6 +20,9 @@ namespace FlexVerse
         [Prop]
         public Behavior<bool> Disabled { get; set; } = false;
 
+        [Prop]
+        public Behavior<bool> Paintable { get; set; } = false;
+
         public Checkbox()
         {
             Width = Widgets.CheckboxSize.Point();
@@ -66,7 +69,8 @@ namespace FlexVerse
                 calculatedRect.x,
                 calculatedRect.y,
                 ref currentState,
-                disabled: Disabled.Value
+                disabled: Disabled.Value,
+                paintable: Paintable.Value
             );
 
             ProposeChecked(currentState);

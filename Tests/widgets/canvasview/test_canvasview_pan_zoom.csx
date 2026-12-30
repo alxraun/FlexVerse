@@ -129,6 +129,20 @@ try
     );
     await host.Shot("zoomed");
 
+    instance.SmoothZoom = true;
+    await host.WaitRepaints(2);
+    await host.Scroll(instance, 0.5f, 0.5f, -1);
+    Assert.True(instance.Zoom.Target != zoomed, "Smooth zoom must change target");
+    var deadline = Time.realtimeSinceStartup + 2f;
+    while (instance.Zoom.IsUpdating && Time.realtimeSinceStartup < deadline)
+    {
+        var expected = center - (center - zoomedPan) * (instance.Zoom.Value / zoomed);
+        Assert.True((instance.Pan.Value - expected).magnitude < 2f, "Zoom anchor drifted");
+        await host.WaitRepaints(1);
+    }
+    Assert.False(instance.Zoom.IsUpdating, "Smooth zoom must settle");
+    await host.Shot("smooth_zoom");
+
     instance.MinZoom = 0.75f;
     instance.MaxZoom = 1.5f;
     instance.Zoom = 3f;

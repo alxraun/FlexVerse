@@ -12,7 +12,8 @@ namespace FlexVerse
             BackgroundSize sizing,
             Vector2 position,
             Color tint,
-            CornerRadii radii
+            CornerRadii radii,
+            Rect? source = null
         )
         {
             if (
@@ -25,20 +26,31 @@ namespace FlexVerse
             )
                 return;
 
+            var region = source ?? new Rect(0f, 0f, 1f, 1f);
+            if (region.width == 0f || region.height == 0f)
+                return;
             var placement = ResolveImagePlacement(
                 bounds,
-                texture.width,
-                texture.height,
+                texture.width * Mathf.Abs(region.width),
+                texture.height * Mathf.Abs(region.height),
                 sizing,
                 position
             );
-            DrawClippedTexture(bounds, placement.Destination, texture, placement.Uv, tint, radii);
+            var crop = placement.Uv;
+            var uv = new Rect(
+                region.x + crop.x * region.width,
+                region.y + crop.y * region.height,
+                crop.width * region.width,
+                crop.height * region.height
+            );
+            DrawClippedTexture(bounds, placement.Destination, texture, uv, tint, radii);
         }
 
         internal static void DrawContent(
             Rect bounds,
             Texture texture,
             ImageResizeMode resizeMode,
+            Rect uv,
             Color tint,
             CornerRadii radii
         )
@@ -49,7 +61,7 @@ namespace FlexVerse
                 ImageResizeMode.StretchToFill => BackgroundSize.Stretch,
                 _ => BackgroundSize.Contain,
             };
-            Draw(bounds, texture, size, new Vector2(0.5f, 0.5f), tint, radii);
+            Draw(bounds, texture, size, new Vector2(0.5f, 0.5f), tint, radii, uv);
         }
 
         internal static void DrawTint(Rect rect, Texture texture, Color color)

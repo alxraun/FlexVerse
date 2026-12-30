@@ -27,7 +27,7 @@ namespace FlexVerse
         [Prop]
         public Behavior<string> Content { get; set; }
 
-        [Prop(MarkDirtyOnSet = true, MarkDirtyOnUpdate = true)]
+        [Prop]
         public Behavior<TextTransformMode> TextTransform { get; set; } = TextTransformMode.None;
 
         [Prop]
@@ -51,6 +51,9 @@ namespace FlexVerse
         [Prop]
         public Behavior<Color> Color { get; set; } = UnityEngine.Color.white;
 
+        [Prop]
+        public Behavior<bool> AutoFit { get; set; } = false;
+
         public Label()
         {
             FlexShrink = 0f;
@@ -59,7 +62,7 @@ namespace FlexVerse
         protected override MeasureFunc MeasureFunc =>
             (node, width, widthMode, height, heightMode) =>
             {
-                string transformedContent = ApplyTextTransform(Content.Value);
+                string transformedContent = ApplyTextTransform(Content.Value, TextTransform.Value);
 
                 if (string.IsNullOrEmpty(transformedContent))
                     return new Size(
@@ -78,7 +81,7 @@ namespace FlexVerse
                     float measuredWidth = ConstrainMeasurement(naturalSize.x, width, widthMode);
                     float measuredHeight = naturalSize.y;
 
-                    if (TextWrap.Value && widthMode != MeasureMode.Undefined)
+                    if (!AutoFit.Value && TextWrap.Value && widthMode != MeasureMode.Undefined)
                     {
                         Text.WordWrap = true;
                         measuredHeight =
@@ -126,7 +129,7 @@ namespace FlexVerse
 
         public override void OnGUI(Rect calculatedRect)
         {
-            string transformedContent = ApplyTextTransform(Content.Value);
+            string transformedContent = ApplyTextTransform(Content.Value, TextTransform.Value);
 
             var originalGuiColor = GUI.color;
             var originalFont = Text.Font;
@@ -138,12 +141,21 @@ namespace FlexVerse
                 GUI.color = originalGuiColor * Color.Value;
                 Text.Font = Font.Value;
                 Text.Anchor = TextAlign.Value;
-                Text.WordWrap = TextWrap.Value;
+                Text.WordWrap = TextWrap.Value && !AutoFit.Value;
 
                 Rect textRect = GetTextRect(calculatedRect);
                 string visibleContent = transformedContent;
+                if (AutoFit.Value)
+                {
+                    while (
+                        Text.Font > GameFont.Tiny
+                        && Text.CalcSize(transformedContent).x > textRect.width
+                    )
+                        Text.Font--;
+                }
                 bool useEllipsis =
-                    !TextWrap.Value && TextOverflow.Value == TextOverflowMode.Ellipsis;
+                    !Text.WordWrap
+                    && (AutoFit.Value || TextOverflow.Value == TextOverflowMode.Ellipsis);
                 if (useEllipsis && !string.IsNullOrEmpty(transformedContent))
                 {
                     visibleContent = Text.ClampTextWithEllipsis(textRect, transformedContent);
@@ -186,14 +198,14 @@ namespace FlexVerse
             }
         }
 
-        private string ApplyTextTransform(string content)
+        private static string ApplyTextTransform(string content, TextTransformMode mode)
         {
-            if (string.IsNullOrEmpty(content) || TextTransform.Value == TextTransformMode.None)
+            if (string.IsNullOrEmpty(content) || mode == TextTransformMode.None)
             {
                 return content;
             }
 
-            return TextTransform.Value switch
+            return mode switch
             {
                 TextTransformMode.Uppercase => content.ToUpper(),
                 TextTransformMode.Lowercase => content.ToLower(),

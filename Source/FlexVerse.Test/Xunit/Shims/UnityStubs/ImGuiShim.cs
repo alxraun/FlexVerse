@@ -241,6 +241,7 @@ namespace UnityEngine
         public static bool Button(Rect rect, GUIContent content) => false;
 
         public static string TextField(Rect rect, string text) => text;
+        public static string TextArea(Rect rect, string text, int maxLength, GUIStyle style) => text;
 
         public static GUIStyle LastTextFieldStyle;
 
@@ -285,5 +286,21 @@ namespace UnityEngine
         public static int GetControlID(int hint, FocusType focus) => 0;
 
         public static int GetControlID(GUIContent content, FocusType focus, Rect rect) => 0;
+    }
+}
+
+namespace UnityStubs.Gui
+{
+    public static class GuiBackend
+    {
+        public static IGuiBackend Current { get; set; }
+    }
+
+    public interface IGuiBackend
+    {
+        void PushClipRect(UnityEngine.Rect rect);
+        void PopClipRect();
+        void FillRect(UnityEngine.Rect rect, UnityEngine.Color color);
+        void FillRectRounded(UnityEngine.Rect rect, UnityEngine.Color color, float rounding);
     }
 }

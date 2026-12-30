@@ -75,6 +75,10 @@ try
     );
     await host.Shot("dragged");
 
+    await host.Drag(instance, new Vector2(0.5f, 0.5f), new Vector2(1.25f, 0.5f));
+    Assert.Equal(1f, value.Value.x);
+    await host.Shot("captured_outside");
+
     instance.XRange = new FloatRange(0f, 2f);
     instance.YRange = new FloatRange(0f, 2f);
     instance.Label = "Area x2";

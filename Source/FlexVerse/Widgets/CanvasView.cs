@@ -21,6 +21,10 @@ namespace FlexVerse
         [Prop]
         public Behavior<float> MaxZoom { get; set; } = 8f;
 
+        [Prop]
+        public Behavior<bool> SmoothZoom { get; set; } = false;
+
+        private Behavior<float> _wheelZoom;
         private bool _isPanning;
         private int _panButton = -1;
         private Vector2 _lastPointerLocal;
@@ -58,6 +62,13 @@ namespace FlexVerse
             )
                 return;
 
+            if (ReferenceEquals(Zoom, _wheelZoom))
+            {
+                Pan = Pan.Value;
+                Zoom = EffectiveZoom;
+                _wheelZoom = null;
+            }
+            e.CapturePointer();
             _isPanning = true;
             _panButton = e.Button;
             _lastPointerLocal = local;
@@ -66,7 +77,7 @@ namespace FlexVerse
 
         public override void OnMouseDrag(FlexEvent e)
         {
-            if (!_isPanning || e.Button != _panButton)
+            if (e.Press?.Capture != this || !_isPanning || e.Button != _panButton)
                 return;
 
             if (!Engine.TransformService.TryToLocal(this, e.MousePosition, out var local))
@@ -79,18 +90,12 @@ namespace FlexVerse
 
         public override void OnMouseUp(FlexEvent e)
         {
-            if (!_isPanning || e.Button != _panButton)
+            if (e.Press?.Capture != this || !_isPanning || e.Button != _panButton)
                 return;
 
             _isPanning = false;
             _panButton = -1;
             e.StopPropagation();
-        }
-
-        public override void OnMouseLeave(FlexEvent e)
-        {
-            _isPanning = false;
-            _panButton = -1;
         }
 
         public override void OnScrollWheel(FlexEvent e)
@@ -106,13 +111,35 @@ namespace FlexVerse
             if (float.IsNaN(factor) || float.IsInfinity(factor))
                 return;
 
-            var nextZoom = Mathf.Clamp(oldZoom * factor, EffectiveMinZoom, EffectiveMaxZoom);
+            var start =
+                SmoothZoom.Value && ReferenceEquals(Zoom, _wheelZoom) ? Zoom.Target : oldZoom;
+            if ((start - oldZoom) * (factor - 1f) < 0f)
+                start = oldZoom;
+            var nextZoom = Mathf.Clamp(start * factor, EffectiveMinZoom, EffectiveMaxZoom);
             if (Mathf.Approximately(oldZoom, nextZoom))
                 return;
 
             var nextPan = local - (local - Pan.Value) * (nextZoom / oldZoom);
-            Pan = nextPan;
-            Zoom = nextZoom;
+            if (SmoothZoom.Value)
+            {
+                // Matching spring parameters keep the content point under the pointer fixed.
+                Pan = Spring.FromTo(
+                    Pan.Value,
+                    nextPan,
+                    Vector2.zero,
+                    1600f,
+                    80f,
+                    restThreshold: .01f
+                );
+                Zoom = Spring.FromTo(oldZoom, nextZoom, 0f, 1600f, 80f, restThreshold: .0001f);
+                _wheelZoom = Zoom;
+            }
+            else
+            {
+                Pan = nextPan;
+                Zoom = nextZoom;
+                _wheelZoom = null;
+            }
             e.StopPropagation();
         }
 

@@ -101,6 +101,57 @@ namespace FlexVerse.Test
         }
 
         [Fact]
+        public void SmoothWheelZoom_AccumulatesAndKeepsAnchorDuringMotion()
+        {
+            var engine = new WidgetEngine("smooth_cursor_zoom");
+            var definition = Canvas(Sheet());
+            definition.SmoothZoom = true;
+            engine.ProcessUI(definition, new Rect(0f, 0f, 200f, 120f));
+            var canvas = (CanvasView)engine.GetRoot();
+            var point = new Vector2(45f, 55f);
+            for (int i = 0; i < 2; i++)
+                canvas.OnScrollWheel(new FlexEvent(
+                    Mouse(EventType.ScrollWheel, point, wheel: new Vector2(0f, -1f)), canvas));
+
+            Assert.Equal(1f, canvas.Zoom.Value);
+            Assert.InRange(canvas.Zoom.Target, 1.209f, 1.211f);
+            for (int frame = 0; frame < 60; frame++)
+            {
+                canvas.Zoom.Update(1f / 60f);
+                canvas.Pan.Update(1f / 60f);
+                Assert.InRange((canvas.Pan.Value + point * canvas.Zoom.Value - point).magnitude, 0f, .01f);
+            }
+            Assert.Equal(canvas.Zoom.Target, canvas.Zoom.Value);
+        }
+
+        [Fact]
+        public void SmoothScroll_AccumulatesWheelStepsAndStopsAtCurrentPosition()
+        {
+            var engine = new WidgetEngine("smooth_wheel");
+            var definition = new ScrollView
+            {
+                SmoothScroll = true,
+                WheelStep = 24f,
+                Children = new WidgetList { Sheet(100f, 600f) },
+            };
+            engine.ProcessUI(definition, new Rect(0f, 0f, 200f, 120f));
+            var scroll = (ScrollView)engine.GetRoot();
+            void Wheel(float amount) => scroll.OnScrollWheel(new FlexEvent(
+                Mouse(EventType.ScrollWheel, Vector2.zero, wheel: new Vector2(0f, amount)), scroll));
+            Wheel(1f);
+            Wheel(1f);
+            Assert.Equal(48f, scroll.ScrollPosition.Target.y);
+            scroll.ScrollPosition.Update(.05f);
+            float position = scroll.ScrollPosition.Value.y;
+            Assert.InRange(position, 24f, 40f);
+            Wheel(-1f);
+            Assert.Equal(position - 24f, scroll.ScrollPosition.Target.y);
+            scroll.StopScrolling();
+            scroll.ScrollPosition.Update(.2f);
+            Assert.Equal(position, scroll.ScrollPosition.Value.y);
+        }
+
+        [Fact]
         public void WheelZoom_UsesEffectivePositiveBounds()
         {
             var engine = new WidgetEngine("r07_limits");
@@ -164,33 +215,23 @@ namespace FlexVerse.Test
             Assert.False(blocked.IsPropagationStopped);
             Assert.Equal(Vector2.zero, canvas.Pan.Value);
 
-            var down = new FlexEvent(
-                Mouse(EventType.MouseDown, new Vector2(10f, 10f), button: 2),
-                sheet
-            );
-            canvas.OnMouseDown(down);
-            var drag = new FlexEvent(
-                Mouse(EventType.MouseDrag, new Vector2(30f, 20f), button: 2),
-                sheet
-            );
-            canvas.OnMouseDrag(drag);
-            canvas.OnMouseUp(
-                new FlexEvent(Mouse(EventType.MouseUp, new Vector2(30f, 20f), button: 2), sheet)
-            );
+            void Send(EventType type, float x, float y, int button = 0)
+            {
+                var input = Mouse(type, new Vector2(x, y), button: button);
+                engine.EventDispatcher.ProcessEvents(input);
+                Assert.Equal(EventType.Used, input.type);
+            }
 
-            Assert.True(down.IsPropagationStopped);
-            Assert.True(drag.IsPropagationStopped);
+            Send(EventType.MouseDown, 10f, 10f, 2);
+            Send(EventType.MouseDrag, 30f, 20f, 2);
+            Send(EventType.MouseUp, 30f, 20f, 2);
             Assert.Equal(new Vector2(20f, 10f), canvas.Pan.Value);
 
-            var empty = new FlexEvent(Mouse(EventType.MouseDown, new Vector2(180f, 90f)), canvas);
-            canvas.OnMouseDown(empty);
-            canvas.OnMouseDrag(
-                new FlexEvent(Mouse(EventType.MouseDrag, new Vector2(150f, 80f)), canvas)
-            );
-            canvas.OnMouseUp(
-                new FlexEvent(Mouse(EventType.MouseUp, new Vector2(150f, 80f)), canvas)
-            );
-            Assert.True(empty.IsPropagationStopped);
+            Send(EventType.MouseDown, 180f, 90f);
+            Send(EventType.MouseDrag, 250f, 140f);
+            Assert.Equal(new Vector2(90f, 60f), canvas.Pan.Value);
+            Send(EventType.MouseDrag, 150f, 80f);
+            Send(EventType.MouseUp, 150f, 80f);
             Assert.Equal(new Vector2(-10f, 0f), canvas.Pan.Value);
         }
 

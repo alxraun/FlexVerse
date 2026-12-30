@@ -24,7 +24,10 @@ namespace FlexVerse
         public Behavior<string> Tooltip { get; set; }
 
         [Prop]
-        public Behavior<bool> Disabled { get; set; }
+        public Behavior<bool> Disabled { get; set; } = false;
+
+        [Prop]
+        public Behavior<float> Step { get; set; } = 0f;
 
         public HorizontalSlider()
         {
@@ -86,7 +89,19 @@ namespace FlexVerse
 
         internal void ProposeValue(float proposed)
         {
-            if (!Disabled.Value && !Mathf.Approximately(proposed, Value.Value))
+            if (Disabled.Value || Mathf.Approximately(proposed, Value.Value))
+                return;
+
+            if (Step.Value > 0f && proposed < MaxValue.Value)
+            {
+                int steps = Mathf.RoundToInt((proposed - MinValue.Value) / Step.Value);
+                proposed = Mathf.Clamp(
+                    MinValue.Value + steps * Step.Value,
+                    MinValue.Value,
+                    MaxValue.Value
+                );
+            }
+            if (!Mathf.Approximately(proposed, Value.Value))
                 OnValueChange.Value?.Invoke(proposed);
         }
 

@@ -179,6 +179,7 @@ namespace FlexVerse
 
             if (new Rect(Vector2.zero, size).Contains(point))
             {
+                e.CapturePointer();
                 _isDragging = true;
                 e.StopPropagation();
             }
@@ -187,7 +188,8 @@ namespace FlexVerse
         public override void OnMouseDrag(FlexEvent e)
         {
             if (
-                !_isDragging
+                e.Press?.Capture != this
+                || !_isDragging
                 || Disabled.Value
                 || !TryGetLocalPoint(e, out var point, out var size)
                 || size.x <= 0f
@@ -208,15 +210,10 @@ namespace FlexVerse
 
         public override void OnMouseUp(FlexEvent e)
         {
-            if (!_isDragging)
+            if (e.Press?.Capture != this || !_isDragging)
                 return;
             _isDragging = false;
             e.StopPropagation();
-        }
-
-        public override void OnMouseLeave(FlexEvent e)
-        {
-            _isDragging = false;
         }
 
         public override void OnUnmount()

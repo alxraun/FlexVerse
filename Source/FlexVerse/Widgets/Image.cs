@@ -53,6 +53,9 @@ namespace FlexVerse
         [State]
         protected Behavior<Texture2D> LastResolvedInstance { get; set; }
 
+        [Prop]
+        public Behavior<Rect> UV { get; set; } = new Rect(0f, 0f, 1f, 1f);
+
         public Image()
         {
             FlexShrink = 0f;
@@ -70,8 +73,8 @@ namespace FlexVerse
                     return new Size(0, 0);
                 }
 
-                float intrinsicWidth = ResolvedTexture.Value.width;
-                float intrinsicHeight = ResolvedTexture.Value.height;
+                float intrinsicWidth = ResolvedTexture.Value.width * Mathf.Abs(UV.Value.width);
+                float intrinsicHeight = ResolvedTexture.Value.height * Mathf.Abs(UV.Value.height);
                 float intrinsicAspectRatio =
                     (intrinsicHeight > 0) ? intrinsicWidth / intrinsicHeight : 0;
 
@@ -227,6 +230,7 @@ namespace FlexVerse
                     calculatedRect,
                     ResolvedTexture.Value,
                     ResizeMode.Value,
+                    UV.Value,
                     TintColor.Value,
                     radii
                 );

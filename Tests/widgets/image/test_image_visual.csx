@@ -61,6 +61,11 @@ try
     var resolved = instance.Resolved.Value;
     Assert.True(object.ReferenceEquals(resolved, textureA), "Image must resolve TextureInstance A");
     await host.Shot("fit");
+    instance.UV = new Rect(0f, 0f, 0.5f, 1f);
+    await host.WaitRepaints(2);
+    Assert.Equal(0.5f, instance.UV.Value.width);
+    await host.Shot("left_half");
+    instance.UV = new Rect(0f, 0f, 1f, 1f);
 
     instance.ResizeMode = ImageResizeMode.ScaleAndCrop;
     instance.TintColor = Color.cyan;

@@ -47,6 +47,12 @@ namespace FlexVerse
         [Prop]
         public Behavior<Action> OnCancel { get; set; }
 
+        [Prop]
+        public Behavior<bool> Multiline { get; set; } = false;
+
+        [Prop]
+        public Behavior<bool> ReadOnly { get; set; } = false;
+
         public TextField()
         {
             FlexShrink = 0f;
@@ -73,6 +79,12 @@ namespace FlexVerse
             {
                 case KeyCode.Return:
                 case KeyCode.KeypadEnter:
+                    if (Multiline.Value && (e.Modifiers & EventModifiers.Control) == 0)
+                    {
+                        if (ReadOnly.Value)
+                            e.StopPropagation();
+                        break;
+                    }
                     OnSubmit.Value?.Invoke();
                     e.StopPropagation();
                     break;
@@ -92,13 +104,21 @@ namespace FlexVerse
                     Text.Font = Font.Value;
 
                     const float intrinsicWidth = 100f;
-                    const float intrinsicHeight = 30f;
                     float measuredWidth = widthMode switch
                     {
                         MeasureMode.Exactly => width,
                         MeasureMode.AtMost => Mathf.Min(intrinsicWidth, width),
                         _ => intrinsicWidth,
                     };
+                    float intrinsicHeight = Multiline.Value
+                        ? Mathf.Max(
+                            30f,
+                            Text.CurTextAreaStyle.CalcHeight(
+                                new GUIContent((Value.Value ?? "") + "\u200B"),
+                                Mathf.Max(1f, measuredWidth)
+                            )
+                        )
+                        : 30f;
                     float measuredHeight = heightMode switch
                     {
                         MeasureMode.Exactly => height,
@@ -129,6 +149,7 @@ namespace FlexVerse
         {
             if (
                 !Disabled.Value
+                && !ReadOnly.Value
                 && proposed != (Value.Value ?? "")
                 && (Validator.Value?.Invoke(proposed) ?? true)
             )
@@ -153,7 +174,11 @@ namespace FlexVerse
                 Text.Font = Font.Value;
                 Text.Anchor = TextAlign.Value;
 
-                nativeStyle = Text.CurTextFieldStyle;
+                nativeStyle = Multiline.Value
+                    ? ReadOnly.Value
+                        ? Text.CurTextAreaReadOnlyStyle
+                        : Text.CurTextAreaStyle
+                    : Text.CurTextFieldStyle;
                 oldStyleAlignment = nativeStyle.alignment;
 
                 if (!DrawTextFieldBackground.Value)
@@ -175,12 +200,10 @@ namespace FlexVerse
                     * Color.Value
                     * (currentValid ? UnityEngine.Color.white : UnityEngine.Color.red);
 
-                string proposed = GUI.TextField(
-                    calculatedRect,
-                    currentValue,
-                    Math.Max(0, MaxLength.Value),
-                    nativeStyle
-                );
+                int limit = Math.Max(0, MaxLength.Value);
+                string proposed = Multiline.Value
+                    ? GUI.TextArea(calculatedRect, currentValue, limit, nativeStyle)
+                    : GUI.TextField(calculatedRect, currentValue, limit, nativeStyle);
                 ProposeValue(proposed);
 
                 if (
@@ -199,7 +222,7 @@ namespace FlexVerse
             }
             finally
             {
-                if (nativeStyle != null && ReferenceEquals(nativeStyle, Text.CurTextFieldStyle))
+                if (nativeStyle != null)
                     nativeStyle.alignment = oldStyleAlignment;
                 Text.Font = oldFont;
                 Text.Anchor = oldAnchor;

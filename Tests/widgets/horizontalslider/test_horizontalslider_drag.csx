@@ -79,6 +79,12 @@ try
     Assert.True(Mathf.Abs(instance.MaxValue.Value - 2f) < 0.001f, "MaxValue prop change must apply");
     Assert.True(Mathf.Abs(instance.Value.Value - 1.5f) < 0.001f, "external value must apply");
     await host.Shot("reranged");
+    instance.Step = 0.5f;
+    await host.Drag(instance, new Vector2(0.75f, 0.5f), new Vector2(0.43f, 0.5f));
+    Assert.Equal(1f, value.Value);
+    await host.Shot("stepped");
+    value.Target = 1.5f;
+    await host.WaitRepaints(2);
 
     instance.Disabled = true;
     await host.WaitRepaints(3);

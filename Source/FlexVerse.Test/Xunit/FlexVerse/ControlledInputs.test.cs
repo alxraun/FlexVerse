@@ -10,6 +10,51 @@ namespace FlexVerse.Test
     public class ControlledInputsTests
     {
         [Fact]
+        public void Multiline_LeavesReturnToNativeEditorAndSubmitsOnControlReturn()
+        {
+            int submits = 0;
+            var field = new TextField
+            {
+                Multiline = true,
+                OnSubmit = (Action)(() => submits++),
+            };
+            field.Multiline.Activate();
+            field.OnSubmit.Activate();
+            var key = new Event { type = EventType.KeyDown, keyCode = KeyCode.Return };
+            var enter = new FlexEvent(key, field);
+            field.OnKeyDown(enter);
+            Assert.False(enter.IsPropagationStopped);
+            Assert.Equal(0, submits);
+
+            key.modifiers = EventModifiers.Control;
+            var submit = new FlexEvent(key, field);
+            field.OnKeyDown(submit);
+            Assert.True(submit.IsPropagationStopped);
+            Assert.Equal(1, submits);
+        }
+
+        [Fact]
+        public void Slider_SnapsFromMinimumAndKeepsMaximumReachable()
+        {
+            var changes = new System.Collections.Generic.List<float>();
+            var slider = new HorizontalSlider
+            {
+                MinValue = 1f, MaxValue = 8f, Step = 3f, Value = 4f,
+                OnValueChange = (Action<float>)changes.Add,
+            };
+            slider.MinValue.Activate();
+            slider.MaxValue.Activate();
+            slider.Step.Activate();
+            slider.Value.Activate();
+            slider.OnValueChange.Activate();
+            slider.ProposeValue(4.2f);
+            slider.ProposeValue(6f);
+            slider.ProposeValue(8f);
+            Assert.Equal(new[] { 7f, 8f }, changes);
+            Assert.Equal(4f, slider.Value.Value);
+        }
+
+        [Fact]
         public void PublicApi_UsesSingleDisabledAndValueChangeContract()
         {
             Assert.NotNull(typeof(Button).GetProperty("Disabled"));
