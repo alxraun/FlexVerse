@@ -4,7 +4,7 @@
 
   <statements>
     <widget-drawer-ops>BackgroundDrawer, BorderDrawer, ShadowDrawer and ImageDrawer operations for individual widget surfaces.</widget-drawer-ops>
-    <shadow-border-drawing-params>Shadow and BackgroundSize drawing parameters, CornerRadii normalization, BorderEdges and cached AppearanceMasks textures in Widgets/Drawers/.</shadow-border-drawing-params>
+    <shadow-border-drawing-params>Shadow and BackgroundSize drawing parameters, CornerRadii normalization, BorderEdges and cached AppearanceMasks textures in Widgets/Rendering/Drawers/.</shadow-border-drawing-params>
     <descendant-clipping-boundaries>Descendant clipping: geometry is published by M-WIDGET-GEOMETRY and queried by M-CLIP-SERVICE; native execution belongs to WidgetRenderer and concrete widget contexts.</descendant-clipping-boundaries>
     <no-shared-style-object>Shared mutable Style object, generic offscreen group renderer or stencil backend.</no-shared-style-object>
     <view-decorative-surface-orchestration>View orchestrates ShadowDrawer, BackgroundDrawer and BorderDrawer for its decorative surface. Image reuses ImageDrawer for its own content; specialized text and input widgets do not invoke decorative drawers.</view-decorative-surface-orchestration>

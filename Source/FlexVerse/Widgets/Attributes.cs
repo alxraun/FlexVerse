@@ -4,10 +4,6 @@ using System;
 
 namespace FlexVerse
 {
-    /// <summary>Marks a Behavior-typed property as a reactive FlexVerse property shared by widgets and FVP owners. (M-WIDGET)</summary>
-    [AttributeUsage(AttributeTargets.Property, Inherited = true, AllowMultiple = false)]
-    public class FVPAttribute : Attribute { }
-
     /// <summary>Marks a widget property as an externally supplied input prop.</summary>
     [AttributeUsage(AttributeTargets.Property, Inherited = true, AllowMultiple = false)]
     public sealed class PropAttribute : FVPAttribute

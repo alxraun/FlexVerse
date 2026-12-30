@@ -23,7 +23,7 @@
 * `YogaNode.(MeasureFunction|BaselineFunction|Measure|Baseline)` + `YogaMeasureFunc` + `YogaBaselineFunc` + `YogaMinContentMeasureFunc`
 * `YogaNode.(LayoutX|LayoutY|LayoutWidth|LayoutHeight|LayoutMarginLeft|LayoutPaddingLeft|LayoutBorderLeft)` + `LayoutResults`
 * `YogaConfig.Default` + `YogaSize` + `YogaErrata` + `YogaGutter` + `YogaExperimentalFeature`
-* `Length` + `Unit` + `Enums` (`Source/FlexVerse/Yoga/Length.cs` + `Enums.cs`) : renamed root FlexVerse public types
+* `Length` + `Unit` + `Enums` (`Source/FlexVerse/Widgets/Yoga/Length.cs` + `Enums.cs`) : renamed root FlexVerse public types
 * `StyleLogic.GenerateStyleUpdate` -> `YogaNode` property + `Set*` calls
 ]]>
   </codemap>

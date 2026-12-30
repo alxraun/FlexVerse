@@ -2,7 +2,7 @@
 // C# port of Meta's Yoga layout engine value helpers.
 // Ported from yoga/YGValue.h, yoga/numeric/FloatOptional.h, yoga/numeric/Comparison.h,
 // yoga/style/StyleLength.h, yoga/style/StyleSizeLength.h
-// The public Length value type lives in Source/FlexVerse/Yoga/Length.cs (root FlexVerse API).
+// The public Length value type lives in Source/FlexVerse/Widgets/Yoga/Length.cs (root FlexVerse API).
 
 #nullable enable
 using System;

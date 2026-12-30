@@ -38,7 +38,7 @@ A declarative reactive framework for RimWorld that includes a UI framework on to
 * `WidgetHitTester` + `FocusManager` -> `FlexEventDispatcher` -> `FlexEvent` -> `Widget.OnMouseDown` | `Widget.OnKeyDown`
 * `WidgetRenderer` -> `Widget.OnGUI` + `Widget.BeginChildrenGUI` + `Widget.EndChildrenGUI` -> `UnityEngine.GUI`
 * `View` + `Label` + `Image` + `Button` + `ScrollView` + `CanvasView` + `TextField` + `Checkbox` + `HorizontalSlider` + `AreaSlider` : `Widget`
-* `View` + `Image` -> `Widgets/Drawers` + `GradientTextures`; `FlexVerseRoot.OnDestroy` -> `AppearanceMasks.DisposeCaches` + `GradientTextures.ClearCache`
+* `View` + `Image` -> `Widgets/Rendering/Drawers` + `GradientTextures`; `FlexVerseRoot.OnDestroy` -> `AppearanceMasks.DisposeCaches` + `GradientTextures.ClearCache`
 * `FVUI.Release` -> `EngineRegistry.Release` -> `WidgetEngine.Shutdown` -> `WidgetTree.RemoveInstance`
 
 ## Repository
