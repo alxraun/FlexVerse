@@ -20,10 +20,14 @@ namespace FlexVerse.Test.Explorer.Showcases
         public override IEnumerable<Widget> BuildRenderTree() =>
             [
                 RimRewindSkin.BuildCaption("Configuration"),
-                new RimRewindScrollView
+                new ScrollView
                 {
+                    SmoothScroll = true,
+                    ShowScrollbars = true,
+                    AutoFadeScrollbars = true,
                     PaddingRight = 14f.Point(),
                     PaddingBottom = 0f.Point(),
+                    MinHeight = 0f.Point(),
                     Children = new WidgetList(
                         Enumerable
                             .Range(0, RimRewindOptions.Categories.Length)

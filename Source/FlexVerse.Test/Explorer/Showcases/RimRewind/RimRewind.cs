@@ -131,7 +131,7 @@ namespace FlexVerse.Test.Explorer.Showcases
                 parent != null;
                 parent = Engine.GetParent(parent)
             )
-                if (parent is RimRewindScrollView scroll)
+                if (parent is ScrollView scroll)
                     scroll.Reveal(widget);
         }
 
@@ -250,7 +250,7 @@ namespace FlexVerse.Test.Explorer.Showcases
                 parent != null;
                 parent = Engine.GetParent(parent)
             )
-                if (parent is RimRewindScrollView scroll)
+                if (parent is ScrollView scroll)
                     scroll.StopScrolling();
             GUI.FocusControl(null);
             GUIUtility.keyboardControl = 0;

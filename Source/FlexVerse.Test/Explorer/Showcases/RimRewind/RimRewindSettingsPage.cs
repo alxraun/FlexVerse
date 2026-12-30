@@ -1,6 +1,5 @@
 // parents: @.frostline/graph/s-explorer.xml
 
-using System;
 using System.Collections.Generic;
 
 namespace FlexVerse.Test.Explorer.Showcases
@@ -9,7 +8,6 @@ namespace FlexVerse.Test.Explorer.Showcases
     {
         [InheritedContext]
         public Behavior<RimRewind> Session { get; set; }
-        private RimRewind _screen;
 
         public RimRewindSettingsPage()
         {
@@ -20,15 +18,10 @@ namespace FlexVerse.Test.Explorer.Showcases
             FlexShrink = 1f;
         }
 
-        public override void OnMount() => _screen = Session.Value;
-
         public override IEnumerable<Widget> BuildRenderTree() =>
             [
                 new RimRewindSearchBar { MarginBottom = 12f.Point() },
-                new RimRewindDocumentScrollView
-                {
-                    OnUserScroll = new Action(_screen.CancelNavigation),
-                },
+                new RimRewindDocumentScrollView(),
             ];
     }
 }

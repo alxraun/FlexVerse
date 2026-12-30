@@ -6,7 +6,7 @@ using UnityEngine;
 namespace FlexVerse.Test.Explorer.Showcases
 {
     /// <summary>Continuous settings document, section anchors and scroll-driven navigation selection.</summary>
-    public partial class RimRewindDocumentScrollView : RimRewindScrollView
+    public partial class RimRewindDocumentScrollView : ScrollView
     {
         [InheritedContext]
         public Behavior<RimRewind> Session { get; set; }
@@ -16,6 +16,16 @@ namespace FlexVerse.Test.Explorer.Showcases
         private RimRewind _screen;
         private List<RimRewindCategorySection> _sections;
         private Vector2 _viewportSize;
+
+        public RimRewindDocumentScrollView()
+        {
+            SmoothScroll = true;
+            ShowScrollbars = true;
+            AutoFadeScrollbars = true;
+            PaddingRight = 24f.Point();
+            PaddingBottom = 18f.Point();
+            MinHeight = 0f.Point();
+        }
 
         public override void OnMount()
         {
@@ -38,13 +48,43 @@ namespace FlexVerse.Test.Explorer.Showcases
 
         public override ChildrenGuiSpace BeginChildrenGUI(Rect rect, Rect viewport)
         {
+            var nativeEvent = Event.current;
+            var mouseDown =
+                nativeEvent != null
+                && nativeEvent.type == EventType.MouseDown
+                && nativeEvent.button == 0;
+            var mouse = mouseDown ? nativeEvent.mousePosition : Vector2.zero;
             var context = base.BeginChildrenGUI(rect, viewport);
+            if (mouseDown && IsScrollbarGrab(mouse, viewport))
+                CancelUserNavigation();
             if (Engine.DidLayoutCalculationHappenThisCycle || _viewportSize != viewport.size)
             {
                 _viewportSize = viewport.size;
                 LayoutRevision.Target = LayoutRevision.Value + 1;
             }
             return context;
+        }
+
+        public override void OnScrollWheel(FlexEvent e)
+        {
+            base.OnScrollWheel(e);
+            if (e.IsPropagationStopped)
+                CancelUserNavigation();
+        }
+
+        private bool IsScrollbarGrab(Vector2 mouse, Rect viewport) =>
+            !Disabled.Value
+            && ShowScrollbars.Value
+            && viewport.Contains(mouse)
+            && (
+                (_cachedContentViewRect.height > viewport.height && mouse.x >= viewport.xMax - 16f)
+                || (_cachedContentViewRect.width > viewport.width && mouse.y >= viewport.yMax - 16f)
+            );
+
+        private void CancelUserNavigation()
+        {
+            _screen.CancelNavigation();
+            HandleScroll();
         }
 
         private void HandleLayout()
