@@ -54,7 +54,7 @@
 * `_Set(Prop)` -> `SemEquals` + `UnionWith` + `BehaviorRegistry.(Increment|Decrement)` => `BehaviorUpdater.(Subscribe|Unsubscribe)` + `Behavior.Activate` + `Behavior.Reset`
 * `FlexVerse.Log.Debug` => `M-FLEXVERSE-PROPERTY`
 * `FVPAttribute` : `Attribute` <= `(PropAttribute|StateAttribute|InheritedContextAttribute)`
-* `ModuleWeaver` => `FvpAttribute` redirect seam
+* `PropertyWeaver` => `FvpAttribute` redirect seam
 ]]>
   </codemap>
 </m-flexverse-property>

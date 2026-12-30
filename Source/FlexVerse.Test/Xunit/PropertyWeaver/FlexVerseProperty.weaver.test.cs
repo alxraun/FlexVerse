@@ -9,7 +9,7 @@ using Xunit;
 namespace FlexVerse.Test.PropertyWeaver
 {
     /// <summary>
-    /// Runs the real Fody ModuleWeaver over a compiled non-widget fixture to
+    /// Runs the real PropertyWeaver over a compiled non-widget fixture to
     /// prove [FVP] auto-properties are redirected to their generated
     /// _Get/_Set counterparts exactly like widget [Prop] properties.
     /// </summary>

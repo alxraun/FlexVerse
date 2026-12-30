@@ -5,7 +5,7 @@
   <statements>
     <roslyn-source-generation>Roslyn source generation for Widget and ordinary FVP partial classes — owned by SS-SOURCE-GENERATORS.</roslyn-source-generation>
     <counterpart-contract-shared>Generated counterpart contract shared by source generation and IL weaving.</counterpart-contract-shared>
-    <il-redirection-weaving>Post-compile IL redirection of annotated auto-properties via Fody/Mono.Cecil.</il-redirection-weaving>
+    <il-redirection-weaving>Post-compile IL redirection of annotated auto-properties via standalone Mono.Cecil in an in-process MSBuild task.</il-redirection-weaving>
     <runtime-behavior-external>Runtime behavior of generated code — owned by S-RUNTIME-PLATFORM and S-WIDGETS.</runtime-behavior-external>
     <netstandard-pipeline-target>Game engine APIs: pipeline targets netstandard2.0 and never references Unity types.</netstandard-pipeline-target>
     <counterpart-symbol-communication>Source generation and IL weaving communicate through generated counterpart symbols.</counterpart-symbol-communication>
@@ -18,7 +18,7 @@
   <codemap>
 <![CDATA[
 * `FlexVerseGenerator` -> `WidgetEmitter.Emit` | `FvpEmitter.Emit`
-* `WidgetEmitter.Emit` + `FvpEmitter.Emit` -> `ModuleWeaver.Execute`
+* `WidgetEmitter.Emit` + `FvpEmitter.Emit` -> `PropertyWeaver.Execute`
 ]]>
   </codemap>
 </s-metaprogramming>

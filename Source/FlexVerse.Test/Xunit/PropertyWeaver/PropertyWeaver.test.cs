@@ -9,8 +9,8 @@ using Xunit;
 namespace FlexVerse.Test.PropertyWeaver
 {
     /// <summary>
-    /// Runs the real Fody ModuleWeaver over real fixture assemblies compiled
-    /// on disk (standard Fody test pattern), then reopens the woven assembly
+    /// Runs the real PropertyWeaver over real fixture assemblies compiled
+    /// on disk, then reopens the woven assembly
     /// with Mono.Cecil and asserts on the woven members/IL.
     /// </summary>
     public class PropertyWeaverTests : IDisposable
@@ -50,6 +50,19 @@ namespace FlexVerse.Test.PropertyWeaver
                 public class PlainFixture
                 {
                     public int Answer { get; set; }
+                }
+            }
+            """;
+
+        private const string GenericFixture = """
+            using FlexVerse;
+
+            namespace FVWeave
+            {
+                public partial class GenericWidget<T> : Widget
+                {
+                    [Prop] public Behavior<float> Speed { get; set; }
+                    public Behavior<float> _Speed { get; set; }
                 }
             }
             """;
@@ -142,6 +155,26 @@ namespace FlexVerse.Test.PropertyWeaver
 
             Assert.Equal(3, counterGetter.Body.Instructions.Count);
             Assert.Equal(OpCodes.Ldfld, counterGetter.Body.Instructions[1].OpCode);
+        }
+
+        [Fact]
+        public void GenericWidget_AccessorsCallCounterpartOnClosedGenericOwner()
+        {
+            var assembly = weave.Compile(GenericFixture, "GenericWidgetILFixture", true);
+            weave.RunWeaver(assembly);
+
+            using var module = weave.OpenModule(assembly);
+            var getter = WeaveFixture.GetProperty(module, "GenericWidget`1", "Speed").GetMethod;
+
+            Assert.Equal(3, getter.Body.Instructions.Count);
+            Assert.Equal(OpCodes.Ldarg_0, getter.Body.Instructions[0].OpCode);
+            Assert.Equal(OpCodes.Call, getter.Body.Instructions[1].OpCode);
+            var call = Assert.IsType<MethodReference>(getter.Body.Instructions[1].Operand);
+            Assert.Contains("::get__Speed(", call.ToString());
+            var owner = Assert.IsType<GenericInstanceType>(call.DeclaringType);
+            Assert.Equal("FVWeave.GenericWidget`1", owner.ElementType.FullName);
+            Assert.Single(owner.GenericArguments);
+            Assert.Equal(OpCodes.Ret, getter.Body.Instructions[2].OpCode);
         }
     }
 }

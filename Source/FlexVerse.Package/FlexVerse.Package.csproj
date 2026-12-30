@@ -3,28 +3,31 @@
     <TargetFramework>net10.0</TargetFramework>
     <PackageId>FlexVerse</PackageId>
     <Description>A declarative UI framework for RimWorld modding.</Description>
-    <PackageTags>rimworld;mod;ui;declarative;flexbox;fody</PackageTags>
-    <GeneratePackageOnBuild Condition="'$(Configuration)' == 'Release'"
+    <PackageTags>rimworld;mod;ui;declarative;flexbox</PackageTags>
+    <GeneratePackageOnBuild
+      Condition="'$(Configuration)' == 'Release' and '$(_IsPacking)' != 'true'"
       >true</GeneratePackageOnBuild>
     <IncludeBuildOutput>false</IncludeBuildOutput>
-    <DisableFody>true</DisableFody>
+    <!-- The weaving task and its Mono.Cecil dependencies intentionally live in
+         tasks/ rather than lib/; they are private build-time assets. -->
+    <NoWarn>$(NoWarn);NU5100</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference
       Include="$(ProjectRoot)Source\FlexVerse\FlexVerse.csproj"
       ReferenceOutputAssembly="false"
+      PrivateAssets="all"
     />
     <ProjectReference
       Include="$(ProjectRoot)Source\FlexVerse.SourceGenerators\FlexVerse.SourceGenerators.csproj"
       ReferenceOutputAssembly="false"
+      PrivateAssets="all"
     />
     <ProjectReference
-      Include="$(ProjectRoot)Source\FlexVerse.PropertyWeaver.Fody\FlexVerse.PropertyWeaver.Fody.csproj"
+      Include="$(ProjectRoot)Source\FlexVerse.Weaver\FlexVerse.Weaver.csproj"
       ReferenceOutputAssembly="false"
+      PrivateAssets="all"
     />
-  </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="Fody" Version="6.9.2" PrivateAssets="none" />
   </ItemGroup>
   <ItemGroup>
     <None
@@ -52,17 +55,48 @@
       Visible="false"
     />
     <None
-      Include="$(ProjectRoot)Source\FlexVerse.PropertyWeaver.Fody\bin\$(Configuration)\netstandard2.0\FlexVerse.PropertyWeaver.Fody.dll"
+      Include="$(ProjectRoot)Source\FlexVerse.Weaver\bin\$(Configuration)\netstandard2.0\FlexVerse.Weaver.dll"
       Pack="true"
-      PackagePath="weaver"
+      PackagePath="tasks"
       Visible="false"
     />
     <None
-      Include="$(ProjectRoot)Source\FlexVerse.PropertyWeaver.Fody\bin\$(Configuration)\netstandard2.0\FlexVerse.PropertyWeaver.Fody.pdb"
+      Include="$(ProjectRoot)Source\FlexVerse.Weaver\bin\$(Configuration)\netstandard2.0\FlexVerse.Weaver.pdb"
       Pack="true"
-      PackagePath="weaver"
+      PackagePath="tasks"
+      Visible="false"
+    />
+    <None
+      Include="$(ProjectRoot)Source\FlexVerse.Weaver\bin\$(Configuration)\netstandard2.0\Mono.Cecil.dll"
+      Pack="true"
+      PackagePath="tasks"
+      Visible="false"
+    />
+    <None
+      Include="$(ProjectRoot)Source\FlexVerse.Weaver\bin\$(Configuration)\netstandard2.0\Mono.Cecil.Pdb.dll"
+      Pack="true"
+      PackagePath="tasks"
+      Visible="false"
+    />
+    <None
+      Include="$(ProjectRoot)Source\FlexVerse.Weaver\bin\$(Configuration)\netstandard2.0\Mono.Cecil.Rocks.dll"
+      Pack="true"
+      PackagePath="tasks"
+      Visible="false"
+    />
+    <None
+      Include="$(ProjectRoot)Source\FlexVerse.Weaver\bin\$(Configuration)\netstandard2.0\Mono.Cecil.Mdb.dll"
+      Pack="true"
+      PackagePath="tasks"
       Visible="false"
     />
     <Content Include="build\FlexVerse.targets" Pack="true" PackagePath="build\" />
+    <None
+      Include="$(ProjectRoot)Source\MSBuild\FlexVerse.Weaving.targets"
+      Pack="true"
+      PackagePath="build\"
+      Link="FlexVerse.Weaving.targets"
+      Visible="false"
+    />
   </ItemGroup>
 </Project>

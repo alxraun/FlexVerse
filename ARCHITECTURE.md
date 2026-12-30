@@ -20,7 +20,7 @@ A declarative reactive framework for RimWorld that includes a UI framework on to
 ## Metaprogramming
 
 * `Source/FlexVerse.SourceGenerators` -> `FlexVerseGenerator` -> `FvpProvider` | `WidgetProvider` -> `FvpEmitter` | `WidgetEmitter`
-* `Source/FlexVerse.PropertyWeaver.Fody` -> `ModuleWeaver.Execute` -> `_Get{Prop}` + `_Set{Prop}`
+* `Source/FlexVerse.Weaver` -> `WeaveTask.Execute` -> `AssemblyWeaver.Weave` -> `PropertyWeaver.Execute` -> `_Get{Prop}` + `_Set{Prop}` (standalone Mono.Cecil 0.11.6)
 * `FVPAttribute` -> `EnsureFvpInitialized` -> `ActivateBehavior` -> `BehaviorRegistry.Increment` + `Behavior.Activate`
 * `_Set{Prop}` -> `SemEquals` -> `Changing` -> `Changed` -> `UnionWith` + `ActivateBehavior` + `ReleaseBehavior`
 * `PropAttribute` + `StateAttribute` + `InheritedContextAttribute` : `FVPAttribute`
@@ -44,7 +44,8 @@ A declarative reactive framework for RimWorld that includes a UI framework on to
 ## Repository
 
 * `Source/FlexVerse/FlexVerse.csproj` -> `net10.0` + `Verse` + `UnityEngine` (RimWorld 1.7)
-* `Source/FlexVerse.Package` -> `build/FlexVerse.targets` + `FlexVerse.dll`
+* `Source/FlexVerse.Package` -> `build/FlexVerse.targets` + `build/FlexVerse.Weaving.targets` + `tasks/` + `FlexVerse.dll`
+* `Source/MSBuild/FlexVerse.Weaving.targets` + `FlexVerse.Debug.targets` -> shared in-process weaving wiring (incremental, design-time skip)
 * `Source/Directory.Build.props` + `Source/Directory.Build.targets` -> `Source/MSBuild`
 * `Scripts/test.py` -> `uv run pytest` ; offline suite -> `dotnet test`
 * `rwh.yaml` -> `rwh run` -> `hooks.beforeRun` -> `dotnet build` -> `Mods/{FlexVerse,FlexVerse.Test}`

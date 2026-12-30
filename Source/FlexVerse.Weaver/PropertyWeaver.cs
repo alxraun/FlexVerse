@@ -1,20 +1,41 @@
 // parents: @.frostline/graph/m-property-weaver.xml
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using Fody;
 using Mono.Cecil;
 using Mono.Cecil.Cil;
 
-namespace FlexVerse.PropertyWeaver.Fody
+namespace FlexVerse.Weaver
 {
-    /// <summary>Represents the ModuleWeaver.</summary>
-    public class ModuleWeaver : BaseModuleWeaver
+    /// <summary>Redirects annotated auto-properties onto their generated counterparts.</summary>
+    public class PropertyWeaver
     {
-        /// <summary>Performs the Execute operation.</summary>
-        public override void Execute()
+        /// <summary>Gets or sets the module being woven.</summary>
+        public ModuleDefinition ModuleDefinition { get; set; } = null!;
+
+        /// <summary>Gets or sets the assembly path being woven.</summary>
+        public string AssemblyFilePath { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the informational message sink.</summary>
+        public Action<string>? InfoHandler { get; set; }
+
+        /// <summary>Gets or sets the warning message sink.</summary>
+        public Action<string>? WarningHandler { get; set; }
+
+        /// <summary>Gets or sets the error message sink.</summary>
+        public Action<string>? ErrorHandler { get; set; }
+
+        /// <summary>Gets the number of reported errors.</summary>
+        public int ErrorCount { get; private set; }
+
+        /// <summary>Gets a value indicating whether the module was modified.</summary>
+        public bool Changed { get; private set; }
+
+        /// <summary>Performs weaving over the configured module.</summary>
+        public void Execute()
         {
-            WriteInfo("FlexVerse.PropertyWeaver: Starting IL weaving process.");
+            WriteInfo("FlexVerse.Weaver: Starting IL weaving process.");
 
             var context = new WeavingContext(this);
             if (!context.TryResolveReferences())
@@ -28,24 +49,28 @@ namespace FlexVerse.PropertyWeaver.Fody
             var processor = new WeavingProcessor(this, context);
             processor.WeaveTargetProperties();
 
-            WriteInfo("FlexVerse.PropertyWeaver: Finished IL weaving process.");
+            WriteInfo("FlexVerse.Weaver: Finished IL weaving process.");
         }
 
-        /// <summary>Performs the Get Assemblies For Scanning operation.</summary>
-        public override IEnumerable<string> GetAssembliesForScanning()
+        internal void WriteInfo(string message)
         {
-            yield return "mscorlib";
-            yield return "System";
-            yield return "System.Runtime";
-            yield return "netstandard";
+            InfoHandler?.Invoke(message);
         }
 
-        /// <summary>Gets a value indicating whether the reference should be cleaned.</summary>
-        public override bool ShouldCleanReference => true;
-
-        private sealed class WeavingContext(ModuleWeaver weaver)
+        internal void WriteWarning(string message)
         {
-            private readonly ModuleWeaver _weaver = weaver;
+            WarningHandler?.Invoke(message);
+        }
+
+        internal void WriteError(string message)
+        {
+            ErrorCount++;
+            ErrorHandler?.Invoke(message);
+        }
+
+        private sealed class WeavingContext(PropertyWeaver weaver)
+        {
+            private readonly PropertyWeaver _weaver = weaver;
 
             /// <summary>Gets or sets the widget.</summary>
             public TypeReference? Widget { get; private set; }
@@ -161,12 +186,9 @@ namespace FlexVerse.PropertyWeaver.Fody
             }
         }
 
-        private sealed class WeavingProcessor(
-            ModuleWeaver weaver,
-            ModuleWeaver.WeavingContext context
-        )
+        private sealed class WeavingProcessor(PropertyWeaver weaver, WeavingContext context)
         {
-            private readonly ModuleWeaver _weaver = weaver;
+            private readonly PropertyWeaver _weaver = weaver;
             private readonly WeavingContext _context = context;
 
             /// <summary>Performs the Weave Target Properties operation.</summary>
@@ -289,6 +311,7 @@ namespace FlexVerse.PropertyWeaver.Fody
                 }
                 il.Emit(OpCodes.Call, targetRef);
                 il.Emit(OpCodes.Ret);
+                _weaver.Changed = true;
             }
 
             private PropertyDefinition? FindGeneratedCounterpart(PropertyDefinition original)

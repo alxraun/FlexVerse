@@ -22,7 +22,7 @@
 * `Xunit/FlexVerse` + `Xunit/SourceGenerators` + `Xunit/PropertyWeaver` -> `FlexVerse.Test`
 * `ShimCompletenessTests.FlexVerseMemberRefs_AllResolveAgainstRuntimeShims` -> `Shims/UnityStubs` + `Shims/VerseShim` + `Shims/Waylith`
 * `TestPaths` + `TempDir` + `WeaveFixture` + `GeneratorRunner`
-* `WeaveFixture` -> `ModuleWeaver.Execute`
+* `WeaveFixture` -> `PropertyWeaver.Execute` | `AssemblyWeaver.Weave`
 * `GeneratorRunner` -> `GeneratorResult`
 * `ControlledInputsTests` + `AppearanceTests` + `ZIndexTests` + `FocusManagerTests` -> `FlexVerse.Test`
 ]]>

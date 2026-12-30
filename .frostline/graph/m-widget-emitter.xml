@@ -37,7 +37,7 @@
 * `WidgetEmitter.Emit(WidgetModel)` => generated `.g.cs`
 * `IWidgetMemberEmitter.Emit` -> `ActivateBehavior` | `ApplyPropsFromDefinition` | `BindRefs` | `Clone` | `CloneMembersFromDefinition` | `DeinitInheritedContext` | `InitInheritedContext` | `InitMembersFromCreation` | `InitMembersFromDefinition` | `Fvp` | `Prop` | `Refs` | `GetProperty` | `ReleaseBehavior` | `ReleaseBehaviors` | `State` | `WatchRefs`
 * `Prop` -> `LayoutProperties.GetRoute` -> `StyleLogic.GenerateStyleUpdate`
-* `WidgetEmitter` -> `Widget._Get(Prop)` / `Widget._Set(Prop)` => `ModuleWeaver.Execute`
+* `WidgetEmitter` -> `Widget._Get(Prop)` / `Widget._Set(Prop)` => `PropertyWeaver.Execute`
 * `(Fvp|Prop|State|InheritedContext).EmitProperty` -> `EmitGetter` + `EmitSetter`
 * `Refs.Emit` -> `Refs.EmitPropertyRefStruct`
 * `Widget.GetProperty(string)` -> `Widget.Refs[string]`

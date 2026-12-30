@@ -4,19 +4,22 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using FlexVerse.PropertyWeaver.Fody;
+using FlexVerse.Weaver;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Emit;
 using Mono.Cecil;
+using Mono.Cecil.Cil;
 using Xunit;
+using PropertyWeaverEngine = FlexVerse.Weaver.PropertyWeaver;
 
 namespace FlexVerse.Test
 {
     /// <summary>
     /// Shared scaffolding for on-disk weaver tests: owns one TempDir per test
     /// (xunit creates a fresh test-class instance per test), compiles fixture
-    /// sources into real assemblies, runs the real Fody ModuleWeaver over
-    /// them, and reopens woven modules with Mono.Cecil for IL asserts.
+    /// sources into real assemblies, runs the real PropertyWeaver over them,
+    /// and reopens woven modules with Mono.Cecil for IL asserts.
     /// </summary>
     internal sealed class WeaveFixture : IDisposable
     {
@@ -36,7 +39,13 @@ namespace FlexVerse.Test
         /// .NET 10 reference assemblies, plus FlexVerse fixture references
         /// when the fixture uses FlexVerse types.
         /// </summary>
-        public string Compile(string source, string assemblyName, bool referenceFlexVerse = true)
+        public string Compile(
+            string source,
+            string assemblyName,
+            bool referenceFlexVerse = true,
+            bool emitSymbols = false,
+            bool embeddedSymbols = false
+        )
         {
             var assemblyPath = tempDir.PathFor(assemblyName + ".dll");
 
@@ -66,7 +75,35 @@ namespace FlexVerse.Test
                 new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
             );
 
-            var emit = compilation.Emit(assemblyPath);
+            EmitResult emit;
+            if (emitSymbols)
+            {
+                using var peStream = File.Create(assemblyPath);
+                if (embeddedSymbols)
+                {
+                    emit = compilation.Emit(
+                        peStream,
+                        options: new EmitOptions(
+                            debugInformationFormat: DebugInformationFormat.Embedded
+                        )
+                    );
+                }
+                else
+                {
+                    using var pdbStream = File.Create(Path.ChangeExtension(assemblyPath, ".pdb"));
+                    emit = compilation.Emit(
+                        peStream,
+                        pdbStream,
+                        options: new EmitOptions(
+                            debugInformationFormat: DebugInformationFormat.PortablePdb
+                        )
+                    );
+                }
+            }
+            else
+            {
+                emit = compilation.Emit(assemblyPath);
+            }
             Assert.True(
                 emit.Success,
                 "Fixture compilation failed: "
@@ -92,7 +129,7 @@ namespace FlexVerse.Test
         }
 
         /// <summary>
-        /// Run the real ModuleWeaver over the assembly in place and collect
+        /// Run the real PropertyWeaver over the assembly in place and collect
         /// its Info/Warning/Error diagnostics.
         /// </summary>
         public WeaveResult RunWeaver(string assemblyPath)
@@ -105,15 +142,14 @@ namespace FlexVerse.Test
                 new ReaderParameters { AssemblyResolver = resolver }
             );
 
-            var weaver = new TestModuleWeaver
+            var weaver = new PropertyWeaverEngine
             {
                 AssemblyFilePath = assemblyPath,
                 ModuleDefinition = module,
-                AssemblyResolver = resolver,
+                InfoHandler = message => result.Info.Add(message),
+                WarningHandler = message => result.Warnings.Add(message),
+                ErrorHandler = message => result.Errors.Add(message),
             };
-            weaver.InfoHandler = message => result.Info.Add(message);
-            weaver.WarningHandler = message => result.Warnings.Add(message);
-            weaver.ErrorHandler = message => result.Errors.Add(message);
 
             weaver.Execute();
             module.Write(assemblyPath);
@@ -121,12 +157,14 @@ namespace FlexVerse.Test
         }
 
         /// <summary>Reopen a (woven) assembly read-only for IL asserts.</summary>
-        public ModuleDefinition OpenModule(string assemblyPath)
+        public ModuleDefinition OpenModule(string assemblyPath, bool readSymbols = false)
         {
-            return ModuleDefinition.ReadModule(
-                assemblyPath,
-                new ReaderParameters { ReadWrite = false }
-            );
+            var parameters = new ReaderParameters { ReadWrite = false, ReadSymbols = readSymbols };
+            if (readSymbols)
+            {
+                parameters.SymbolReaderProvider = new DefaultSymbolReaderProvider(false);
+            }
+            return ModuleDefinition.ReadModule(assemblyPath, parameters);
         }
 
         public static PropertyDefinition GetProperty(

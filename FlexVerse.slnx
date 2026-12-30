@@ -2,7 +2,7 @@
 <Solution>
   <Folder Name="/Source/">
     <Project Path="Source/FlexVerse.Package/FlexVerse.Package.csproj" />
-    <Project Path="Source/FlexVerse.PropertyWeaver.Fody/FlexVerse.PropertyWeaver.Fody.csproj" />
+    <Project Path="Source/FlexVerse.Weaver/FlexVerse.Weaver.csproj" />
     <Project Path="Source/FlexVerse.SourceGenerators/FlexVerse.SourceGenerators.csproj" />
     <Project Path="Source/FlexVerse/FlexVerse.csproj" />
     <Project Path="Source/FlexVerse.Test/Xunit/FlexVerse.Xunit.Test.csproj" />

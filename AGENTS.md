@@ -3,9 +3,10 @@
 - Describe RimWorld UI and behavior declaratively with behavior trees.
 
 ```text
-Source/FlexVerse/       Runtime framework
-Source/FlexVerse.Test/  Explorer, compiled probes and offline tests
-Scripts/ + Tests/       Live verification via RimWorldHarness
+Source/FlexVerse/          Runtime framework
+Source/FlexVerse.Weaver/   Mono.Cecil property weaver + MSBuild task
+Source/FlexVerse.Test/     Explorer, compiled probes and offline tests
+Scripts/ + Tests/          Live verification via RimWorldHarness
 ```
 
 ## Documentation style
@@ -23,7 +24,6 @@ Scripts/ + Tests/       Live verification via RimWorldHarness
 ```text
 .work/references/
   rimworld/  Decompiled game assemblies by version (target 1.7)
-  fody/      Fody 6.9.3
   roslyn/    dotnet/roslyn (shallow clone of HEAD)
 ```
 

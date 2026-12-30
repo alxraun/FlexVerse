@@ -6,7 +6,7 @@
     <runtime-assembly-mod-dependency>FlexVerse runtime assembly consumed as a RimWorld mod dependency.</runtime-assembly-mod-dependency>
     <behavior-reactive-state>Behavior-based reactive state, animation, computed values and effect composition.</behavior-reactive-state>
     <widget-tree-features>Widget tree with reconciliation, Flexbox layout, transformed input targeting, native rectangular child clipping, local paint order and Unity IMGUI rendering.</widget-tree-features>
-    <build-time-metaprogramming>Build-time metaprogramming (Roslyn source generator, Fody IL weaving) for widget properties.</build-time-metaprogramming>
+    <build-time-metaprogramming>Build-time metaprogramming (Roslyn source generator, standalone Mono.Cecil IL weaving via an in-process MSBuild task) for widget properties.</build-time-metaprogramming>
     <planned-work-excluded>Planned-but-unimplemented capabilities are excluded from the implemented architecture.</planned-work-excluded>
     <repo-tooling-external>Repository tooling — owned by the sibling project P-FLEXVERSE-TOOLING.</repo-tooling-external>
     <test-suites-deferred>Test suites — deferred to the verification plane.</test-suites-deferred>
@@ -18,7 +18,7 @@
     <flat-props-widget-apis>Public widget APIs use flat reactive Props. View owns general decorative surfaces; specialized widgets own content and native control presentation. Decoration is composed around content without an independent Style object or replacement renderer.</flat-props-widget-apis>
     <csharp-runtime-targets>C# on .NET 10 inside RimWorld 1.7 (Waylith engine); netstandard2.0 for build tools. The runtime compiles against the 1.7 reference assemblies (UnityStubs); Unity engine-only members missing from 1.7 are reimplemented locally (Matrix4x4 determinant via MatrixMath).</csharp-runtime-targets>
     <unity-imgui-platform>Unity IMGUI for rendering and input; RimWorld mod loading via About.xml.</unity-imgui-platform>
-    <roslyn-fody-toolchain>Roslyn source generators and Fody/Mono.Cecil for compile-time code production.</roslyn-fody-toolchain>
+    <roslyn-cecil-toolchain>Roslyn source generators and standalone Mono.Cecil 0.11.6 for compile-time code production.</roslyn-cecil-toolchain>
     <verification-branches>Verification branches: xunit (offline, dotnet test) and the live pytest suite (C# scenarios executed by RimWorldHarness, S-PYTEST); manual inspection via the Explorer window.</verification-branches>
   </statements>
 
@@ -28,7 +28,7 @@
 * `FlexVerseRoot.Update` -> `BehaviorUpdater.Update` -> `Behavior.Update`
 * `FlexVerseRoot.OnDestroy` -> `AppearanceMasks.DisposeCaches` + `GradientTextures.ClearCache`
 * `IPropertyRef` + `BindRef` + `WatchRef` -> `Widget.GetProperty(key)`
-* `WidgetEmitter.Emit` -> `Widget._Get(Prop)` + `Widget._Set(Prop)` -> `ModuleWeaver.Execute`
+* `WidgetEmitter.Emit` -> `Widget._Get(Prop)` + `Widget._Set(Prop)` -> `PropertyWeaver.Execute`
 * `Flex.CalculateLayout` => `WidgetEngine.GetLayoutResults`
 * `WidgetEngine.ProcessUI` -> `FlexEventDispatcher.ProcessEvents` -> `WidgetReconciler` -> `WidgetLayoutCalculator` -> `WidgetGeometryBuilder.Refresh` -> `WidgetRenderer.RenderInstanceTree`
 * `WidgetRenderer.RenderWithChildren` -> `Widget.OnGUI` + `Widget.BeginChildrenGUI` + `Widget.EndChildrenGUI`

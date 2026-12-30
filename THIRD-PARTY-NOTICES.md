@@ -1,19 +1,25 @@
-# Third-Party Notices
+# Third-party notices
 
-Third-party components used by FlexVerse, with the licenses they require us
-to reproduce. FlexVerse itself is released under the license in `LICENSE`.
+FlexVerse is released under the [MIT License](LICENSE). The following notices
+cover third-party components included in FlexVerse and dependencies supplied
+separately by players, mod developers, and contributors.
 
-## Vendored source code (compiled into our assemblies)
+## Components distributed with FlexVerse
 
-### Flexbox layout engine
+| Component | Where it ships | License |
+| --- | --- | --- |
+| [Flexbox](#flexbox) | Compiled into `FlexVerse.dll` in the RimWorld mod and NuGet package | BSD 3-Clause |
+| [Mono.Cecil](#monocecil) | Bundled with the MSBuild task in the NuGet package | MIT |
 
-- Source: https://github.com/ru-ace/Flexbox (vendored, adapted, under
-  `Source/FlexVerse/Flexbox/`)
-- A pure C# port of Facebook's Yoga flexbox layout engine; upstream lineage:
-  Facebook Yoga → endlesstravel (LoveYoga) → ace (ru-ace).
-- License: **BSD 3-Clause**
+### Flexbox
 
------- BEGIN LICENSE: Flexbox (BSD 3-Clause) ------
+FlexVerse includes an [adapted copy](Source/FlexVerse/Flexbox/) of
+[ru-ace/Flexbox](https://github.com/ru-ace/Flexbox), a C# port of Facebook’s
+Yoga layout engine derived from LoveYoga by endlesstravel.
+
+**BSD 3-Clause license**
+
+```text
 BSD License
 
 For yoga software
@@ -48,34 +54,72 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
------- END LICENSE: Flexbox (BSD 3-Clause) ------
+```
 
-## Build-time NuGet packages (not distributed as part of our binaries)
+### Mono.Cecil
 
-| Package | Version | License | Role |
-|---|---|---|---|
-| Fody | 6.9.2 | MIT | IL weaving (property change notifications) |
-| FodyHelpers | 6.9.2 | MIT | weaver API for our PropertyWeaver |
-| Microsoft.CodeAnalysis.CSharp (Roslyn) | 4.8.0 | MIT | source generators |
-| Krafs.Rimworld.Ref | 1.7.5041 | MIT | compile-time game API reference (reference-only, never shipped) |
-| Lib.Harmony.Ref | latest | MIT | compile-time Harmony API reference |
-| CSharpier.MSBuild | 1.3.0 | MIT | code formatting |
-| xunit / xunit.runner.visualstudio / Microsoft.NET.Test.Sdk | — | Apache-2.0 / MIT | offline tests only |
+The FlexVerse MSBuild task uses [Mono.Cecil 0.11.6](https://www.nuget.org/packages/Mono.Cecil/0.11.6)
+to rewrite property accessors after compilation. The NuGet package includes
+four assemblies under `tasks/` for use at build time only.
 
-## Runtime mod dependencies (installed by the user, not distributed by us)
+- `Mono.Cecil.dll`
+- `Mono.Cecil.Mdb.dll`
+- `Mono.Cecil.Pdb.dll`
+- `Mono.Cecil.Rocks.dll`
 
-| Component | Source | License |
-|---|---|---|
-| Harmony | https://github.com/pardeike/Harmony (workshop: brrainz.harmony) | MIT (c) Andreas Pardeike |
+**[MIT license](https://github.com/jbevain/cecil/blob/0.11.6/LICENSE.txt)**
 
-These are resolved by RimWorldHarness from `rwh.yaml` at verification time
-and never committed to this repository. If a release artifact ever bundles
-their assemblies, their LICENSE files must be included alongside.
+```text
+Copyright (c) 2008 - 2015 Jb Evain
+Copyright (c) 2008 - 2011 Novell, Inc.
 
-## Tooling infrastructure (development/CI environment only)
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
 
-- RimWorld by Ludeon Studios: used, never redistributed; verification runs
-  require the user to own the game.
-- RimWorldHarness (rwh): runs the game and executes live test scenarios;
-  installed on the developer machine, never committed.
-- pytest, pyyaml: live test collection, fetched by `uv` at run time.
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
+
+## Separately supplied dependencies
+
+### Game and runtime
+
+- **RimWorld** by Ludeon Studios provides the game environment. Players and
+  contributors running live tests supply their own copy.
+- **[Harmony](https://github.com/pardeike/Harmony)** by Andreas Pardeike
+  is installed as a separate mod (`brrainz.harmony`) under the MIT License.
+
+### Build and reference packages
+
+| NuGet package | Version | Purpose | License or terms |
+| --- | --- | --- | --- |
+| [Krafs.Rimworld.Ref](https://www.nuget.org/packages/Krafs.Rimworld.Ref/1.7.5041) | 1.7.5041 | RimWorld API references | [Ludeon Studios, reference use only](https://www.nuget.org/packages/Krafs.Rimworld.Ref/1.7.5041/License) |
+| [Lib.Harmony.Ref](https://www.nuget.org/packages/Lib.Harmony.Ref) | `*-*` (floating) | Harmony API references | MIT |
+| [Microsoft.Build.Framework](https://www.nuget.org/packages/Microsoft.Build.Framework/17.12.6) | 17.12.6 | Task interfaces supplied by MSBuild | MIT |
+| [Microsoft.CodeAnalysis.CSharp](https://www.nuget.org/packages/Microsoft.CodeAnalysis.CSharp/4.8.0) | 4.8.0 | Roslyn source generation and compiler tests | MIT |
+| [CSharpier.MSBuild](https://www.nuget.org/packages/CSharpier.MSBuild/1.3.0) | 1.3.0 | Source formatting | MIT |
+
+### Test tools
+
+| Tool | Purpose | License |
+| --- | --- | --- |
+| [xunit 2.9.2](https://www.nuget.org/packages/xunit/2.9.2) | Offline test framework | Apache-2.0 |
+| [xunit.runner.visualstudio 2.8.2](https://www.nuget.org/packages/xunit.runner.visualstudio/2.8.2) | Test discovery and execution | Apache-2.0 |
+| [Microsoft.NET.Test.Sdk 17.12.0](https://www.nuget.org/packages/Microsoft.NET.Test.Sdk/17.12.0) | .NET test host integration | MIT |
+
+RimWorldHarness (`rwh`) launches RimWorld and runs live scenarios using
+[`rwh.yaml`](rwh.yaml). The live test runner uses `uv` to provision pytest
+and PyYAML.

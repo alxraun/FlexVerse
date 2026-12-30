@@ -4,14 +4,14 @@
 
   <statements>
     <directory-props-targets-chain>Directory.Build.props/targets and the MSBuild/ props chain (Paths, PackageMetadata, Compiler, Environment).</directory-props-targets-chain>
-    <framework-wiring-generator-weaver>Framework wiring: ProjectReference to FlexVerse, source generator as Analyzer, PropertyWeaver, Fody.</framework-wiring-generator-weaver>
+    <framework-wiring-generator-weaver>Framework wiring: ProjectReference to FlexVerse, source generator as Analyzer, PropertyWeaver as an in-process MSBuild task.</framework-wiring-generator-weaver>
     <deploy-mod-folder-and-package>DeployToModFolder into Mods/{mod}/Assemblies and the FlexVerse package build.</deploy-mod-folder-and-package>
     <nuget-config-and-solution>nuget.config, global.json, FlexVerse.slnx.</nuget-config-and-solution>
     <authored-mod-content-identity>Authored mod content (About.xml, Languages/) — product identity owned by P-FLEXVERSE.</authored-mod-content-identity>
     <builds-run-by-verification>Running builds — done by RWH hooks and dotnet test and developers via dotnet CLI.</builds-run-by-verification>
     <debug-builds-reach-game>The rwh.yaml beforeRun hook builds the mods in Debug, so [Conditional("DEBUG")] markers reach the live RimWorld session; the FlexVerse.Test assembly deploys through the same DeployToModFolder as the product mods.</debug-builds-reach-game>
     <deploy-copies-assemblies-after-build>DeployToModFolder copies {AssemblyName}.dll (+pdb) into $(ModsDir)$(ModName)/Assemblies after Build when ModName is set.</deploy-copies-assemblies-after-build>
-    <local-weaver-path-injection>The weaver path is injected locally (InjectLocalWeaverPath) so consumer builds need no published Fody package.</local-weaver-path-injection>
+    <local-weaver-path-injection>The weaver task path is injected locally (FlexVerseWeaverAssembly) so local Debug consumers build without a published weaver package.</local-weaver-path-injection>
     <csproj-projects-and-mod-properties>csproj files of Source/ projects; ModName/ModsDir properties.</csproj-projects-and-mod-properties>
     <deployed-assemblies-and-package>compiled assemblies deployed to Mods/{mod}/Assemblies and the FlexVerse package.</deployed-assemblies-and-package>
     <writes-build-outputs-every-build>Writes build outputs into Mods/ and package directories on every Build.</writes-build-outputs-every-build>
@@ -20,11 +20,16 @@
   <codemap>
 <![CDATA[
 * `Directory.Build.props` -> `FlexVerse.Paths.props` + `FlexVerse.PackageMetadata.props` + `FlexVerse.Compiler.props`
-* `Directory.Build.targets` -> `FlexVerse.Environment.targets` + `FlexVerse.RimWorld.targets` + `FlexVerse.Debug.targets`
-* `FlexVerse.Debug.targets` -> `ProjectReference(FlexVerse)` + `ProjectReference(FlexVerse.SourceGenerators) : Analyzer` + `ProjectReference(FlexVerse.PropertyWeaver.Fody)` + `PackageReference(Fody)` => consumer wiring
-* `InjectLocalWeaverPath` + `EnsureNuGetLocalDir` => local weaver resolution
+* `Directory.Build.targets` -> `FlexVerse.Environment.targets` + `FlexVerse.RimWorld.targets`
+* `FlexVerse.Weaving.targets` -> `WeaveTask` : `ITask`
+* `FlexVerse.Weaving.targets` -> `FlexVersePrepareWeave` + `FlexVerseWeave` : `DesignTimeBuild` != `true` => in-process weaving with incremental cache
+* `FlexVersePrepareWeave` -> `SignAssembly` == `true` => `Warning`
+* `FlexVerse.Debug.targets` -> `ProjectReference(FlexVerse)` + `ProjectReference(FlexVerse.SourceGenerators) : Analyzer` + `ProjectReference(FlexVerse.Weaver)` + `FlexVerse.Weaving.targets` => local Debug consumer wiring
+* `FlexVerse/FlexVerse.csproj` + `FlexVerse.Test/Test.Mod.props` -> `FlexVerse.Weaving.targets` => local weaver task path injection
+* `EnsureNuGetLocalDir` => local NuGet output resolution
 * `FlexVerse.RimWorld.targets` -> `DeployToModFolder` -> `ModsDirModName/Assemblies/(AssemblyName).dll + .pdb`
-* `FlexVerse.Package/build/FlexVerse.targets` => package artifacts
+* `FlexVerse.Package/build/FlexVerse.targets` -> `FlexVerse.Weaving.targets` + `tasks/(FlexVerse.Weaver.dll + Mono.Cecil*.dll)` => package consumer wiring
+* `FlexVerse.Package/FlexVerse.Package.csproj` => package artifacts
 * `nuget.config` + `global.json` + `FlexVerse.slnx` : repo build config]]>
   </codemap>
 </m-msbuild>

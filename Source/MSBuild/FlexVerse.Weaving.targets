@@ -1,0 +1,84 @@
+<!-- parents: @.frostline/graph/m-msbuild.xml -->
+<Project>
+  <PropertyGroup>
+    <FlexVerseWeavingEnabled Condition="'$(FlexVerseWeavingEnabled)' == ''"
+      >true</FlexVerseWeavingEnabled>
+  </PropertyGroup>
+
+  <UsingTask
+    TaskName="FlexVerse.Weaver.WeaveTask"
+    AssemblyFile="$(FlexVerseWeaverAssembly)"
+    Condition="'$(FlexVerseWeaverAssembly)' != ''"
+  />
+
+  <Target
+    Name="FlexVersePrepareWeave"
+    BeforeTargets="FlexVerseWeave"
+    Condition="'$(DesignTimeBuild)' != 'true' and '$(BuildingProject)' == 'true' and '$(FlexVerseWeavingEnabled)' == 'true' and Exists('@(IntermediateAssembly)')"
+  >
+    <Error
+      Condition="'$(FlexVerseWeaverAssembly)' == ''"
+      Text="FlexVerseWeaverAssembly is not configured for the FlexVerse property weaver."
+    />
+    <Error
+      Condition="!Exists('$(FlexVerseWeaverAssembly)')"
+      Text="FlexVerse property weaver task was not found at '$(FlexVerseWeaverAssembly)'."
+    />
+    <Error
+      Condition="'$(FlexVerseWeaverDependency)' != '' and !Exists('$(FlexVerseWeaverDependency)')"
+      Text="FlexVerse property weaver dependency was not found at '$(FlexVerseWeaverDependency)'."
+    />
+    <Warning
+      Condition="'$(SignAssembly)' == 'true'"
+      Text="FlexVerse weaving can invalidate the strong-name signature of '$(AssemblyName)'; the weaver does not re-sign assemblies (no signing implementation)."
+    />
+    <ItemGroup>
+      <_FlexVerseWeaveInput Remove="@(_FlexVerseWeaveInput)" />
+      <_FlexVerseWeaveInput Include="@(IntermediateAssembly)" />
+      <_FlexVerseWeaveInput
+        Include="@(_DebugSymbolsIntermediatePath)"
+        Condition="Exists('%(FullPath)')"
+      />
+      <_FlexVerseWeaveInput Include="$(FlexVerseWeaverAssembly)" />
+      <_FlexVerseWeaveInput
+        Include="$(FlexVerseWeaverDependency)"
+        Condition="'$(FlexVerseWeaverDependency)' != '' and Exists('$(FlexVerseWeaverDependency)')"
+      />
+    </ItemGroup>
+  </Target>
+
+  <Target
+    Name="FlexVerseRecordWeaveCache"
+    BeforeTargets="_CleanGetCurrentAndPriorFileWrites"
+    Condition="'$(FlexVerseWeavingEnabled)' == 'true' and Exists('$(IntermediateOutputPath)$(MSBuildProjectFile).FlexVerseWeave.cache')"
+  >
+    <ItemGroup>
+      <FileWrites
+        Include="$(IntermediateOutputPath)$(MSBuildProjectFile).FlexVerseWeave.cache"
+      />
+    </ItemGroup>
+  </Target>
+
+  <Target
+    Name="FlexVerseWeave"
+    AfterTargets="CoreCompile"
+    BeforeTargets="CopyFilesToOutputDirectory"
+    Condition="'$(DesignTimeBuild)' != 'true' and '$(BuildingProject)' == 'true' and '$(FlexVerseWeavingEnabled)' == 'true' and Exists('@(IntermediateAssembly)')"
+    Inputs="@(_FlexVerseWeaveInput)"
+    Outputs="$(IntermediateOutputPath)$(MSBuildProjectFile).FlexVerseWeave.cache"
+  >
+    <FlexVerse.Weaver.WeaveTask
+      AssemblyPath="@(IntermediateAssembly->'%(FullPath)')"
+      References="@(ReferencePathWithRefAssemblies)"
+    />
+    <Touch
+      Files="$(IntermediateOutputPath)$(MSBuildProjectFile).FlexVerseWeave.cache"
+      AlwaysCreate="true"
+    />
+    <ItemGroup>
+      <FileWrites
+        Include="$(IntermediateOutputPath)$(MSBuildProjectFile).FlexVerseWeave.cache"
+      />
+    </ItemGroup>
+  </Target>
+</Project>

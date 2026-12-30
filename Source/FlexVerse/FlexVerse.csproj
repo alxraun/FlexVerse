@@ -11,29 +11,25 @@
   <ItemGroup>
     <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.5041" />
     <PackageReference Include="Lib.Harmony.Ref" Version="*-*" />
-    <PackageReference Include="Fody" Version="6.9.2" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference
       Include="$(ProjectRoot)\Source\FlexVerse.SourceGenerators\FlexVerse.SourceGenerators.csproj"
       OutputItemType="Analyzer"
       ReferenceOutputAssembly="false"
+      PrivateAssets="all"
     />
     <ProjectReference
-      Include="$(ProjectRoot)\Source\FlexVerse.PropertyWeaver.Fody\FlexVerse.PropertyWeaver.Fody.csproj"
+      Include="$(ProjectRoot)\Source\FlexVerse.Weaver\FlexVerse.Weaver.csproj"
       ReferenceOutputAssembly="false"
+      PrivateAssets="all"
     />
   </ItemGroup>
   <PropertyGroup>
-    <WeaverConfiguration>
-      <Weavers>
-        <FlexVerse.PropertyWeaver />
-      </Weavers>
-    </WeaverConfiguration>
+    <FlexVerseWeaverAssembly>$(ProjectRoot)Source\FlexVerse.Weaver\bin\$(Configuration)\netstandard2.0\FlexVerse.Weaver.dll</FlexVerseWeaverAssembly>
+    <FlexVerseWeaverDependency>$(ProjectRoot)Source\FlexVerse.Weaver\bin\$(Configuration)\netstandard2.0\Mono.Cecil.dll</FlexVerseWeaverDependency>
   </PropertyGroup>
-  <ItemGroup>
-    <WeaverFiles Include="$(ProjectRoot)\Source\FlexVerse.PropertyWeaver.Fody\bin\$(Configuration)\netstandard2.0\FlexVerse.PropertyWeaver.Fody.dll" />
-  </ItemGroup>
+  <Import Project="$(MSBuildDir)FlexVerse.Weaving.targets" />
   <!-- FlexVerse ships as a mod (framework dependency, Harmony-style): authored
        content lives in Mods/FlexVerse, the assembly lands via DeployToModFolder. -->
 </Project>

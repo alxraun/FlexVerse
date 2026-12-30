@@ -21,6 +21,7 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" />
+    <PackageReference Include="Mono.Cecil" Version="0.11.6" PrivateAssets="all" />
     <!--
       Compile-time identity for UnityEngine/Verse types used by the runtime
       tests. Runtime assets are excluded: the inert Shims/* assemblies below
@@ -49,6 +50,6 @@
   <ItemGroup>
     <ProjectReference Include="../../../Source/FlexVerse/FlexVerse.csproj" />
     <ProjectReference Include="../../../Source/FlexVerse.SourceGenerators/FlexVerse.SourceGenerators.csproj" />
-    <ProjectReference Include="../../../Source/FlexVerse.PropertyWeaver.Fody/FlexVerse.PropertyWeaver.Fody.csproj" />
+    <ProjectReference Include="../../../Source/FlexVerse.Weaver/FlexVerse.Weaver.csproj" />
   </ItemGroup>
 </Project>

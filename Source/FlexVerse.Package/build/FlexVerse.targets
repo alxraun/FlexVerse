@@ -1,18 +1,11 @@
 <!-- parents: @.frostline/graph/m-msbuild.xml -->
 <Project>
   <PropertyGroup>
-    <WeaverConfiguration Condition="'$(WeaverConfiguration)' == ''">
-      <Weavers>
-        <FlexVerse.PropertyWeaver />
-      </Weavers>
-    </WeaverConfiguration>
-  </PropertyGroup>
-  <ItemGroup>
-    <WeaverFiles Include="$(MSBuildThisFileDirectory)..\weaver\FlexVerse.PropertyWeaver.Fody.dll" />
-  </ItemGroup>
-  <PropertyGroup>
+    <FlexVerseWeaverAssembly>$(MSBuildThisFileDirectory)..\tasks\FlexVerse.Weaver.dll</FlexVerseWeaverAssembly>
+    <FlexVerseWeaverDependency>$(MSBuildThisFileDirectory)..\tasks\Mono.Cecil.dll</FlexVerseWeaverDependency>
     <FlexVerseCopyLocal Condition="'$(FlexVerseCopyLocal)' == ''">false</FlexVerseCopyLocal>
   </PropertyGroup>
+  <Import Project="$(MSBuildThisFileDirectory)FlexVerse.Weaving.targets" />
   <Target Name="ApplyFlexVerseCopyLocal" AfterTargets="ResolveAssemblyReferences">
     <ItemGroup>
       <Reference Condition="'%(Reference.Filename)' == 'FlexVerse'">
