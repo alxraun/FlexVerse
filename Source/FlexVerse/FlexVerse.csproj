@@ -10,7 +10,6 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.5041" />
-    <PackageReference Include="Lib.Harmony.Ref" Version="*-*" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference
@@ -30,6 +29,6 @@
     <FlexVerseWeaverDependency>$(ProjectRoot)Source\FlexVerse.Weaver\bin\$(Configuration)\netstandard2.0\Mono.Cecil.dll</FlexVerseWeaverDependency>
   </PropertyGroup>
   <Import Project="$(MSBuildDir)FlexVerse.Weaving.targets" />
-  <!-- FlexVerse ships as a mod (framework dependency, Harmony-style): authored
+  <!-- FlexVerse ships as a mod: authored
        content lives in Mods/FlexVerse, the assembly lands via DeployToModFolder. -->
 </Project>
