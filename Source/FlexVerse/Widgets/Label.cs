@@ -1,6 +1,7 @@
 // parents: @.frostline/graph/m-label-widget.xml
 
 using System.Globalization;
+using FlexVerse.Yoga;
 using UnityEngine;
 using Verse;
 
@@ -59,13 +60,13 @@ namespace FlexVerse
             FlexShrink = 0f;
         }
 
-        protected override MeasureFunc MeasureFunc =>
+        protected override YogaMeasureFunc MeasureFunc =>
             (node, width, widthMode, height, heightMode) =>
             {
                 string transformedContent = ApplyTextTransform(Content.Value, TextTransform.Value);
 
                 if (string.IsNullOrEmpty(transformedContent))
-                    return new Size(
+                    return new YogaSize(
                         ConstrainMeasurement(0f, width, widthMode),
                         ConstrainMeasurement(0f, height, heightMode)
                     );
@@ -90,7 +91,7 @@ namespace FlexVerse
                                 : 0f;
                     }
 
-                    return new Size(
+                    return new YogaSize(
                         measuredWidth,
                         ConstrainMeasurement(measuredHeight, height, heightMode)
                     );
@@ -114,11 +115,11 @@ namespace FlexVerse
 
         private Rect GetTextRect(Rect rect)
         {
-            Node node = Engine.GetNode(this);
-            float left = node.LayoutGetPadding(Edge.Left) + node.LayoutGetBorder(Edge.Left);
-            float top = node.LayoutGetPadding(Edge.Top) + node.LayoutGetBorder(Edge.Top);
-            float right = node.LayoutGetPadding(Edge.Right) + node.LayoutGetBorder(Edge.Right);
-            float bottom = node.LayoutGetPadding(Edge.Bottom) + node.LayoutGetBorder(Edge.Bottom);
+            YogaNode node = Engine.GetNode(this);
+            float left = node.LayoutPaddingLeft + node.LayoutBorderLeft;
+            float top = node.LayoutPaddingTop + node.LayoutBorderTop;
+            float right = node.LayoutPaddingRight + node.LayoutBorderRight;
+            float bottom = node.LayoutPaddingBottom + node.LayoutBorderBottom;
             return new Rect(
                 rect.x + left,
                 rect.y + top,

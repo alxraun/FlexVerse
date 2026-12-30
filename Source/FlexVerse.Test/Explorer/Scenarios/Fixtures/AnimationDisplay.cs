@@ -271,7 +271,7 @@ namespace FlexVerse.Test.Explorer.Tests
             var genericArgType = behaviorType.GetGenericArguments()[0];
 
             if (genericArgType == typeof(Length))
-                return obj => ((Length)obj).value;
+                return obj => ((Length)obj).Value;
             if (genericArgType == typeof(float))
                 return obj => (float)obj;
             if (genericArgType == typeof(int))

@@ -3,17 +3,17 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using FlexVerse.Flexbox;
+using FlexVerse.Yoga;
 
 namespace FlexVerse
 {
-    /// <summary>Tracks the keyed widget instance hierarchy and its Flexbox nodes. (M-WIDGET-TREE)</summary>
+    /// <summary>Tracks the keyed widget instance hierarchy and its Yoga nodes. (M-WIDGET-TREE)</summary>
     public sealed class WidgetTree(WidgetEngine engine)
     {
-        private sealed class InstanceData(Widget instance, Node node, Widget parent)
+        private sealed class InstanceData(Widget instance, YogaNode node, Widget parent)
         {
             public Widget Instance { get; } = instance;
-            public Node Node { get; } = node;
+            public YogaNode Node { get; } = node;
             public Widget Parent { get; set; } = parent;
             public WidgetList Children { get; } = [];
         }
@@ -130,20 +130,19 @@ namespace FlexVerse
             AttachInstance(instance, newParent, newIndex);
         }
 
-        /// <summary>Creates a Flexbox node wired to a widget's measure hooks.</summary>
-        public Node CreateNode(Widget widget)
+        /// <summary>Creates a Yoga node wired to a widget's measure hooks.</summary>
+        public YogaNode CreateNode(Widget widget)
         {
-            var node = Flex.CreateDefaultNode();
-            node.Context = widget;
+            var node = new YogaNode { Context = widget };
             var measure = widget.GetMeasureFunc();
             if (measure is not null)
             {
-                node.SetMeasureFunc(measure);
+                node.MeasureFunction = measure;
             }
             var baseline = widget.GetBaselineFunc();
             if (baseline is not null)
             {
-                node.SetBaselineFunc(baseline);
+                node.BaselineFunction = baseline;
             }
             return node;
         }
@@ -154,8 +153,8 @@ namespace FlexVerse
             return _rootInstance;
         }
 
-        /// <summary>Returns the Flexbox node of the root instance.</summary>
-        public Node GetRootNode()
+        /// <summary>Returns the Yoga node of the root instance.</summary>
+        public YogaNode GetRootNode()
         {
             if (_rootInstance == null)
             {
@@ -165,8 +164,8 @@ namespace FlexVerse
             return _instances.TryGetValue(_rootInstance, out var data) ? data.Node : null;
         }
 
-        /// <summary>Returns the Flexbox node of an instance.</summary>
-        public Node GetNode(Widget instance)
+        /// <summary>Returns the Yoga node of an instance.</summary>
+        public YogaNode GetNode(Widget instance)
         {
             return _instances.TryGetValue(instance, out var data) ? data.Node : null;
         }
@@ -268,7 +267,7 @@ namespace FlexVerse
             }
         }
 
-        private void RegisterInstance(Widget instance, Node node, Widget parent)
+        private void RegisterInstance(Widget instance, YogaNode node, Widget parent)
         {
             Log.Debug("instance.registered", ("instance", instance), ("parent", parent));
             var data = new InstanceData(instance, node, parent);

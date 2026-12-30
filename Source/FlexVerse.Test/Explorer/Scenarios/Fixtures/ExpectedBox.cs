@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using FlexVerse;
+using FlexVerse.Yoga;
 using UnityEngine;
 using Verse;
 
@@ -35,12 +36,12 @@ namespace FlexVerse.Test.Explorer.Tests
             FlexShrink = 0f;
         }
 
-        protected override MeasureFunc MeasureFunc =>
+        protected override YogaMeasureFunc MeasureFunc =>
             (node, width, widthMode, height, heightMode) =>
             {
-                var w = ExpectedWidth.Value.unit == Unit.Point ? ExpectedWidth.Value.value : 0f;
-                var h = ExpectedHeight.Value.unit == Unit.Point ? ExpectedHeight.Value.value : 0f;
-                return new Size(w, h);
+                var w = ExpectedWidth.Value.Unit == Unit.Point ? ExpectedWidth.Value.Value : 0f;
+                var h = ExpectedHeight.Value.Unit == Unit.Point ? ExpectedHeight.Value.Value : 0f;
+                return new YogaSize(w, h);
             };
 
         public override void OnMount()

@@ -1,6 +1,7 @@
 // parents: @.frostline/graph/m-text-field-widget.xml
 
 using System;
+using FlexVerse.Yoga;
 using UnityEngine;
 using Verse;
 
@@ -95,7 +96,7 @@ namespace FlexVerse
             }
         }
 
-        protected override MeasureFunc MeasureFunc =>
+        protected override YogaMeasureFunc MeasureFunc =>
             (node, width, widthMode, height, heightMode) =>
             {
                 GameFont fontBefore = Text.Font;
@@ -125,7 +126,10 @@ namespace FlexVerse
                         MeasureMode.AtMost => Mathf.Min(intrinsicHeight, height),
                         _ => intrinsicHeight,
                     };
-                    return new Size(Mathf.Max(0f, measuredWidth), Mathf.Max(0f, measuredHeight));
+                    return new YogaSize(
+                        Mathf.Max(0f, measuredWidth),
+                        Mathf.Max(0f, measuredHeight)
+                    );
                 }
                 finally
                 {

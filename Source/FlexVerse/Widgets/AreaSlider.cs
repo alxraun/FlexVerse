@@ -1,6 +1,7 @@
 // parents: @.frostline/graph/m-area-slider-widget.xml
 
 using System;
+using FlexVerse.Yoga;
 using UnityEngine;
 using Verse;
 
@@ -42,7 +43,7 @@ namespace FlexVerse
             FlexShrink = 1;
         }
 
-        protected override MeasureFunc MeasureFunc =>
+        protected override YogaMeasureFunc MeasureFunc =>
             (node, availableWidth, widthMode, availableHeight, heightMode) =>
             {
                 float desiredSize = 100f;
@@ -60,7 +61,7 @@ namespace FlexVerse
                     measuredHeight = Mathf.Min(desiredSize, availableHeight);
                 measuredHeight = Mathf.Max(0f, measuredHeight);
 
-                return new Size(measuredWidth, measuredHeight);
+                return new YogaSize(measuredWidth, measuredHeight);
             };
 
         public override void OnGUI(Rect calculatedRect)

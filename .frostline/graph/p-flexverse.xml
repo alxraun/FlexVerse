@@ -29,7 +29,7 @@
 * `FlexVerseRoot.OnDestroy` -> `AppearanceMasks.DisposeCaches` + `GradientTextures.ClearCache`
 * `IPropertyRef` + `BindRef` + `WatchRef` -> `Widget.GetProperty(key)`
 * `WidgetEmitter.Emit` -> `Widget._Get(Prop)` + `Widget._Set(Prop)` -> `PropertyWeaver.Execute`
-* `Flex.CalculateLayout` => `WidgetEngine.GetLayoutResults`
+* `YogaNode.CalculateLayout` => `WidgetEngine.GetLayoutResults`
 * `WidgetEngine.ProcessUI` -> `FlexEventDispatcher.ProcessEvents` -> `WidgetReconciler` -> `WidgetLayoutCalculator` -> `WidgetGeometryBuilder.Refresh` -> `WidgetRenderer.RenderInstanceTree`
 * `WidgetRenderer.RenderWithChildren` -> `Widget.OnGUI` + `Widget.BeginChildrenGUI` + `Widget.EndChildrenGUI`
 * `WidgetGeometryBuilder.Refresh` -> `WidgetTree.GetChildrenInPaintOrder`

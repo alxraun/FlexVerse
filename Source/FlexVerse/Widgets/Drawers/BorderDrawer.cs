@@ -55,10 +55,10 @@ namespace FlexVerse
             if (node == null)
                 return default;
             return new BorderEdges(
-                Positive(node.LayoutGetBorder(Edge.Left)),
-                Positive(node.LayoutGetBorder(Edge.Top)),
-                Positive(node.LayoutGetBorder(Edge.Right)),
-                Positive(node.LayoutGetBorder(Edge.Bottom))
+                Positive(node.LayoutBorderLeft),
+                Positive(node.LayoutBorderTop),
+                Positive(node.LayoutBorderRight),
+                Positive(node.LayoutBorderBottom)
             );
         }
 

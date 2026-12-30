@@ -2,7 +2,7 @@
 
 using System;
 using System.Collections.Generic;
-using FlexVerse.Flexbox;
+using FlexVerse.Yoga;
 using UnityEngine;
 using Verse;
 
@@ -39,12 +39,7 @@ namespace FlexVerse
 
             try
             {
-                Flex.CalculateLayout(
-                    rootNode,
-                    availableRect.width,
-                    availableRect.height,
-                    Directions.LTR
-                );
+                rootNode.CalculateLayout(availableRect.width, availableRect.height, Directions.LTR);
                 Log.Debug("layout.calculate.begin", ("root", rootNode), ("rect", availableRect));
 
                 Clear();
@@ -58,7 +53,7 @@ namespace FlexVerse
         }
 
         private void StoreLayoutResultsRecursive(
-            Node node,
+            YogaNode node,
             float parentAbsoluteX,
             float parentAbsoluteY
         )
@@ -66,29 +61,29 @@ namespace FlexVerse
             if (node.Context is Widget widget)
             {
                 var rect = new Rect(
-                    parentAbsoluteX + node.LayoutGetLeft(),
-                    parentAbsoluteY + node.LayoutGetTop(),
-                    node.LayoutGetWidth(),
-                    node.LayoutGetHeight()
+                    parentAbsoluteX + node.LayoutX,
+                    parentAbsoluteY + node.LayoutY,
+                    node.LayoutWidth,
+                    node.LayoutHeight
                 );
                 Log.Debug("layout.result.stored", ("widget", widget), ("rect", rect));
                 _layoutResults[widget] = rect;
                 _paddingBoxes[widget] = PaddingBox(
                     rect.size,
-                    node.LayoutGetBorder(Edge.Left),
-                    node.LayoutGetBorder(Edge.Top),
-                    node.LayoutGetBorder(Edge.Right),
-                    node.LayoutGetBorder(Edge.Bottom)
+                    node.LayoutBorderLeft,
+                    node.LayoutBorderTop,
+                    node.LayoutBorderRight,
+                    node.LayoutBorderBottom
                 );
             }
 
-            for (int i = 0; i < node.ChildrenCount; i++)
+            for (int i = 0; i < node.ChildCount; i++)
             {
                 var childNode = node.GetChild(i);
                 StoreLayoutResultsRecursive(
                     childNode,
-                    parentAbsoluteX + node.LayoutGetLeft(),
-                    parentAbsoluteY + node.LayoutGetTop()
+                    parentAbsoluteX + node.LayoutX,
+                    parentAbsoluteY + node.LayoutY
                 );
             }
         }

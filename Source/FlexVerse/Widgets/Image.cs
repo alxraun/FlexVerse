@@ -1,5 +1,6 @@
 // parents: @.frostline/graph/m-image-widget.xml
 
+using FlexVerse.Yoga;
 using UnityEngine;
 using Verse;
 
@@ -61,7 +62,7 @@ namespace FlexVerse
             FlexShrink = 0f;
         }
 
-        protected override MeasureFunc MeasureFunc =>
+        protected override YogaMeasureFunc MeasureFunc =>
             (node, width, widthMode, height, heightMode) =>
             {
                 ResolveTexture();
@@ -70,7 +71,7 @@ namespace FlexVerse
                     || (ResolvedTexture.Value.width <= 0 && ResolvedTexture.Value.height <= 0)
                 )
                 {
-                    return new Size(0, 0);
+                    return new YogaSize(0, 0);
                 }
 
                 float intrinsicWidth = ResolvedTexture.Value.width * Mathf.Abs(UV.Value.width);
@@ -87,14 +88,14 @@ namespace FlexVerse
                 float desiredHeight = -1;
 
                 bool styleWidthDefined =
-                    Width.Value.unit != Unit.Undefined && Width.Value.unit == Unit.Point;
+                    Width.Value.Unit != Unit.Undefined && Width.Value.Unit == Unit.Point;
                 bool styleHeightDefined =
-                    Height.Value.unit != Unit.Undefined && Height.Value.unit == Unit.Point;
+                    Height.Value.Unit != Unit.Undefined && Height.Value.Unit == Unit.Point;
 
                 if (styleWidthDefined)
-                    desiredWidth = Width.Value.value;
+                    desiredWidth = Width.Value.Value;
                 if (styleHeightDefined)
-                    desiredHeight = Height.Value.value;
+                    desiredHeight = Height.Value.Value;
 
                 float resultWidth = 0;
                 float resultHeight = 0;
@@ -181,35 +182,35 @@ namespace FlexVerse
                     }
 
                     if (
-                        MinWidth.Value.unit != Unit.Undefined
-                        && MinWidth.Value.unit == Unit.Point
-                        && MinWidth.Value.value >= 0
+                        MinWidth.Value.Unit != Unit.Undefined
+                        && MinWidth.Value.Unit == Unit.Point
+                        && MinWidth.Value.Value >= 0
                     )
-                        resultWidth = Mathf.Max(resultWidth, MinWidth.Value.value);
+                        resultWidth = Mathf.Max(resultWidth, MinWidth.Value.Value);
                     if (
-                        MinHeight.Value.unit != Unit.Undefined
-                        && MinHeight.Value.unit == Unit.Point
-                        && MinHeight.Value.value >= 0
+                        MinHeight.Value.Unit != Unit.Undefined
+                        && MinHeight.Value.Unit == Unit.Point
+                        && MinHeight.Value.Value >= 0
                     )
-                        resultHeight = Mathf.Max(resultHeight, MinHeight.Value.value);
+                        resultHeight = Mathf.Max(resultHeight, MinHeight.Value.Value);
                     if (
-                        MaxWidth.Value.unit != Unit.Undefined
-                        && MaxWidth.Value.unit == Unit.Point
-                        && MaxWidth.Value.value >= 0
+                        MaxWidth.Value.Unit != Unit.Undefined
+                        && MaxWidth.Value.Unit == Unit.Point
+                        && MaxWidth.Value.Value >= 0
                     )
-                        resultWidth = Mathf.Min(resultWidth, MaxWidth.Value.value);
+                        resultWidth = Mathf.Min(resultWidth, MaxWidth.Value.Value);
                     if (
-                        MaxHeight.Value.unit != Unit.Undefined
-                        && MaxHeight.Value.unit == Unit.Point
-                        && MaxHeight.Value.value >= 0
+                        MaxHeight.Value.Unit != Unit.Undefined
+                        && MaxHeight.Value.Unit == Unit.Point
+                        && MaxHeight.Value.Value >= 0
                     )
-                        resultHeight = Mathf.Min(resultHeight, MaxHeight.Value.value);
+                        resultHeight = Mathf.Min(resultHeight, MaxHeight.Value.Value);
                 }
 
                 resultWidth = Mathf.Max(0, resultWidth);
                 resultHeight = Mathf.Max(0, resultHeight);
 
-                return new Size(resultWidth, resultHeight);
+                return new YogaSize(resultWidth, resultHeight);
             };
 
         public override void OnGUI(Rect calculatedRect)

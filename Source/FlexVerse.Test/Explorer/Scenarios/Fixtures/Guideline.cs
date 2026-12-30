@@ -1,6 +1,7 @@
 // parents: @.frostline/graph/s-explorer.xml
 
 using FlexVerse;
+using FlexVerse.Yoga;
 using UnityEngine;
 using Verse;
 
@@ -38,21 +39,21 @@ namespace FlexVerse.Test.Explorer.Tests
             PositionType = PositionTypes.Absolute;
         }
 
-        protected override MeasureFunc MeasureFunc =>
+        protected override YogaMeasureFunc MeasureFunc =>
             (node, width, widthMode, height, heightMode) =>
             {
                 switch (Mode.Value)
                 {
                     case GuidelineMode.Horizontal:
-                        return new Size(Length.Value, Thickness.Value);
+                        return new YogaSize(Length.Value, Thickness.Value);
                     case GuidelineMode.Vertical:
-                        return new Size(Thickness.Value, Length.Value);
+                        return new YogaSize(Thickness.Value, Length.Value);
                     case GuidelineMode.TwoPoint:
                         var measuredWidth = Mathf.Abs(End.Value.x - Start.Value.x);
                         var measuredHeight = Mathf.Abs(End.Value.y - Start.Value.y);
-                        return new Size(measuredWidth, measuredHeight);
+                        return new YogaSize(measuredWidth, measuredHeight);
                     default:
-                        return new Size(0, 0);
+                        return new YogaSize(0, 0);
                 }
             };
 

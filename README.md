@@ -61,7 +61,7 @@ Under the hood is native Unity IMGUI: the same `Rect`, the same `GUI`/`Widgets`,
 |---|---|---|
 | Code model | One imperative `DoWindowContents`, everything re-renders every frame | A declarative tree; only widgets whose dependencies changed re-render |
 | State | Manual fields + manual UI synchronization | `Behavior<T>` — the value updates all subscribed widgets by itself |
-| Layout | Manual `Rect` math and margin constants | Flexbox: `FlexDirection`, `FlexGrow`, `AlignItems`, percentages and points |
+| Layout | Manual `Rect` math and margin constants | Flexbox (Yoga): `FlexDirection`, `FlexGrow`, `AlignItems`, percentages and points |
 | Animation | Written by hand (timers, lerp) | Built in: `Spring`, `Animate`, `Timeline` |
 | Reuse | Copy-pasted drawing blocks | Widgets are ordinary C# classes, composed as components |
 | Custom controls | — | A new leaf widget = override `OnGUI()` and draw plain IMGUI |

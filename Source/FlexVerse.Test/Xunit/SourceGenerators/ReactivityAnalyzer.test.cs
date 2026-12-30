@@ -119,6 +119,7 @@ namespace FlexVerse.Test.SourceGenerators
         private const string FlagWidget = """
             using System.Collections.Generic;
             using FlexVerse;
+            using FlexVerse.Yoga;
 
             namespace FVGen
             {
@@ -135,7 +136,7 @@ namespace FlexVerse.Test.SourceGenerators
                         (node, width, widthMode, height, heightMode) =>
                         {
                             var measured = Speed.Value;
-                            return new Size(0, 0);
+                            return new YogaSize(0, 0);
                         };
 
                     public override IEnumerable<Widget> BuildRenderTree()

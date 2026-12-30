@@ -29,7 +29,7 @@ namespace FlexVerse.Test.SourceGenerators
                 """
             );
             result.AssertNoErrors();
-            Assert.DoesNotContain("StyleSet", result.GeneratedSource);
+            Assert.DoesNotContain("GetNode(this)", result.GeneratedSource);
             Assert.DoesNotContain("Unsubscribe", result.GeneratedSource);
         }
 

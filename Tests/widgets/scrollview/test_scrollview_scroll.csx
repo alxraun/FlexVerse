@@ -122,8 +122,8 @@ try
         "ScrollView.BackgroundColor prop change must apply"
     );
     Assert.True(
-        instance.BorderAll.Value.unit == Unit.Point
-            && Mathf.Abs(instance.BorderAll.Value.value - 6f) < 0.001f,
+        instance.BorderAll.Value.Unit == Unit.Point
+            && Mathf.Abs(instance.BorderAll.Value.Value - 6f) < 0.001f,
         "ScrollView.BorderAll prop change must apply"
     );
     Assert.True(instance.Color.Value == Color.yellow, "ScrollView.Color prop change must apply");

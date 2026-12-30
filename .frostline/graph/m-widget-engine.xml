@@ -3,7 +3,7 @@
   <purpose>Per-context UI orchestrator and facade exposing tree, layout and geometry data for widget integration, extensions and diagnostics.</purpose>
 
   <statements>
-    <process-ui-orchestration>ProcessUI orchestration, lifecycle, signal posting and facade queries, including direct Flexbox Node access through GetNode.</process-ui-orchestration>
+    <process-ui-orchestration>ProcessUI orchestration, lifecycle, signal posting and facade queries, including direct YogaNode access through GetNode.</process-ui-orchestration>
     <reconciler-signal-queue-stack>WidgetReconciler, WidgetSignalQueue, WidgetLayoutCalculator and WidgetRenderer.</reconciler-signal-queue-stack>
     <engine-owned-geometry-services>Engine-owned geometry builder/snapshot, read-only transform and clip services, hit tester and FocusManager lifetimes.</engine-owned-geometry-services>
     <external-ownership-boundaries>Geometry construction belongs to M-WIDGET-GEOMETRY; coordinate and clip queries belong to M-TRANSFORM-SERVICE and M-CLIP-SERVICE; pointer targeting belongs to M-FLEX-EVENTS.</external-ownership-boundaries>
@@ -15,10 +15,10 @@
     <renderer-paint-orchestration>WidgetRenderer consumes snapshot paint order and owns GUI.matrix scopes, standard child clipping and render orchestration through paired widget hooks and explicit ChildrenGuiSpace results.</renderer-paint-orchestration>
     <child-transform-rebuild-request>Native child-transform changes during rendering request a geometry rebuild from the engine; renderer never computes layout.</child-transform-rebuild-request>
     <signal-consumption-rules>Consumed signals execute their Action and mark layout dirty only while their non-null Source remains mounted in this engine; signals with no Source remain engine-scoped. The queue is drained once before the conditional layout pass.</signal-consumption-rules>
-    <getnode-escape-hatch>GetNode is an explicit integration and diagnostic escape hatch; it exposes the actual Flexbox node rather than an independent copy or replacement ownership model.</getnode-escape-hatch>
+    <getnode-escape-hatch>GetNode is an explicit integration and diagnostic escape hatch; it exposes the actual YogaNode rather than an independent copy or replacement ownership model.</getnode-escape-hatch>
     <root-definition-tree>rootDefinition: Widget declarative tree.</root-definition-tree>
     <host-rect-and-event>availableRect: host Rect and current native Unity Event.</host-rect-and-event>
-    <exposed-engine-surface>Tree instances, direct Flexbox Node access, layout results, shared geometry snapshot, query services and DidLayoutCalculationHappenThisCycle.</exposed-engine-surface>
+    <exposed-engine-surface>Tree instances, direct YogaNode access, layout results, shared geometry snapshot, query services and DidLayoutCalculationHappenThisCycle.</exposed-engine-surface>
     <reconcile-input-draw-calls>Reconciles instance tree, dispatches input and issues native IMGUI draw calls.</reconcile-input-draw-calls>
   </statements>
 

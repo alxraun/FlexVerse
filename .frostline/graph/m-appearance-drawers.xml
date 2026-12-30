@@ -12,7 +12,7 @@
     <image-placement-modes>Image placement supports Cover, Contain, Stretch and OriginalSize with configurable normalized background position; content images may be rounded within their own surface.</image-placement-modes>
     <mask-texture-cache-release>AppearanceMasks caches a bounded number of native textures; FlexVerseRoot releases these shared masks on root destruction, not on widget unmount.</mask-texture-cache-release>
     <alpha-via-colors-only>Surface alpha is expressed through Colors/textures; no group opacity or already-rendered subtree processing is provided.</alpha-via-colors-only>
-    <surface-paint-inputs>Surface Rect, colors/textures, radii and shadow description; BorderDrawer also accepts the owner Widget to read calculated Flexbox border widths through WidgetEngine.GetNode.</surface-paint-inputs>
+    <surface-paint-inputs>Surface Rect, colors/textures, radii and shadow description; BorderDrawer also accepts the owner Widget to read calculated Yoga border widths through WidgetEngine.GetNode.</surface-paint-inputs>
     <native-imgui-paint>Native IMGUI paint operations for the specified surface.</native-imgui-paint>
     <gui-texture-mask-caching>Draws through UnityEngine.GUI and lazily creates/caches Texture2D masks.</gui-texture-mask-caching>
   </statements>
@@ -20,7 +20,7 @@
   <codemap>
 <![CDATA[
 
-* `BorderDrawer.GetBorder` -> `Widget.Engine` -> `WidgetEngine.GetNode` -> `Node.LayoutGetBorder` -> `BorderEdges`
+* `BorderDrawer.GetBorder` -> `Widget.Engine` -> `WidgetEngine.GetNode` -> `YogaNode.LayoutBorderLeft|YogaNode.LayoutBorderTop|YogaNode.LayoutBorderRight|YogaNode.LayoutBorderBottom` -> `BorderEdges`
 * `CornerRadii.Resolve` -> `CornerRadii`
 * `BackgroundDrawer.Draw` -> `AppearanceMasks.GetFill` + `ImageDrawer.Draw`
 * `ShadowDrawer.Draw` -> `AppearanceMasks.GetShadow`

@@ -1,6 +1,7 @@
 // parents: @.frostline/graph/m-horizontal-slider-widget.xml
 
 using System;
+using FlexVerse.Yoga;
 using UnityEngine;
 using Verse;
 
@@ -35,15 +36,15 @@ namespace FlexVerse
             Width = 100.Percent();
         }
 
-        protected override MeasureFunc MeasureFunc =>
+        protected override YogaMeasureFunc MeasureFunc =>
             (node, availableWidth, widthMode, availableHeight, heightMode) =>
             {
                 float minIntrinsicWidth = 80f;
                 float preferredWidth = minIntrinsicWidth;
 
-                if (Width.Value.unit == Unit.Point && Width.Value.value >= 0)
+                if (Width.Value.Unit == Unit.Point && Width.Value.Value >= 0)
                 {
-                    preferredWidth = Width.Value.value;
+                    preferredWidth = Width.Value.Value;
                 }
 
                 preferredWidth = Mathf.Max(preferredWidth, minIntrinsicWidth);
@@ -65,9 +66,9 @@ namespace FlexVerse
                 float defaultIntrinsicHeight = 14f;
                 float preferredHeight = defaultIntrinsicHeight;
 
-                if (Height.Value.unit == Unit.Point && Height.Value.value >= 0)
+                if (Height.Value.Unit == Unit.Point && Height.Value.Value >= 0)
                 {
-                    preferredHeight = Height.Value.value;
+                    preferredHeight = Height.Value.Value;
                 }
 
                 float measuredHeight;
@@ -84,7 +85,7 @@ namespace FlexVerse
                     measuredHeight = preferredHeight;
                 }
 
-                return new Size(measuredWidth, measuredHeight);
+                return new YogaSize(measuredWidth, measuredHeight);
             };
 
         internal void ProposeValue(float proposed)

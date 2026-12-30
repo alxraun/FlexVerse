@@ -1,6 +1,7 @@
 // parents: @.frostline/graph/m-button-widget.xml
 
 using System;
+using FlexVerse.Yoga;
 using UnityEngine;
 using Verse;
 
@@ -39,13 +40,13 @@ namespace FlexVerse
             FlexShrink = 0f;
         }
 
-        protected override MeasureFunc MeasureFunc =>
+        protected override YogaMeasureFunc MeasureFunc =>
             (node, width, widthMode, height, heightMode) =>
             {
                 if (string.IsNullOrEmpty(Label.Value))
                 {
                     float defaultSize = 20f;
-                    return new Size(defaultSize, defaultSize);
+                    return new YogaSize(defaultSize, defaultSize);
                 }
 
                 GameFont fontBefore = Text.Font;
@@ -79,7 +80,7 @@ namespace FlexVerse
                     else if (heightMode == MeasureMode.AtMost)
                         finalHeight = Mathf.Min(measuredHeight, height);
 
-                    return new Size(finalWidth, finalHeight);
+                    return new YogaSize(finalWidth, finalHeight);
                 }
                 finally
                 {

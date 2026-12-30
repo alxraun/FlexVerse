@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using FlexVerse.Yoga;
 using UnityEngine;
 
 namespace FlexVerse
@@ -142,10 +143,10 @@ namespace FlexVerse
             _signalQueue.Post(signal);
         }
 
-        /// <summary>Marks the Flexbox node of a widget as dirty.</summary>
+        /// <summary>Marks the Yoga node of a widget as dirty.</summary>
         public void MarkNodeAsDirty(Widget widget)
         {
-            _widgetTree.GetNode(widget)?.MarkAsDirty();
+            _widgetTree.GetNode(widget)?.MarkDirtyAndPropagate();
         }
 
         /// <summary>Returns the parent instance of a widget.</summary>
@@ -172,8 +173,8 @@ namespace FlexVerse
             return _widgetTree.GetRootInstance();
         }
 
-        /// <summary>Returns the actual Flexbox node of a widget. (REQ-008)</summary>
-        public Node GetNode(Widget instance)
+        /// <summary>Returns the actual Yoga node of a widget. (REQ-008)</summary>
+        public YogaNode GetNode(Widget instance)
         {
             return _widgetTree.GetNode(instance);
         }

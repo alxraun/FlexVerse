@@ -1,5 +1,6 @@
 #load "../lib/assert.csx"
 using FlexVerse;
+using FlexVerse.Yoga;
 using FlexVerse.Test.Explorer.Probes;
 using Verse;
 

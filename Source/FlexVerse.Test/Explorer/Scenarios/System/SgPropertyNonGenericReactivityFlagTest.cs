@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using FlexVerse;
+using FlexVerse.Yoga;
 
 namespace FlexVerse.Test.Explorer.Tests
 {
@@ -43,7 +44,7 @@ namespace FlexVerse.Test.Explorer.Tests
         [InheritedContext]
         private EffectBehavior ConcreteMarkDirtyOnSetInheritedContext { get; set; }
 
-        protected override MeasureFunc MeasureFunc =>
+        protected override YogaMeasureFunc MeasureFunc =>
             (node, width, widthMode, height, heightMode) =>
             {
                 var _ = AbstractMarkDirtyOnSetState;
@@ -54,7 +55,7 @@ namespace FlexVerse.Test.Explorer.Tests
                 var _____ = ConcreteMarkDirtyOnSetProp;
                 var ______ = ConcreteMarkDirtyOnSetInheritedContext;
 
-                return new Size(default, default);
+                return new YogaSize(default, default);
             };
 
         public override IEnumerable<Widget> BuildRenderTree() =>

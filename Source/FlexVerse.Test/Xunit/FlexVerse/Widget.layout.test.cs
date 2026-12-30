@@ -2,6 +2,7 @@
 
 using System;
 using FlexVerse;
+using FlexVerse.Yoga;
 using UnityEngine;
 using Xunit;
 
@@ -52,7 +53,7 @@ namespace FlexVerse.Test
 
             public override bool SemEquals(Behavior other) => ReferenceEquals(this, other);
 
-            public override Behavior<Length> Clone() => new MutableLength(_value.value);
+            public override Behavior<Length> Clone() => new MutableLength(_value.Value);
         }
 
         private static readonly Rect Bounds = new(0, 0, 400, 300);
@@ -71,7 +72,7 @@ namespace FlexVerse.Test
                 behavior.Set(130);
                 behavior.Set(140);
                 engine.ProcessUI(definition, Bounds);
-                Assert.Equal(140f, engine.GetNode(instance).StyleGetWidth().value);
+                Assert.Equal(140f, engine.GetNode(instance).Width.Value);
                 Assert.Equal(3, behavior.Reads);
                 Assert.True(engine.DidLayoutCalculationHappenThisCycle);
                 behavior.Set(160);
@@ -97,37 +98,58 @@ namespace FlexVerse.Test
                 var instance = engine.GetRoot();
                 var node = engine.GetNode(instance);
                 foreach (var method in new[] { "Margin", "Padding", "Border", "Position" })
-                foreach (Edge edge in Enum.GetValues(typeof(Edge)))
+                foreach (
+                    var edgeName in new[]
+                    {
+                        "Left",
+                        "Top",
+                        "Right",
+                        "Bottom",
+                        "Start",
+                        "End",
+                        "Horizontal",
+                        "Vertical",
+                        "All",
+                    }
+                )
                 {
-                    var property = typeof(Widget).GetProperty(method + edge);
+                    var property = typeof(Widget).GetProperty(method + edgeName);
                     if (property is null)
                         continue;
+                    var edge = Enum.Parse<Edge>(edgeName);
                     foreach (
                         var unit in new[] { Unit.Point, Unit.Percent, Unit.Auto, Unit.Undefined }
                     )
                     {
                         property.SetValue(instance, (Behavior<Length>)new Length(17, unit));
                         engine.ProcessUI(definition, Bounds);
-                        var actual = typeof(Node)
-                            .GetMethod("StyleGet" + method)!
-                            .Invoke(node, new object[] { edge });
+                        var actual = method switch
+                        {
+                            "Margin" => node.Style.Margin[(int)edge],
+                            "Padding" => node.Style.Padding[(int)edge],
+                            "Border" => node.Style.Border[(int)edge],
+                            "Position" => node.Style.Position[(int)edge],
+                            _ => throw new InvalidOperationException(),
+                        };
                         if (method == "Border")
                         {
                             if (unit == Unit.Point)
-                                Assert.Equal(17f, (float)actual!);
+                                Assert.Equal(17f, actual.Value);
                             else
                                 Assert.True(
-                                    float.IsNaN((float)actual!),
+                                    float.IsNaN(actual.Value),
                                     "An unset border must preserve edge fallback."
                                 );
                         }
                         else
                         {
                             var expectedUnit =
-                                unit == Unit.Auto && method != "Margin" ? Unit.Undefined : unit;
-                            Assert.Equal(expectedUnit, ((Length)actual!).unit);
+                                unit == Unit.Auto && method != "Margin"
+                                    ? Unit.Undefined
+                                    : unit;
+                            Assert.Equal(expectedUnit, actual.Unit);
                             if (unit is Unit.Point or Unit.Percent)
-                                Assert.Equal(17f, ((Length)actual!).value);
+                                Assert.Equal(17f, actual.Value);
                         }
                     }
                 }
@@ -152,15 +174,16 @@ namespace FlexVerse.Test
             {
                 engine.ProcessUI(definition, Bounds);
                 var node = engine.GetNode(engine.GetRoot());
-                Assert.Equal(unit == Unit.Undefined ? Unit.Auto : unit, node.StyleGetWidth().unit);
-                Assert.Equal(
-                    unit == Unit.Undefined ? Unit.Auto : unit,
-                    node.NodeStyleGetFlexBasis().unit
-                );
+                var expectedUnit =
+                    unit == Unit.Undefined
+                        ? Unit.Auto
+                        : unit;
+                Assert.Equal(expectedUnit, node.Width.Unit);
+                Assert.Equal(expectedUnit, node.FlexBasis.Unit);
                 if (unit is Unit.Point or Unit.Percent)
                 {
-                    Assert.Equal(value, node.StyleGetWidth().value);
-                    Assert.Equal(value, node.NodeStyleGetFlexBasis().value);
+                    Assert.Equal(value, node.Width.Value);
+                    Assert.Equal(value, node.FlexBasis.Value);
                 }
             }
             finally

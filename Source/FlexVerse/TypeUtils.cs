@@ -26,7 +26,7 @@ namespace FlexVerse
                     var fromVal = GetNumericValue(valueFrom);
                     var toVal = GetNumericValue(valueTo);
                     float interpolatedValue = Mathf.LerpUnclamped(fromVal, toVal, progress);
-                    return (T)(object)new Length(interpolatedValue, valueTo.unit);
+                    return (T)(object)new Length(interpolatedValue, valueTo.Unit);
                 default:
                     throw new NotImplementedException(
                         $"Interpolation for type {typeof(T)} is not implemented."
@@ -54,19 +54,19 @@ namespace FlexVerse
                 case (Color colA, Color colB):
                     return (T)(object)(colA + colB);
                 case (Length lenA, Length lenB):
-                    var targetUnit = lenA.unit;
-                    if (lenA.unit != lenB.unit)
+                    var targetUnit = lenA.Unit;
+                    if (lenA.Unit != lenB.Unit)
                     {
-                        if (lenA.unit == Unit.Point)
-                            targetUnit = lenB.unit;
-                        else if (lenB.unit == Unit.Point)
-                            targetUnit = lenA.unit;
+                        if (lenA.Unit == Unit.Point)
+                            targetUnit = lenB.Unit;
+                        else if (lenB.Unit == Unit.Point)
+                            targetUnit = lenA.Unit;
                         else
                             throw new ArgumentException(
-                                $"Cannot add Lengths with different units: {lenA.unit} and {lenB.unit}"
+                                $"Cannot add Lengths with different units: {lenA.Unit} and {lenB.Unit}"
                             );
                     }
-                    return (T)(object)new Length(lenA.value + lenB.value, targetUnit);
+                    return (T)(object)new Length(lenA.Value + lenB.Value, targetUnit);
                 default:
                     throw new NotImplementedException(
                         $"Add for type {typeof(T)} is not implemented."
@@ -88,19 +88,19 @@ namespace FlexVerse
                 case (Color colA, Color colB):
                     return (T)(object)(colA - colB);
                 case (Length lenA, Length lenB):
-                    var targetUnit = lenA.unit;
-                    if (lenA.unit != lenB.unit)
+                    var targetUnit = lenA.Unit;
+                    if (lenA.Unit != lenB.Unit)
                     {
-                        if (lenA.unit == Unit.Point)
-                            targetUnit = lenB.unit;
-                        else if (lenB.unit == Unit.Point)
-                            targetUnit = lenA.unit;
+                        if (lenA.Unit == Unit.Point)
+                            targetUnit = lenB.Unit;
+                        else if (lenB.Unit == Unit.Point)
+                            targetUnit = lenA.Unit;
                         else
                             throw new ArgumentException(
-                                $"Cannot subtract Lengths with different units: {lenA.unit} and {lenB.unit}"
+                                $"Cannot subtract Lengths with different units: {lenA.Unit} and {lenB.Unit}"
                             );
                     }
-                    return (T)(object)new Length(lenA.value - lenB.value, targetUnit);
+                    return (T)(object)new Length(lenA.Value - lenB.Value, targetUnit);
                 default:
                     throw new NotImplementedException(
                         $"Subtract for type {typeof(T)} is not implemented."
@@ -134,7 +134,7 @@ namespace FlexVerse
 
         private static float GetNumericValue(Length v)
         {
-            return (v.unit == Unit.Point || v.unit == Unit.Percent) ? v.value : default;
+            return (v.Unit == Unit.Point || v.Unit == Unit.Percent) ? v.Value : default;
         }
     }
 }

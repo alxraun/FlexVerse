@@ -1,17 +1,18 @@
 // parents: @.frostline/graph/m-pytest-widgets.xml
 
 using FlexVerse;
+using FlexVerse.Yoga;
 using UnityEngine;
 
 namespace FlexVerse.Test.Explorer.Probes
 {
     /// <summary>
     /// Label that exposes its content measurement callback for
-    /// Tests/label: constraints in, content Size out.
+    /// Tests/label: constraints in, content YogaSize out.
     /// </summary>
     public partial class LabelMeasurementProbe : Label
     {
-        public Size Measure(
+        public YogaSize Measure(
             float width,
             MeasureMode widthMode,
             float height,

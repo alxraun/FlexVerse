@@ -32,7 +32,7 @@ A declarative reactive framework for RimWorld that includes a UI framework on to
 * `FVUI.Render` -> `EngineRegistry.GetOrCreate` -> `WidgetEngine.ProcessUI`
 * `WidgetEngine.ProcessUI` -> `FlexEventDispatcher.ProcessEvents` -> `WidgetReconciler` -> `WidgetLayoutCalculator` -> `WidgetGeometryBuilder.Refresh` -> `WidgetRenderer.RenderInstanceTree`
 * `Widget.BuildRenderTree` -> `WidgetReconciler` -> `WidgetTree` -> `Widget.Key` + `Widget.OnMount` + `Widget.OnUnmount`
-* `WidgetLayoutCalculator` -> `Flex.CalculateLayout` + `Widget.MeasureFunc` => `Rect`
+* `WidgetLayoutCalculator` -> `YogaNode.CalculateLayout` + `Widget.MeasureFunc` (`YogaMeasureFunc`) => `Rect`
 * `WidgetGeometryBuilder` -> `WidgetGeometrySnapshot` + `Translate` + `Scale` + `Rotate` + `Overflow` + `ZIndex`
 * `WidgetGeometrySnapshot` -> `TransformService` + `ClipService` + `WidgetHitTester` + `WidgetRenderer`
 * `WidgetHitTester` + `FocusManager` -> `FlexEventDispatcher` -> `FlexEvent` -> `Widget.OnMouseDown` | `Widget.OnKeyDown`

@@ -375,13 +375,13 @@ namespace FlexVerse
                 Widgets.DrawBoxSolid(calculatedRect, BackgroundColor.Value);
             }
 
-            if (BorderAll.Value.unit == Unit.Point && BorderAll.Value.value > 0)
+            if (BorderAll.Value.Unit == Unit.Point && BorderAll.Value.Value > 0)
             {
                 Color borderColor =
                     (Color.Value != default) ? Color.Value : UnityEngine.Color.white;
                 var originalColor = GUI.color;
                 GUI.color = borderColor;
-                Widgets.DrawBox(calculatedRect, (int)BorderAll.Value.value);
+                Widgets.DrawBox(calculatedRect, (int)BorderAll.Value.Value);
                 GUI.color = originalColor;
             }
         }
@@ -425,7 +425,7 @@ namespace FlexVerse
             if (ScrollHorizontal.Value)
                 maxContentWidth = Mathf.Max(
                     scrollViewViewport.width,
-                    maxContentWidth + node.LayoutGetPadding(Edge.Right)
+                    maxContentWidth + node.LayoutPaddingRight
                 );
             else
                 maxContentWidth = scrollViewViewport.width;
@@ -433,7 +433,7 @@ namespace FlexVerse
             if (ScrollVertical.Value)
                 maxContentHeight = Mathf.Max(
                     scrollViewViewport.height,
-                    maxContentHeight + node.LayoutGetPadding(Edge.Bottom)
+                    maxContentHeight + node.LayoutPaddingBottom
                 );
             else
                 maxContentHeight = scrollViewViewport.height;

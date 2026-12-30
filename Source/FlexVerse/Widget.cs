@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using FlexVerse.Yoga;
 using UnityEngine;
 
 namespace FlexVerse
@@ -31,9 +32,9 @@ namespace FlexVerse
         /// <summary>Closes the native child context opened by BeginChildrenGUI.</summary>
         public virtual void EndChildrenGUI() { }
 
-        protected virtual MeasureFunc MeasureFunc => null;
+        protected virtual YogaMeasureFunc MeasureFunc => null;
 
-        protected virtual BaselineFunc BaselineFunc => null;
+        protected virtual YogaBaselineFunc BaselineFunc => null;
 
         /// <summary>Supplies an additional transform of the content coordinate space without affecting layout.</summary>
         protected virtual Matrix4x4 GetChildrenTransform() => Matrix4x4.identity;
@@ -297,9 +298,9 @@ namespace FlexVerse
             Engine.Post(new SignalInfo(this, () => Engine.MarkNodeAsDirty(this)));
         }
 
-        internal MeasureFunc GetMeasureFunc() => MeasureFunc;
+        internal YogaMeasureFunc GetMeasureFunc() => MeasureFunc;
 
-        internal BaselineFunc GetBaselineFunc() => BaselineFunc;
+        internal YogaBaselineFunc GetBaselineFunc() => BaselineFunc;
 
         /// <summary>Handles a native mouse-down event bubbling to this widget.</summary>
         public virtual void OnMouseDown(FlexEvent e) { }

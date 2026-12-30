@@ -34,9 +34,7 @@ namespace FlexVerse.SourceGenerators.Widgets
         public static Route GetRoute(string name) =>
             Routes.TryGetValue(name, out var route)
                 ? route
-                : throw new InvalidOperationException(
-                    $"Missing Flexbox layout mapping for '{name}'"
-                );
+                : throw new InvalidOperationException($"Missing Yoga layout mapping for '{name}'");
 
         private static Dictionary<string, Route> CreateRoutes()
         {

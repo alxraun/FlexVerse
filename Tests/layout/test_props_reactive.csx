@@ -17,19 +17,19 @@ await ProbeWindow.Run(_ =>
     {
         engine.ProcessUI(definition, bounds);
         var instance = (View)engine.GetRoot();
-        Assert.Equal(80f, engine.GetNode(instance).StyleGetWidth().value);
+        Assert.Equal(80f, engine.GetNode(instance).Width.Value);
         var tween = new TweenBehavior<Length> { Target = 160f.Point(), Duration = 1f };
         instance.Width = tween;
         tween.Update(0.5f);
         engine.ProcessUI(definition, bounds);
-        var width = engine.GetNode(instance).StyleGetWidth().value;
+        var width = engine.GetNode(instance).Width.Value;
         Assert.True(width > 80f && width < 160f, "Tween OnUpdate did not reach Flexbox");
         instance.BorderColor = Color.red;
         engine.ProcessUI(definition, bounds);
         Assert.False(engine.DidLayoutCalculationHappenThisCycle, "draw-only Prop triggered layout");
         instance.Width = 42f.Point();
         engine.ProcessUI(definition, bounds);
-        Assert.Equal(42f, engine.GetNode(instance).StyleGetWidth().value);
+        Assert.Equal(42f, engine.GetNode(instance).Width.Value);
         Assert.NotNull(instance.GetProperty("Width"));
     }
     finally

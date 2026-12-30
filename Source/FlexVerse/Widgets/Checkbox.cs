@@ -1,6 +1,7 @@
 // parents: @.frostline/graph/m-checkbox-widget.xml
 
 using System;
+using FlexVerse.Yoga;
 using UnityEngine;
 using Verse;
 
@@ -30,7 +31,7 @@ namespace FlexVerse
             FlexShrink = 0;
         }
 
-        protected override MeasureFunc MeasureFunc =>
+        protected override YogaMeasureFunc MeasureFunc =>
             (node, availableWidth, widthMode, availableHeight, heightMode) =>
             {
                 float size = Widgets.CheckboxSize;
@@ -47,7 +48,7 @@ namespace FlexVerse
                 if (heightMode == MeasureMode.AtMost)
                     measuredHeight = Mathf.Min(size, availableHeight);
 
-                return new Size(measuredWidth, measuredHeight);
+                return new YogaSize(measuredWidth, measuredHeight);
             };
 
         internal void ProposeChecked(bool proposed)

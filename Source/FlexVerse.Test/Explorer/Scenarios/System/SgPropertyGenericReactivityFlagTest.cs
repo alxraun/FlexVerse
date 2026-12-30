@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using FlexVerse;
+using FlexVerse.Yoga;
 
 namespace FlexVerse.Test.Explorer.Tests
 {
@@ -79,7 +80,7 @@ namespace FlexVerse.Test.Explorer.Tests
         [InheritedContext]
         private TweenBehavior<int> ConcreteMarkDirtyOnUpdateInheritedContext { get; set; }
 
-        protected override MeasureFunc MeasureFunc =>
+        protected override YogaMeasureFunc MeasureFunc =>
             (node, width, widthMode, height, heightMode) =>
             {
                 var _ = AbstractMarkDirtyOnSetState;
@@ -96,7 +97,7 @@ namespace FlexVerse.Test.Explorer.Tests
                 var ___________ = ConcreteMarkDirtyOnSetInheritedContext;
                 var ____________ = ConcreteMarkDirtyOnUpdateInheritedContext.Value;
 
-                return new Size(default, default);
+                return new YogaSize(default, default);
             };
 
         public override IEnumerable<Widget> BuildRenderTree() =>

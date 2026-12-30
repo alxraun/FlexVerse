@@ -4,7 +4,7 @@
 
   <statements>
     <geometry-entries-models>WidgetGeometryBuilder, WidgetGeometrySnapshot and WidgetGeometry entries.</geometry-entries-models>
-    <layout-outside-scope>Flexbox calculation and IMGUI execution remain outside this module.</layout-outside-scope>
+    <layout-outside-scope>Yoga layout calculation and IMGUI execution remain outside this module.</layout-outside-scope>
     <refresh-build-and-publish>Refresh builds entries from layout rectangles, local padding boxes and current widget transforms, Overflow and stable sibling ZIndex order before publishing them together.</refresh-build-and-publish>
     <entry-retained-data>Each entry retains parent, paint children, layout rect, self/child/world/inverse matrices, invertibility and local child clip.</entry-retained-data>
     <published-values-stable>Readers observe published values until the next refresh; entries from previous publications remain unchanged.</published-values-stable>

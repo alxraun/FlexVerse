@@ -1,22 +1,23 @@
 <!-- parents: @.frostline/graph/s-widgets.xml -->
 <ss-flexbox>
-  <purpose>Self-contained Flexbox layout engine: a C# port of Yoga computing node measurements from styles, feeding layout rects to the widget runtime.</purpose>
+  <purpose>Self-contained Yoga layout engine (vendored C# port from microsoft-ui-reactor): computes node measurements from styles and feeds layout rects to the widget runtime.</purpose>
 
   <statements>
-    <flex-style-node-calculation>Flex/Node/Style calculation over the box model (flex direction, align, justify, wrap, grow/shrink/basis).</flex-style-node-calculation>
+    <flex-style-node-calculation>YogaNode/YogaStyle/YogaAlgorithm calculation over the box model (flex direction, align, justify, wrap, grow/shrink/basis).</flex-style-node-calculation>
     <pixel-rounding-helpers>Pixel-grid rounding and float comparison helpers.</pixel-rounding-helpers>
     <property-mapping-owned-elsewhere>Widget property mapping onto styles — owned by SS-WIDGET-RUNTIME.</property-mapping-owned-elsewhere>
-    <dependency-free-csharp-engine>The engine is dependency-free C#: no Unity, no RimWorld, no FlexVerse types.</dependency-free-csharp-engine>
-    <deterministic-layout-calculation>CalculateLayout(node, width, widthMode, height, heightMode) produces deterministic results for identical inputs.</deterministic-layout-calculation>
+    <dependency-free-csharp-engine>The engine is dependency-free C#: no Unity, no RimWorld, no FlexVerse widget types.</dependency-free-csharp-engine>
+    <deterministic-layout-calculation>YogaNode.CalculateLayout(width, height, direction) produces deterministic results for identical inputs.</deterministic-layout-calculation>
   </statements>
 
   <codemap>
 <![CDATA[
-* `Flex` : layout engine
-* `Flex.CalculateLayout` => `Node` rects => `WidgetLayoutCalculator`
-* `(Node|Style|Config|Length|Size|Enums)`
-* `Extensions.(Apply|ApplyAnimation)` -> `Widget.(Prop)` => `Style`
-* `Flex` + `Node` + `Style` != Unity | RimWorld | `Widget`
+* `YogaNode` : layout engine node (`FlexVerse.Yoga`)
+* `YogaNode.CalculateLayout` => `LayoutResults` rects => `WidgetLayoutCalculator`
+* `YogaNode` + `YogaStyle` + `YogaConfig` + `YogaSize` + `YogaErrata` + `YogaGutter` + `YogaExperimentalFeature`
+* `(Length|Unit|Align|Justify|FlexDirections|Directions|PositionTypes|Wrap|Displays|Overflows|Edge|MeasureMode)` : root FlexVerse public types
+* `YogaMeasureFunc` + `YogaBaselineFunc` + `YogaMinContentMeasureFunc` : callbacks
+* `YogaNode` + `YogaAlgorithm` != Unity | RimWorld | `Widget`
 ]]>
   </codemap>
 </ss-flexbox>
