@@ -15,14 +15,14 @@
     <agents-read-log-first>Agents read the pytest summary first, then the Run's pytest.log and Player.log pointwise.</agents-read-log-first>
     <compat-explicit-scenarios>Compatibility with an extra or optional mod is proven by explicit scenarios under Tests/compatibility/&lt;packageId&gt;, never by diffing two runs.</compat-explicit-scenarios>
     <complete-evidence-directory>Each numbered RWH Run under .rwh/runs/&lt;NNNN&gt;/ keeps logs/Player.log, logs/rwh.log, screenshots/ and pytest/pytest.log; .rwh/ is regenerable.</complete-evidence-directory>
-    <live-source-layout>Tests/: one directory per topic (behaviors, flexevent, focus, label, layout), compatibility/&lt;packageId&gt;/ for mod-combination scenarios, fixtures/ for shared helpers, lib/assert.csx for assertions; conftest.py and reporting.py own collection, session reuse and the command transcript.</live-source-layout>
+    <live-source-layout>Tests/: runtime/ for framework checks requiring Unity or Verse, widgets/ for mounted widgets, performance/ for benchmarks, compatibility/&lt;packageId&gt;/ for mod-combination scenarios, fixtures/ for shared helpers, lib/assert.csx for assertions; conftest.py and reporting.py own collection, session reuse and the command transcript.</live-source-layout>
     <one-file-one-scenario>One test_*.csx file is one scenario: top-level statements run on the game thread, compiled fresh per exec; only the live game persists between files.</one-file-one-scenario>
     <direct-references-no-reflection>Scenarios reference every active mod assembly directly (rwh exec compiles against them); no reflection over tool types.</direct-references-no-reflection>
     <assertions>Scenarios assert through Tests/lib/assert.csx: a failed assertion throws with file:line, expression, Expected and Actual; any unhandled exception fails the item.</assertions>
     <offline-facts-owned-by-xunit>Facts provable without the game — owned by S-XUNIT; a scenario here must need the live Unity/Verse session.</offline-facts-owned-by-xunit>
     <markers-evidence-only>FlexVerse [FV][ markers in Player.log are evidence for humans, never a verdict input.</markers-evidence-only>
     <directory-markers>Directory names under Tests/ are the pytest markers (pytest.ini); `-m` selects them.</directory-markers>
-    <diagnostics-agent-sandbox>Diagnostic scratch scenarios are created freely under a topic directory and pruned when they outlive their purpose.</diagnostics-agent-sandbox>
+    <diagnostics-agent-sandbox>Diagnostic scratch scenarios are created freely under a suite directory and pruned when they outlive their purpose.</diagnostics-agent-sandbox>
     <test-script-interface>Scripts/test.py passes pytest arguments through verbatim. Profiles and compatibility manifests select the mod set.</test-script-interface>
     <pytest-dependencies-inline>The command runs through uv with pytest and pyyaml declared inline; no virtualenv or lockfile in the repository.</pytest-dependencies-inline>
     <pytest-verdict-is-pytest-exit-code>The pytest verdict is pytest's exit code: 0 pass, 1 failures, anything else (interrupted, internal error, usage error, no tests collected) is did-not-run.</pytest-verdict-is-pytest-exit-code>

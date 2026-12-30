@@ -16,10 +16,9 @@
 * `WidgetHost.(Click|Drag|Scroll|Type|Press|Shot)` -> `Rwh.Mouse` + `Rwh.Keyboard` + `Rwh.Screen` + `Rwh.WaitFrames`
 * `WidgetHost.Close` -> `Find.WindowStack.TryRemove` + `FVUI.Release`
 * `Tests/widgets/(view|label|image|button|checkbox|textfield|horizontalslider|areaslider|scrollview|canvasview)/test_*.csx` -> `WidgetHost` -> `WidgetEngine.GetInstanceByKey`
-* `Tests/layout/test_props_reactive.csx` -> `WidgetEngine.ProcessUI` -> `WidgetEngine.GetRoot`
-* `Tests/label/test_constraints.csx` -> `LabelMeasurementProbe.Measure`
+* `Tests/runtime/test_layout_props_reactive.csx` -> `WidgetEngine.ProcessUI` -> `WidgetEngine.GetRoot`
+* `Tests/runtime/test_label_constraints.csx` -> `LabelMeasurementProbe.Measure`
 * `Tests/fixtures/focus.csx` -> `FocusProbeWindow` -> `FVUI.Render` -> `TextField`
-* `Tests/fixtures/flexevent.csx` -> `WidgetTree.CreateInstance` -> `Widget.OnMouseDown` | `Widget.OnMouseEnter` | `Widget.OnMouseLeave`
 ]]>
   </codemap>
 </m-pytest-widgets>

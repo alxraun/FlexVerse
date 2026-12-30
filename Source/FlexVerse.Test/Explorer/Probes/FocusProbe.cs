@@ -9,7 +9,7 @@ using Verse;
 namespace FlexVerse.Test.Explorer.Probes
 {
     /// <summary>
-    /// Keyboard focus probe for Tests/focus: a real Verse window hosting a
+    /// Keyboard focus probe for Tests/runtime/test_focus_*: a real Verse window hosting a
     /// FlexVerse TextField. Scripts arm a programmatic click or key; the
     /// window delivers it on its next Repaint and records the facts it saw.
     /// </summary>

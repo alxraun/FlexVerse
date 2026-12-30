@@ -4,7 +4,7 @@
 set and runs every Tests/**/test_*.csx as one pytest item.
 
 Usage:
-  uv run Scripts/test.py [PYTEST ARGS...]     e.g. -m focus, --no-window, -vv
+  uv run Scripts/test.py [PYTEST ARGS...]     e.g. -m runtime, -k focus, --no-window, -vv
 
 The offline xunit suite has no wrapper: it is plain `dotnet test`
 (Source/FlexVerse.Test/Xunit). Exit codes: 0 pass, 1 failures,

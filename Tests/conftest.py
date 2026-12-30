@@ -15,12 +15,8 @@ reporting = Reporting()
 
 #: Directory names under Tests/ that double as pytest markers (pytest.ini).
 MARKERS = {
-    "behaviors",
     "compatibility",
-    "flexevent",
-    "focus",
-    "label",
-    "layout",
+    "runtime",
     "performance",
     "widgets",
 }
