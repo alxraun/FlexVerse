@@ -76,7 +76,7 @@ Under the hood is native Unity IMGUI: the same `Rect`, the same `GUI`/`Widgets`,
 
 ## Examples
 
-A rich showcase — [RimRewind](Source/FlexVerse.Test/Explorer/Showcases/RimRewind/): a settings screen with flexbox layout, popup menus, spring hover animations and timeline scenarios. More examples live in the `flexverse` skill (`.agents/skills/flexverse/`), which also contains the API reference for widgets and behaviors.
+A rich showcase — [RimRewind](Source/FlexVerse.Test/Explorer/Showcases/RimRewind/): a settings screen with flexbox layout, popup menus, spring hover animations and timeline scenarios. More examples live in the [Behaviors](Skills/flexverse-behaviors/SKILL.md) and [Widgets](Skills/flexverse-widgets/SKILL.md) skills alongside their API references.
 
 ## Build
 
