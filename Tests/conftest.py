@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from player_log import EXPECT, PlayerLog, PlayerLogError
 from reporting import Reporting
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -95,6 +96,29 @@ class Game:
     mods = None
     launch = None
 
+    def attach(self, result):
+        self.run = result["run"]
+        self.player = PlayerLog(ROOT / result["log"])
+
+    def execute(self, script, timeout):
+        phase = "startup" if not self.player.offset else "between scenarios"
+        self.player.check(phase)
+        expected = EXPECT.findall(script.read_text(encoding="utf-8-sig"))
+        failures = []
+        try:
+            result = rwh("exec", "--file", str(script), "--timeout", timeout)
+        except RwhError as error:
+            failures.append(str(error))
+
+        # Consume errors even when the CSX assertion itself failed.
+        try:
+            self.player.check(script.name, expected)
+        except PlayerLogError as error:
+            failures.append(str(error))
+        if failures:
+            pytest.fail("\n".join(failures), pytrace=False)
+        return result
+
     def ensure(self, mods, no_window, performance=False):
         launch = (mods, no_window, performance)
         try:
@@ -114,7 +138,7 @@ class Game:
                 result = rwh(
                     "run", *config, "--profile", "test", *extras, *args, mods=mods
                 )
-                self.run = result["run"]
+                self.attach(result)
                 self.mods = mods
                 self.launch = launch
                 if not result["ready"]:
@@ -185,8 +209,8 @@ class Scenario(pytest.Item):
     def runtest(self):
         try:
             timeout = "300" if self.get_closest_marker("performance") else "120"
-            result = rwh("exec", "--file", str(self.path), "--timeout", timeout)
-        except RwhError as error:
+            result = game.execute(self.path, timeout)
+        except (RwhError, PlayerLogError) as error:
             pytest.fail(str(error), pytrace=False)
         if self.get_closest_marker("performance"):
             from performance_report import save
@@ -206,3 +230,20 @@ def pytest_terminal_summary(terminalreporter):
         terminalreporter.write_line("")
         for line in performance_summaries:
             terminalreporter.write_line(line)
+
+
+@pytest.fixture
+def distribution_run(request):
+    """Keep the normal runner's ownership and reporting rules for custom profiles."""
+    def execute(manifest, script, mods):
+        game.stop()
+        flags = ["-NoWindow"] if request.config.getoption("--no-window") else []
+        result = rwh("run", "--config", str(manifest), "--", *flags, mods=mods)
+        game.attach(result)
+        try:
+            assert result["ready"], result
+            return game.execute(script, "120")
+        finally:
+            game.stop()
+
+    return execute

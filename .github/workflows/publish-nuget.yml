@@ -1,0 +1,78 @@
+name: Publish FlexVerse to NuGet
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency: nuget-${{ github.event.release.tag_name }}
+
+env:
+  TAG: ${{ github.event.release.tag_name }}
+  DOTNET_NOLOGO: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: nuget
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Check release tag and source
+        run: |
+          python - <<'PY'
+          import os
+          from Scripts.release import version_arg, require
+          tag = os.environ["TAG"]
+          version = version_arg(tag)
+          require(tag == "v" + version, "Invalid release tag")
+          with open(os.environ["GITHUB_ENV"], "a") as env:
+              print(f"VERSION={version}", file=env)
+          PY
+      - name: Download and verify the published assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$TAG" --dir artifacts
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from Scripts.release import verify, require
+          folder = Path("artifacts")
+          require((folder / "commit.txt").read_text().strip() == os.environ["GITHUB_SHA"], "Commit mismatch")
+          verify(folder, os.environ["VERSION"])
+          PY
+      - name: Exchange GitHub OIDC token
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+      - name: Publish verified package
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          dotnet nuget push "artifacts/FlexVerse.$VERSION.nupkg" --skip-duplicate \
+            --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
+
+  verify:
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Compare NuGet payload and build both consumers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python Scripts/release.py "$TAG" --verify-nuget

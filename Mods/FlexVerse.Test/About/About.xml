@@ -14,12 +14,12 @@
       <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
     </li>
     <li>
-      <packageId>flexverse.framework</packageId>
+      <packageId>alx.flexverse</packageId>
       <displayName>FlexVerse</displayName>
     </li>
   </modDependencies>
   <loadAfter>
     <li>brrainz.harmony</li>
-    <li>flexverse.framework</li>
+    <li>alx.flexverse</li>
   </loadAfter>
 </ModMetaData>

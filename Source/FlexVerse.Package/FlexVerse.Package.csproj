@@ -1,6 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
+    <SharedReference Condition="'$(SharedReference)' == ''"
+      >$(ProjectRoot)Source/FlexVerse/obj/$(Configuration)/net10.0/ref/FlexVerse.dll</SharedReference>
+    <SharedRuntime Condition="'$(SharedRuntime)' == ''"
+      >$(ProjectRoot)Source/FlexVerse/bin/$(Configuration)/net10.0/FlexVerse.dll</SharedRuntime>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageId>FlexVerse</PackageId>
     <Description>A declarative UI framework for RimWorld modding.</Description>
     <PackageTags>rimworld;mod;ui;declarative;flexbox</PackageTags>
@@ -8,6 +13,7 @@
       Condition="'$(Configuration)' == 'Release' and '$(_IsPacking)' != 'true'"
       >true</GeneratePackageOnBuild>
     <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
     <!-- The weaving task and its Mono.Cecil dependencies intentionally live in
          tasks/ rather than lib/; they are private build-time assets. -->
     <NoWarn>$(NoWarn);NU5100</NoWarn>
@@ -31,15 +37,15 @@
   </ItemGroup>
   <ItemGroup>
     <None
-      Include="$(ProjectRoot)Source\FlexVerse\bin\$(Configuration)\net10.0\FlexVerse.dll"
+      Include="$(ProjectRoot)README.md;$(ProjectRoot)LICENSE;$(ProjectRoot)THIRD-PARTY-NOTICES.md"
       Pack="true"
-      PackagePath="lib\net10.0"
-      Visible="false"
+      PackagePath="/"
     />
+    <None Include="$(SharedReference)" Pack="true" PackagePath="tools/shared" Visible="false" />
     <None
-      Include="$(ProjectRoot)Source\FlexVerse\bin\$(Configuration)\net10.0\FlexVerse.pdb"
+      Include="$(ProjectRoot)Source/FlexVerse/bin/$(Configuration)/embedded/net10.0/FlexVerse.$(Version).dll"
       Pack="true"
-      PackagePath="lib\net10.0"
+      PackagePath="tools/embedded"
       Visible="false"
     />
     <None
@@ -99,4 +105,24 @@
       Visible="false"
     />
   </ItemGroup>
+  <Target Name="BuildEmbeddedRuntime" BeforeTargets="GenerateNuspec">
+    <MSBuild
+      Projects="../FlexVerse/FlexVerse.csproj"
+      Targets="Build"
+      Properties="Configuration=$(Configuration);BuildEmbeddedRuntime=true"
+    />
+  </Target>
+  <Target
+    Name="ValidateSharedApi"
+    BeforeTargets="GenerateNuspec"
+    DependsOnTargets="CollectApiCompatInputs"
+  >
+    <ValidateAssembliesTask
+      LeftAssemblies="$(SharedReference)"
+      RightAssemblies="$(SharedRuntime)"
+      RoslynAssembliesPath="$(RoslynAssembliesPath)"
+      EnableStrictMode="true"
+      EnableRuleCannotChangeParameterName="true"
+    />
+  </Target>
 </Project>

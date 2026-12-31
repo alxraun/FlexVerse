@@ -3,14 +3,19 @@
   <PropertyGroup>
     <FlexVerseWeaverAssembly>$(MSBuildThisFileDirectory)..\tasks\FlexVerse.Weaver.dll</FlexVerseWeaverAssembly>
     <FlexVerseWeaverDependency>$(MSBuildThisFileDirectory)..\tasks\Mono.Cecil.dll</FlexVerseWeaverDependency>
-    <FlexVerseCopyLocal Condition="'$(FlexVerseCopyLocal)' == ''">false</FlexVerseCopyLocal>
+    <FlexVerseEmbedded Condition="'$(FlexVerseEmbedded)' == ''">false</FlexVerseEmbedded>
   </PropertyGroup>
+  <ItemGroup>
+    <Reference
+      Include="$(MSBuildThisFileDirectory)../tools/shared/FlexVerse.dll"
+      Condition="'$(FlexVerseEmbedded)' != 'true'"
+      Private="false"
+    />
+    <Reference
+      Include="$(MSBuildThisFileDirectory)../tools/embedded/FlexVerse.*.dll"
+      Condition="'$(FlexVerseEmbedded)' == 'true'"
+      Private="true"
+    />
+  </ItemGroup>
   <Import Project="$(MSBuildThisFileDirectory)FlexVerse.Weaving.targets" />
-  <Target Name="ApplyFlexVerseCopyLocal" AfterTargets="ResolveAssemblyReferences">
-    <ItemGroup>
-      <Reference Condition="'%(Reference.Filename)' == 'FlexVerse'">
-        <Private>$(FlexVerseCopyLocal)</Private>
-      </Reference>
-    </ItemGroup>
-  </Target>
 </Project>

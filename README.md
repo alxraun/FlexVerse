@@ -78,6 +78,28 @@ Under the hood is native Unity IMGUI: the same `Rect`, the same `GUI`/`Widgets`,
 
 A rich showcase — [RimRewind](Source/FlexVerse.Test/Explorer/Showcases/RimRewind/): a settings screen with flexbox layout, popup menus, spring hover animations and timeline scenarios. More examples live in the [Behaviors](Skills/flexverse-behaviors/SKILL.md) and [Widgets](Skills/flexverse-widgets/SKILL.md) skills alongside their API references.
 
+## Using the NuGet package
+
+Target RimWorld 1.7 and .NET 10. Add a direct package reference alongside your
+game references. The package includes the source generator and property weaver.
+
+```xml
+<ItemGroup>
+  <PackageReference Include="FlexVerse" Version="[0.1.0-alpha.1]" />
+</ItemGroup>
+```
+
+Shared is the default. NuGet provides a compile-only reference assembly.
+The Workshop mod provides the executable DLL. Declare a dependency on `alx.flexverse` in About.xml
+and load it before your mod. The player needs the separate FlexVerse mod.
+
+For a standalone mod, set `<FlexVerseEmbedded>true</FlexVerseEmbedded>` in
+a project property group. Ship the versioned runtime DLL from the build
+output alongside your mod assembly. Embedded has no Verse.Mod entry of its
+own, so your mod retains its settings handle. Consumers of the same version share
+runtime state. Keep FlexVerse types internal to your mod when interoperating
+with other runtime versions. Neither delivery mode requires Harmony.
+
 ## Build
 
 Requires the .NET SDK 10 (pinned in `global.json`).
@@ -85,6 +107,18 @@ Requires the .NET SDK 10 (pinned in `global.json`).
 ```
 dotnet build
 ```
+
+Build a local package in `.work/pkg/nupkgs/` and run the distribution checks
+with a configured RimWorldHarness installation.
+
+```bash
+dotnet build Source/FlexVerse.Package -c Release
+uv run Scripts/test.py -m distribution Tests/distribution --no-window
+```
+
+For offline checks and local release artifacts, run
+`uv run Scripts/release.py 0.1.0-alpha.1 --dry-run`. See
+[the release guide](Scripts/RELEASE.md) for publishing.
 
 ## License
 

@@ -69,3 +69,5 @@ __pycache__/
 # pytest and RimWorldHarness skill (installed by `rwh init`, regenerable)
 .pytest_cache/
 .agents/skills/rwh/
+
+/artifacts/

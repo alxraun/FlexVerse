@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
-  <packageId>flexverse.framework</packageId>
+  <packageId>alx.flexverse</packageId>
   <name>FlexVerse</name>
   <author>Alx</author>
   <supportedVersions>

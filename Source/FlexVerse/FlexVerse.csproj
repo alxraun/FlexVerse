@@ -4,10 +4,26 @@
     <AssemblyName>FlexVerse</AssemblyName>
     <RootNamespace>FlexVerse</RootNamespace>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <ModName>FlexVerse</ModName>
+
     <IsPackable>false</IsPackable>
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
   </PropertyGroup>
+  <!-- Shared binding stays stable within a major.minor compatibility line. -->
+  <PropertyGroup Condition="'$(BuildEmbeddedRuntime)' != 'true'">
+    <ModName>FlexVerse</ModName>
+    <ProduceReferenceAssembly>true</ProduceReferenceAssembly>
+    <AssemblyVersion>$([System.Text.RegularExpressions.Regex]::Match('$(Version)', '^[0-9]+[.][0-9]+').Value).0.0</AssemblyVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(BuildEmbeddedRuntime)' == 'true'">
+    <AssemblyName>FlexVerse.$(Version)</AssemblyName>
+    <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+    <OutputPath>bin/$(Configuration)/embedded/</OutputPath>
+    <IntermediateOutputPath>obj/$(Configuration)/embedded/</IntermediateOutputPath>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(BuildEmbeddedRuntime)' == 'true'">
+    <!-- Embedded consumers own their Verse.Mod and settings. -->
+    <Compile Remove="FlexVerseMod.cs" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.5041" />
   </ItemGroup>

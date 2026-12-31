@@ -2,7 +2,7 @@
 mods:
   brrainz.harmony:
     workshop: 2009463077
-  flexverse.framework:
+  alx.flexverse:
     path: Mods/FlexVerse
     exclude: [bin/, obj/]
   flexverse.test:
@@ -14,5 +14,5 @@ hooks:
 timeouts:
   run: 900
 profiles:
-  test: [brrainz.harmony, flexverse.framework, flexverse.test]
-  default: [brrainz.harmony, flexverse.framework, flexverse.test]
+  test: [brrainz.harmony, alx.flexverse, flexverse.test]
+  default: [brrainz.harmony, alx.flexverse, flexverse.test]

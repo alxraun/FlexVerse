@@ -163,8 +163,15 @@ namespace FlexVerse.Weaver
                     return type;
 
                 var assemblyResolver = _weaver.ModuleDefinition.AssemblyResolver;
+                const string embeddedPrefix = "FlexVerse.";
                 var flexVerseReference = _weaver.ModuleDefinition.AssemblyReferences.FirstOrDefault(
-                    a => a.Name == "FlexVerse"
+                    a =>
+                        a.Name == "FlexVerse"
+                        || (
+                            a.Name.StartsWith(embeddedPrefix, StringComparison.Ordinal)
+                            && a.Name.Length > embeddedPrefix.Length
+                            && char.IsDigit(a.Name[embeddedPrefix.Length])
+                        )
                 );
 
                 if (flexVerseReference != null)

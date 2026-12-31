@@ -64,7 +64,7 @@ namespace FlexVerse
                 return;
             }
 
-            DefaultSink($"[FV][{Origin()}][{level}] {@event} {FormatVars(vars)}");
+            DefaultSink(level == "ERROR", $"[FV][{Origin()}][{level}] {@event} {FormatVars(vars)}");
         }
 
         private static string FormatVars((string key, object value)[] vars)
@@ -112,14 +112,14 @@ namespace FlexVerse
             return $"{type}:{method.Name}";
         }
 
-        private static readonly Lazy<Action<string>> Sink = new(CreateSink);
+        private static readonly Lazy<Action<bool, string>> Sink = new(CreateSink);
 
-        private static void DefaultSink(string payload)
+        private static void DefaultSink(bool error, string payload)
         {
-            Sink.Value($"[{UnityEngine.Time.frameCount}]{payload}");
+            Sink.Value(error, $"[{UnityEngine.Time.frameCount}]{payload}");
         }
 
-        private static Action<string> CreateSink()
+        private static Action<bool, string> CreateSink()
         {
 #if DEBUG
             // UnityEngine.Debug.Log feeds Verse's 10,000-message counter. Write
@@ -133,14 +133,21 @@ namespace FlexVerse
                 return BindFileLog(method);
 #endif
             // Offline shims have no Player.log.
-            return Console.WriteLine;
+            return (_, message) => Console.WriteLine(message);
         }
 
 #if DEBUG
-        private static Action<string> BindFileLog(MethodInfo method)
+        private static Action<bool, string> BindFileLog(MethodInfo method)
         {
             var write = method.CreateDelegate<Action<EngineLogLevel, string, string, string>>();
-            return message => write(EngineLogLevel.Information, "FlexVerse", message, null);
+            // Waylith flushes errors immediately, including those caught by the UI loop.
+            return (error, message) =>
+                write(
+                    error ? EngineLogLevel.Error : EngineLogLevel.Information,
+                    "FlexVerse",
+                    message,
+                    null
+                );
         }
 #endif
     }
