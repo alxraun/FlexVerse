@@ -22,6 +22,9 @@ MOD = ROOT / "Mods/FlexVerse"
 REPO = "alxraun/FlexVerse"
 NUMBER = r"(?:0|[1-9][0-9]*)"
 IDENT = rf"(?:{NUMBER}|[0-9A-Za-z-]*[A-Za-z-][0-9A-Za-z-]*)"
+EVIDENCE = "tests.json"
+INDEX_ATTEMPTS = 66
+INDEX_INTERVAL = 60
 
 
 def version_arg(value):
@@ -50,6 +53,22 @@ def digest(path):
 
 def files(folder, version):
     return folder / f"FlexVerse-{version}.zip", folder / f"FlexVerse.{version}.nupkg"
+
+
+def evidence(folder, version, sha):
+    mod, package = files(folder, version)
+    return {
+        "version": version,
+        "commit": sha,
+        "artifacts": {path.name: digest(path) for path in (mod, package)},
+    }
+
+
+def read_evidence(folder):
+    try:
+        return json.loads((folder / EVIDENCE).read_text())
+    except (OSError, ValueError):
+        return None
 
 
 def verify(folder, version):
@@ -84,8 +103,8 @@ def verify_metadata(nuget, version):
 
 def build(folder, version, sha):
     folder.mkdir(parents=True, exist_ok=True)
+    (folder / EVIDENCE).unlink(missing_ok=True)
     mod, package = files(folder, version)
-    run("dotnet", "test", "-p:NuGetAudit=false", "-v:q")
     with tempfile.TemporaryDirectory(dir=folder) as tmp:
         stage = Path(tmp)
         run("dotnet", "build", "Source/FlexVerse.Package", "-c", "Release",
@@ -117,12 +136,14 @@ def build(folder, version, sha):
 
 
 def tests(folder, version, live):
+    run("dotnet", "test", "-p:NuGetAudit=false", "-v:q")
     env = dict(os.environ, FV_VERSION=version, FV_PACKAGE=str(files(folder, version)[1]))
     args = ["uv", "run", "Scripts/test.py", "--no-window"]
     run(*args, "-m", "distribution", "Tests/distribution",
         *([] if live else ["--ignore=Tests/distribution/test_runtime.py"]), env=env)
     if live:
-        run(*args)
+        # pytest.ini excludes widgets; releases require them and exclude performance.
+        run(*args, "-m", "not performance and not distribution", env=env)
 
 
 def publish(folder, version, sha, draft, resume):
@@ -171,14 +192,14 @@ def payload(path):
 
 def gallery_payload(name, version):
     url = f"https://api.nuget.org/v3-flatcontainer/flexverse/{version}/{name}".lower()
-    for attempt in range(31):
+    for attempt in range(INDEX_ATTEMPTS):
         try:
             with urllib.request.urlopen(url, timeout=30) as response:
                 return payload(io.BytesIO(response.read()))
         except urllib.error.HTTPError as exc:
-            if exc.code != 404 or attempt == 30:
+            if exc.code != 404 or attempt == INDEX_ATTEMPTS - 1:
                 raise
-            time.sleep(20)
+            time.sleep(INDEX_INTERVAL)
 
 
 def verify_nuget(version):
@@ -249,11 +270,24 @@ def main(argv=None):
                     "Remote tag exists. Use --resume with the original artifacts.")
     if args.resume:
         require((folder / "commit.txt").read_text().strip() == sha, "Different source revision")
+        verify(folder, version)
     else:
         build(folder, version, sha + ("-dirty" if dirty else ""))
-    verify(folder, version)
-    tests(folder, version, not args.dry_run)
-    verify(folder, version)
+
+    before = evidence(folder, version, sha)
+    saved = read_evidence(folder) if args.resume else None
+    if saved is not None:
+        require(saved == before, "Artifacts changed since verification")
+        print("Reusing successful tests for the same commit and artifacts")
+    else:
+        tests(folder, version, not args.dry_run)
+        verify(folder, version)
+        require(evidence(folder, version, sha) == before, "Artifacts changed during tests")
+        if not args.dry_run:
+            require(output("git", "rev-parse", "HEAD") == sha and not output("git", "status", "--porcelain"),
+                    "Source changed during tests")
+            # Keep successful local tests across interrupted uploads. Never upload this file.
+            (folder / EVIDENCE).write_text(json.dumps(before, indent=2, sort_keys=True) + "\n")
     if not args.dry_run:
         publish(folder, version, sha, args.draft, args.resume)
     print(f"Verified {folder}")

@@ -16,7 +16,7 @@ def test_exclusive_mode(flag):
     assert error.value.code == 2
 
 
-@pytest.mark.parametrize("status, retries", [(403, 0), (404, 30)])
+@pytest.mark.parametrize("status, retries", [(403, 0), (404, 65)])
 def test_gallery_error(monkeypatch, status, retries):
     sleeps = []
 
@@ -28,7 +28,7 @@ def test_gallery_error(monkeypatch, status, retries):
     with pytest.raises(HTTPError) as error:
         release.gallery_payload("FlexVerse.0.1.0.nupkg", "0.1.0")
     assert error.value.code == status
-    assert sleeps == [20] * retries
+    assert sleeps == [60] * retries
 
 
 @pytest.mark.parametrize("problem", ["checksum", "version", "gallery", "restore", None])
@@ -94,5 +94,5 @@ def test_verification(monkeypatch, tmp_path, package, version, problem):
         assert not builds
     else:
         release.main(args)
-        assert sleeps == [20]
+        assert sleeps == [60]
         assert builds == ["shared", "embedded"]

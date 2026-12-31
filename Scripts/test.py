@@ -8,10 +8,9 @@ Usage:
 
 Player.log is checked at startup and around each live scenario. Waylith ERROR
 and CRIT records and FlexVerse [ERROR] events fail the test. Warnings are
-diagnostic. To require exactly one intentional error, add a line to the CSX
-file such as "// expect-log-error: [Verse] exact message". Repeat the line
-for repeated errors. FlexVerse expectations start at [FV] without the frame
-number. Startup errors and CRIT records cannot be exempted.
+diagnostic. FlexVerse [ERROR] records ignore the changing frame number.
+The default marker selection excludes widgets, performance and distribution;
+pass -m to override it.
 
 The offline xunit suite has no wrapper: it is plain `dotnet test`
 (Source/FlexVerse.Test/Xunit). Exit codes: 0 pass, 1 failures,

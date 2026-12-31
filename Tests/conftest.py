@@ -7,8 +7,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from player_log import EXPECT, PlayerLog, PlayerLogError
-from reporting import Reporting
+from reporting import PlayerLog, PlayerLogError, Reporting
 
 ROOT = Path(__file__).resolve().parents[1]
 TESTS = ROOT / "Tests"
@@ -103,7 +102,6 @@ class Game:
     def execute(self, script, timeout):
         phase = "startup" if not self.player.offset else "between scenarios"
         self.player.check(phase)
-        expected = EXPECT.findall(script.read_text(encoding="utf-8-sig"))
         failures = []
         try:
             result = rwh("exec", "--file", str(script), "--timeout", timeout)
@@ -112,7 +110,7 @@ class Game:
 
         # Consume errors even when the CSX assertion itself failed.
         try:
-            self.player.check(script.name, expected)
+            self.player.check(script.name)
         except PlayerLogError as error:
             failures.append(str(error))
         if failures:
