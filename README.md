@@ -118,7 +118,7 @@ uv run Scripts/test.py -m distribution Tests/distribution --no-window
 
 For offline checks and local release artifacts, run
 `uv run Scripts/release.py 0.1.0-alpha.1 --dry-run`. See
-[the release guide](Scripts/RELEASE.md) for publishing.
+[the release guide](docs/RELEASE.md) for publishing.
 
 ## License
 
