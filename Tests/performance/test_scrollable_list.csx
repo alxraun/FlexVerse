@@ -35,6 +35,7 @@ BenchScene CreateVanilla(ScrollListState state)
     var scene = new BenchScene { Name = "scrollable-list-vanilla", Width = Width, Height = Height };
     scene.Render = (rect, info) =>
     {
+        RecordingScrollState.Observe(Event.current, state);
         BenchDraw.Background(rect, Background);
         var contentRect = new Rect(0f, 0f, rect.width, Count * RowHeight);
         Widgets.BeginScrollView(rect, ref state.Value, contentRect, false);
@@ -97,6 +98,11 @@ BenchScene CreateFlex()
         Height = 100f.Percent(),
         ScrollHorizontal = false,
         ScrollVertical = true,
+        // Waylith's native GUI.BeginScrollView scrolls 40 px per raw wheel delta unit
+        // (measured from real RWH.Mouse.Scroll input in the scenario). The product
+        // default WheelStep is 42 and is recorded separately by
+        // Tests/widgets/scrollview/test_scrollview_wheel_step.csx.
+        WheelStep = 40f,
         BackgroundColor = Background,
         Children = rows,
     };
@@ -125,6 +131,7 @@ BenchScene CreateFlex()
     };
     scene.Render = (rect, info) =>
     {
+        RecordingScrollState.Observe(Event.current, flexState);
         FVUI.Render(key, rect, scroll);
         var engine = FVUI.GetEngine(key);
         info.DidLayout = engine.DidLayoutCalculationHappenThisCycle;
@@ -138,6 +145,7 @@ var vanillaState = new ScrollListState();
 var vanillaScene = CreateVanilla(vanillaState);
 var vanillaHost = await Bench.Open(vanillaScene, "scrollable-list-vanilla");
 var vanillaInitial = await vanillaHost.Shot("initial");
+vanillaState.ResetInput();
 var vanillaTopLeft = vanillaState.Get();
 var scrollPoint = vanillaHost.PixelPoint(ContentWidth * 0.5f, ContentHeight * 0.5f);
 await Rwh.Mouse.Move(scrollPoint.X, scrollPoint.Y);
@@ -153,6 +161,7 @@ Bench.Close(vanillaHost);
 var flexScene = CreateFlex();
 var flexHost = await Bench.Open(flexScene, "scrollable-list-flex");
 var flexInitial = await flexHost.Shot("initial");
+flexState.ResetInput();
 var flexTopLeft = flexState.Get();
 Bench.AssertApprox(InitialScroll, flexTopLeft.y, 0.75f, "flex initial scroll");
 var flexScrollPoint = flexHost.PixelPoint(ContentWidth * 0.5f, ContentHeight * 0.5f);
@@ -164,8 +173,25 @@ await Rwh.Mouse.Move(1, 1);
 await Rwh.WaitFrames(2);
 var flexAfterScroll = flexState.Get();
 Assert.True((flexAfterScroll - flexTopLeft).sqrMagnitude > 0.5f, "flex list did not scroll");
+Assert.Equal(vanillaState.WheelEvents, flexState.WheelEvents, "scroll wheel event count");
+Assert.True(
+    vanillaState.WheelEvents > 0 && vanillaState.WheelDeltaY != 0f,
+    "scroll wheel events must be observed by the scenario"
+);
+Bench.AssertApprox(vanillaState.WheelDeltaY, flexState.WheelDeltaY, 0.001f, "scroll wheel delta equivalence");
+Bench.AssertApprox(
+    vanillaState.Get().y - InitialScroll,
+    vanillaState.WheelDeltaY * 40f,
+    1f,
+    $"vanilla wheel semantics (events {vanillaState.WheelEvents}, delta {vanillaState.WheelDeltaY})"
+);
 Bench.AssertApprox(vanillaState.Get().x, flexAfterScroll.x, 1f, "scroll x equivalence");
-Bench.AssertApprox(vanillaState.Get().y, flexAfterScroll.y, 1f, "scroll y equivalence");
+Bench.AssertApprox(
+    vanillaState.Get().y,
+    flexAfterScroll.y,
+    1f,
+    $"scroll y equivalence (wheel events {vanillaState.WheelEvents}, delta {vanillaState.WheelDeltaY}, vanilla {vanillaState.Get()}, flex {flexAfterScroll})"
+);
 var flexAfter = await flexHost.Shot("scrolled");
 Bench.Close(flexHost);
 
@@ -202,5 +228,24 @@ sealed class ScrollListState
 {
     public Vector2 Value;
     public IPropertyRef Ref;
+    public int WheelEvents;
+    public float WheelDeltaY;
     public Vector2 Get() => Ref != null ? ((Behavior<Vector2>)Ref.Get()).Value : Value;
+    public void ResetInput()
+    {
+        WheelEvents = 0;
+        WheelDeltaY = 0f;
+    }
+}
+
+static class RecordingScrollState
+{
+    public static void Observe(Event current, ScrollListState state)
+    {
+        if (current != null && current.type == EventType.ScrollWheel)
+        {
+            state.WheelEvents++;
+            state.WheelDeltaY += current.delta.y;
+        }
+    }
 }

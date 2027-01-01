@@ -17,6 +17,12 @@
 * `Tests/conftest.py` -> `Tests/performance_report.py` -> `.rwh/runs/<NNNN>/pytest/performance/`
 * `Tests/conftest.py` -> `rwh.yaml` + `.rwh/performance.yaml` -> `rwh run --config ... [-- -NoWindow]` -> `dotnet build -c Release` -> Release assemblies without `-FlexVerseLog`
 * `Tests/conftest.py` -> `rwh exec --timeout 300` -> `BENCH_CASE` + `BENCH_FRAME` + `BENCH_PASS` -> `samples.csv` + `frames.csv` + `results.csv` + `paired.csv` + `metadata.json` + `summary.txt`
+* `BenchmarkWindow.DoWindowContents` -> `Event.current.type` == `_passInfo.EventType` -> `Scene.Draw` -> `_passInfo.EventTypeAfter` -> `BenchRecorder.EndPass` -> `BENCH_PASS` -> `samples.csv.event_type` + `samples.csv.event_after_type`
+* `Tests/performance/test_measurement_boundaries.csx` -> `Bench.MeasureFrames` | `Bench.Measure` -> `kind == control` -> `BenchRecorder.Tick` + `Time.unscaledDeltaTime` -> `frames.csv` | `results.csv`
+* `performance_report.build_pairs` -> `case.kind != control` => `paired.csv`
+* `Bench.BeginScenario` -> `EngineApplication.FrameRateCapDescription` + `EngineWindow.MonitorRefreshRate` + `Prefs.ScreenWidth` -> `BENCH_ENV` -> `metadata.json.environment`
+* `performance_report.validate` -> `pass_ms_by_frame` + `passes_by_event` -> `results.csv.frame_pass_*` + `events.csv`
+* `Scripts/compare.py` -> `resolve_sessions` -> `.rwh/runs/<NNNN>/pytest/performance` | `results.csv` | `<series>/<session>/results.csv` -> `compare` -> `CONDITION` | `incomplete cases` | `within spread` | `differs`
 ]]>
 </codemap>
 </m-pytest-performance>

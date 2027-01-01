@@ -19,6 +19,7 @@ MARKERS = {
     "runtime",
     "performance",
     "widgets",
+    "soak",
 }
 _performance_manifest = None
 performance_summaries = []
@@ -88,6 +89,15 @@ def scenario_mods(path):
             or len(set(mods)) != len(mods)):
         raise pytest.Collector.CollectError(f"{manifest}: expected 'with' listing unique package IDs")
     return tuple(mods)
+
+
+def directory_markers(parts):
+    """Markers from the directory names under Tests/; nested directories combine."""
+    markers = []
+    for part in parts:
+        if part in MARKERS and part not in markers:
+            markers.append(part)
+    return tuple(markers)
 
 
 class Game:
@@ -188,8 +198,8 @@ class Script(pytest.File):
         if item.mods:
             item.add_marker("compatibility")
             parts = parts[2:]  # package IDs are not markers
-        if parts and parts[0] in MARKERS:
-            item.add_marker(parts[0])
+        for marker in directory_markers(parts):
+            item.add_marker(marker)
         yield item
 
 
@@ -198,15 +208,21 @@ class Scenario(pytest.Item):
         return self.path, 0, self.name
 
     def setup(self):
+        marker_launch = bool(
+            self.get_closest_marker("performance") or self.get_closest_marker("soak")
+        )
         game.ensure(
             self.mods,
             self.config.getoption("--no-window"),
-            bool(self.get_closest_marker("performance")),
+            marker_launch,
         )
 
     def runtest(self):
         try:
-            timeout = "300" if self.get_closest_marker("performance") else "120"
+            performance_like = bool(
+                self.get_closest_marker("performance") or self.get_closest_marker("soak")
+            )
+            timeout = "300" if performance_like else "120"
             result = game.execute(self.path, timeout)
         except (RwhError, PlayerLogError) as error:
             pytest.fail(str(error), pytrace=False)

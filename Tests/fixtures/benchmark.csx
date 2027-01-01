@@ -10,8 +10,11 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
 using FlexVerse;
+using RimWorld;
 using UnityEngine;
 using Verse;
+using EngineApplication = Waylith.EngineApplication;
+using EngineWindow = Waylith.EngineWindow;
 using Waylith.Graphics.Textures;
 
 /// <summary>Marker data for one timed UI pass.</summary>
@@ -19,6 +22,10 @@ public sealed class BenchPassInfo
 {
     public bool DidLayout;
     public int Calls;
+    public int EventType = -1;
+    public int EventTypeAfter = -1;
+    public string EventName;
+    public string EventNameAfter;
 }
 
 public delegate void BenchRender(Rect rect, BenchPassInfo info);
@@ -64,6 +71,7 @@ public sealed class BenchRecorder
     readonly int _frames;
     readonly long _frequency = Stopwatch.Frequency;
     readonly long[] _boundaryTs;
+    readonly double[] _frameMs;
     readonly int[] _boundaryGc0;
     readonly int[] _boundaryGc1;
     readonly int[] _boundaryGc2;
@@ -74,8 +82,12 @@ public sealed class BenchRecorder
     readonly int[] _passFrame;
     readonly int[] _passInFrame;
     readonly int[] _passEvent;
+    readonly int[] _passEventAfter;
+    readonly string[] _passEventName;
+    readonly string[] _passEventNameAfter;
     readonly byte[] _passLayout;
     readonly int[] _passCalls;
+    readonly bool _frameOnly;
 
     int _passCount;
     bool _armed;
@@ -86,10 +98,12 @@ public sealed class BenchRecorder
     int _framePassCount;
     int _pendingPassInFrame;
 
-    public BenchRecorder(int frames)
+    public BenchRecorder(int frames, bool frameOnly = false)
     {
         _frames = frames;
+        _frameOnly = frameOnly;
         _boundaryTs = new long[frames + 1];
+        _frameMs = frameOnly ? new double[frames] : null;
         _boundaryGc0 = new int[frames + 1];
         _boundaryGc1 = new int[frames + 1];
         _boundaryGc2 = new int[frames + 1];
@@ -100,6 +114,9 @@ public sealed class BenchRecorder
         _passFrame = new int[capacity];
         _passInFrame = new int[capacity];
         _passEvent = new int[capacity];
+        _passEventAfter = new int[capacity];
+        _passEventName = new string[capacity];
+        _passEventNameAfter = new string[capacity];
         _passLayout = new byte[capacity];
         _passCalls = new int[capacity];
     }
@@ -107,8 +124,25 @@ public sealed class BenchRecorder
     public int PassCount => _passCount;
     public bool Complete => _complete;
     public bool Overflow => _overflow;
+    public bool FrameOnly => _frameOnly;
 
     public void Arm() => _armed = true;
+
+    /// <summary>
+    /// Records one frame without a UI pass. The interval is the engine's own frame delta
+    /// (Time.unscaledDeltaTime): no window callback exists to timestamp, and the harness
+    /// frame callback fires once per two game frames.
+    /// </summary>
+    public bool Tick(double frameMs)
+    {
+        Assert.True(_frameOnly, "BenchRecorder.Tick requires a frame-only recorder");
+        BeginPass(true, 0);
+        if (_complete)
+            return true;
+        if (_started)
+            _frameMs[_frameIndex] = frameMs;
+        return false;
+    }
 
     void SetBoundary(int index, long timestamp)
     {
@@ -150,6 +184,9 @@ public sealed class BenchRecorder
         if (!_started)
             return false;
 
+        if (_frameOnly)
+            return false;
+
         if (_framePassCount >= MaxPassesPerFrame || _passCount >= _passStart.Length)
         {
             _overflow = true;
@@ -167,9 +204,14 @@ public sealed class BenchRecorder
         long endAlloc,
         bool didLayout,
         int calls,
-        int eventType
+        int eventType,
+        int eventTypeAfter,
+        string eventName,
+        string eventNameAfter
     )
     {
+        Assert.False(_frameOnly, "frame-only recorder cannot record UI passes");
+
         if (_overflow || _passCount >= _passStart.Length)
         {
             _overflow = true;
@@ -183,6 +225,9 @@ public sealed class BenchRecorder
         _passFrame[index] = _frameIndex;
         _passInFrame[index] = _pendingPassInFrame;
         _passEvent[index] = eventType;
+        _passEventAfter[index] = eventTypeAfter;
+        _passEventName[index] = eventName;
+        _passEventNameAfter[index] = eventNameAfter;
         _passLayout[index] = didLayout ? (byte)1 : (byte)0;
         _passCalls[index] = calls;
     }
@@ -215,8 +260,9 @@ public sealed class BenchRecorder
         for (var i = 0; i < _passCount; i++)
             passesPerFrame[_passFrame[i]]++;
 
-        for (var i = 0; i < frames; i++)
-            Assert.True(passesPerFrame[i] > 0, $"{caseId}: frame {i} recorded no UI pass");
+        if (!_frameOnly)
+            for (var i = 0; i < frames; i++)
+                Assert.True(passesPerFrame[i] > 0, $"{caseId}: frame {i} recorded no UI pass");
 
         var invariant = CultureInfo.InvariantCulture;
         Console.WriteLine(
@@ -225,7 +271,9 @@ public sealed class BenchRecorder
 
         for (var i = 0; i < frames; i++)
         {
-            var frameMs = (_boundaryTs[i + 1] - _boundaryTs[i]) * 1000.0 / _frequency;
+            var frameMs = _frameOnly
+                ? _frameMs[i]
+                : (_boundaryTs[i + 1] - _boundaryTs[i]) * 1000.0 / _frequency;
             Assert.True(
                 double.IsFinite(frameMs) && frameMs > 0,
                 $"{caseId}: invalid frame {i} time {frameMs}"
@@ -251,7 +299,7 @@ public sealed class BenchRecorder
             Assert.True(_passAlloc[i] >= 0, $"{caseId}: negative pass allocation");
             Console.WriteLine(
                 FormattableString.Invariant(
-                    $"BENCH_PASS\t{Clean(caseId)}\t{_passFrame[i]}\t{_passInFrame[i]}\t{_passEvent[i]}\t{_passLayout[i]}\t{_passCalls[i]}\t{ms:R}\t{_passAlloc[i]}"
+                    $"BENCH_PASS\t{Clean(caseId)}\t{_passFrame[i]}\t{_passInFrame[i]}\t{_passEvent[i]}\t{Clean(_passEventName[i])}\t{_passEventAfter[i]}\t{Clean(_passEventNameAfter[i])}\t{_passLayout[i]}\t{_passCalls[i]}\t{ms:R}\t{_passAlloc[i]}"
                 )
             );
         }
@@ -323,6 +371,16 @@ public sealed class BenchmarkWindow : Window
         if (newFrame)
             _frameCount++;
 
+        // Capture the IMGUI event type before the scene runs: the scene may consume it
+        // (Event.current.Use() turns it into Used) and the stored type must stay the input one.
+        var eventType = Event.current != null ? (int)Event.current.type : -1;
+        // Enum names come from the game itself and are resolved outside the timed region.
+        var eventName = Event.current != null ? Event.current.type.ToString() : "None";
+        _passInfo.EventType = eventType;
+        _passInfo.EventName = eventName;
+        _passInfo.EventTypeAfter = -1;
+        _passInfo.EventNameAfter = null;
+
         var recorder = Recorder;
         var record = false;
         long passStart = 0;
@@ -341,12 +399,13 @@ public sealed class BenchmarkWindow : Window
         _passInfo.DidLayout = false;
         _passInfo.Calls = 0;
         Scene.Draw(inRect, _passInfo);
+        _passInfo.EventTypeAfter = Event.current != null ? (int)Event.current.type : -1;
 
         if (record)
         {
             var passEnd = Stopwatch.GetTimestamp();
             var passEndAlloc = GC.GetAllocatedBytesForCurrentThread();
-            var eventType = Event.current != null ? (int)Event.current.type : -1;
+            _passInfo.EventNameAfter = Event.current != null ? Event.current.type.ToString() : "None";
             recorder.EndPass(
                 passStart,
                 passEnd,
@@ -354,7 +413,10 @@ public sealed class BenchmarkWindow : Window
                 passEndAlloc,
                 _passInfo.DidLayout,
                 _passInfo.Calls,
-                eventType
+                eventType,
+                _passInfo.EventTypeAfter,
+                eventName,
+                _passInfo.EventNameAfter
             );
         }
     }
@@ -418,6 +480,8 @@ public static class Bench
 {
     public const int WarmupFrames = 120;
     public const int MeasuredFrames = 600;
+    public const int TargetFrameRate = 144;
+    static bool _pacingReportedFresh;
 
     public static string Clean(string value) =>
         (value ?? "").Replace('\t', ' ').Replace('\r', ' ').Replace('\n', ' ');
@@ -468,6 +532,12 @@ public static class Bench
     public static void BeginScenario(string scenario)
     {
         VerifyReleaseEnvironment();
+        // Pin frame pacing explicitly: under -NoWindow the Waylith monitor-refresh
+        // safety net can latch to the display cap at an arbitrary moment (or never),
+        // which makes whole-frame timings incomparable between sessions. An explicit
+        // override disables the safety net and paces every session to the same cap.
+        Application.targetFrameRate = TargetFrameRate;
+        EngineWindow.TargetFrameRateOverride = TargetFrameRate;
         var flexAssembly = typeof(FVUI).Assembly;
         var explorerAssembly = typeof(FlexVerse.Test.Explorer.ExplorerMod).Assembly;
         var mods = string.Join(
@@ -486,13 +556,52 @@ public static class Bench
         Env("explorer_open", "False");
         Env("mods", mods);
         Env("resolution", $"{width}x{height}");
+        // Persisted Prefs screen size: under -NoWindow it selects the frame pacing
+        // (640x540 paces at the monitor refresh, 1280x1080 runs uncapped).
+        Env("prefs_screen_size", $"{Prefs.ScreenWidth}x{Prefs.ScreenHeight}");
         Env("ui_scale", Prefs.UIScale.ToString("R", invariant));
+        Env("monitor_refresh_rate_hz", EngineWindow.MonitorRefreshRate.ToString("R", invariant));
+        Env(
+            "screen_refresh_rate_hz",
+            Screen.currentResolution.refreshRateRatio.value.ToString("R", invariant)
+        );
+        Env("application_target_frame_rate", Application.targetFrameRate.ToString(invariant));
+        Env("engine_window_target_frame_rate", EngineWindow.TargetFrameRate.ToString(invariant));
+        Env(
+            "engine_window_target_frame_rate_override",
+            EngineWindow.TargetFrameRateOverride?.ToString(invariant) ?? "none"
+        );
+        Env("frame_rate_cap", EngineApplication.FrameRateCapDescription);
+        Env("unity_version", Application.unityVersion);
+        Env("rimworld_version", VersionControl.CurrentVersionString);
+        Env("vsync_count", QualitySettings.vSyncCount.ToString(invariant));
         Env("processor_count", Environment.ProcessorCount.ToString(invariant));
         Env("os", RuntimeInformation.OSDescription);
         Env("runtime", RuntimeInformation.FrameworkDescription);
         Env("flexverse_assembly", flexAssembly.Location);
         Env("explorer_assembly", explorerAssembly.Location);
         Env("command_line", string.Join(" ", Environment.GetCommandLineArgs()));
+        _pacingReportedFresh = false;
+    }
+
+    static void ReportPacingAfterFrames()
+    {
+        if (_pacingReportedFresh)
+            return;
+        _pacingReportedFresh = true;
+        var invariant = CultureInfo.InvariantCulture;
+        Console.WriteLine(
+            $"BENCH_ENV\tapplication_target_frame_rate\t{Application.targetFrameRate.ToString(invariant)}"
+        );
+        Console.WriteLine(
+            $"BENCH_ENV\tengine_window_target_frame_rate\t{EngineWindow.TargetFrameRate.ToString(invariant)}"
+        );
+        Console.WriteLine(
+            $"BENCH_ENV\tengine_window_target_frame_rate_override\t{EngineWindow.TargetFrameRateOverride?.ToString(invariant) ?? "none"}"
+        );
+        Console.WriteLine(
+            $"BENCH_ENV\tframe_rate_cap\t{Clean(EngineApplication.FrameRateCapDescription)}"
+        );
     }
 
     public static async Task<BenchmarkWindow> Open(BenchScene scene, string label)
@@ -511,6 +620,7 @@ public static class Bench
         try
         {
             await Rwh.WaitFrames(2);
+            ReportPacingAfterFrames();
             Assert.True(Find.WindowStack.IsOpen(window), "benchmark window closed unexpectedly");
             Assert.True(
                 Find.WindowStack.GetsInput(window),
@@ -621,6 +731,58 @@ public static class Bench
     {
         Console.WriteLine(
             $"BENCH_CHECK\t{Clean(workload)}\t{size}\t{Clean(kind)}\t{Clean(detail)}\t{screenshots}"
+        );
+    }
+
+    /// <summary>
+    /// Frame-only measurement without any benchmark window: whole-frame intervals of an
+    /// </summary>
+    public static async Task MeasureFrames(
+        string caseId,
+        string scenario,
+        string workload,
+        string kind,
+        string phase,
+        string variant,
+        int size,
+        string scope,
+        string notes = "",
+        int warmup = WarmupFrames,
+        int frames = MeasuredFrames
+    )
+    {
+        Assert.True(
+            !Find.WindowStack.Windows.Any(w => w is BenchmarkWindow),
+            $"{caseId}: another benchmark window is open"
+        );
+        await Rwh.Mouse.Move(1, 1);
+        await Rwh.WaitFrames(warmup);
+        ReportPacingAfterFrames();
+        var recorder = new BenchRecorder(frames, frameOnly: true);
+        recorder.Arm();
+        var waited = 0;
+        while (!recorder.Complete)
+        {
+            await Rwh.WaitFrames(1);
+            recorder.Tick(UnityEngine.Time.unscaledDeltaTime * 1000.0);
+            waited++;
+            Assert.True(
+                waited <= frames + 120,
+                $"{caseId}: frame-only benchmark did not complete after {waited} frames"
+            );
+        }
+        recorder.Export(
+            caseId,
+            scenario,
+            workload,
+            kind,
+            phase,
+            variant,
+            size,
+            scope,
+            warmup,
+            frames,
+            notes
         );
     }
 

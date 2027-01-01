@@ -1,6 +1,7 @@
 # parents: @.frostline/graph/m-pytest-performance.xml
 """Persist raw benchmark samples, summaries and paired deltas for the producing Run."""
 import csv
+import hashlib
 import json
 import math
 import subprocess
@@ -16,7 +17,12 @@ EXPECTED_FRAMES = 600
 SAMPLES_FIELDS = [
     "scenario", "case_id", "workload", "kind", "phase", "variant", "size",
     "frame", "pass", "event", "did_layout", "calls", "ms", "alloc_bytes",
+    "event_type", "event_after", "event_after_type",
 ]
+# Control cases measure the boundaries of the measurement itself (empty area, empty
+# window, empty FlexVerse root, single Label). They are reported as-is and never
+# subtracted from other cases or paired.
+CONTROL_KIND = "control"
 FRAMES_FIELDS = [
     "scenario", "case_id", "workload", "kind", "phase", "variant", "size",
     "frame", "frame_ms", "gc0", "gc1", "gc2", "passes",
@@ -28,9 +34,20 @@ RESULT_FIELDS = [
     "calls_per_frame", "calls_per_pass",
     "pass_ms_mean", "pass_ms_p50", "pass_ms_p95", "pass_ms_p99",
     "pass_alloc_mean", "pass_alloc_p50", "pass_alloc_p95", "pass_alloc_p99",
+    "frame_pass_ms_mean", "frame_pass_ms_p50", "frame_pass_ms_p95", "frame_pass_ms_p99",
+    "frame_pass_alloc_mean", "frame_pass_alloc_p50", "frame_pass_alloc_p95",
+    "frame_pass_alloc_p99", "frame_calls_mean",
     "frame_ms_mean", "frame_ms_p50", "frame_ms_p95", "frame_ms_p99",
     "frame_alloc_mean", "gc0", "gc1", "gc2", "gc_total",
     "layout_passes", "notes",
+]
+# UI cost per frame is the sum of the frame's UI passes (all IMGUI events); frame_ms and
+# GC stay whole-process. events.csv splits the passes of one case by IMGUI event type.
+EVENT_FIELDS = [
+    "scenario", "case_id", "workload", "kind", "phase", "variant", "size",
+    "event", "event_type", "passes", "passes_per_frame", "share",
+    "pass_ms_mean", "pass_ms_p50", "pass_ms_p95", "pass_ms_p99",
+    "pass_alloc_mean", "pass_alloc_p95", "layout_passes",
 ]
 PAIRED_FIELDS = [
     "scenario", "workload", "size",
@@ -149,7 +166,7 @@ def parse(stdout):
             frames[case_id] = []
         elif line.startswith("BENCH_PASS\t"):
             parts = line.split("\t")
-            if len(parts) != 9:
+            if len(parts) != 12:
                 pytest.fail(f"Malformed BENCH_PASS line: {line}", pytrace=False)
             case_id = parts[1]
             if case_id not in passes:
@@ -158,10 +175,13 @@ def parse(stdout):
                 "frame": int(parts[2]),
                 "pass": int(parts[3]),
                 "event": int(parts[4]),
-                "did_layout": int(parts[5]),
-                "calls": int(parts[6]),
-                "ms": float(parts[7]),
-                "alloc_bytes": int(parts[8]),
+                "event_type": parts[5],
+                "event_after": int(parts[6]),
+                "event_after_type": parts[7],
+                "did_layout": int(parts[8]),
+                "calls": int(parts[9]),
+                "ms": float(parts[10]),
+                "alloc_bytes": int(parts[11]),
             })
         elif line.startswith("BENCH_FRAME\t"):
             parts = line.split("\t")
@@ -202,6 +222,9 @@ def validate(cases, passes, frames):
         ordered_frames = sorted(frame_rows, key=lambda r: r["frame"])
         if [r["frame"] for r in ordered_frames] != list(range(expected_frames)):
             pytest.fail(f"{case_id}: frame indices are incomplete or duplicated", pytrace=False)
+        is_control = case["kind"] == CONTROL_KIND
+        if is_control and case["phase"] != CONTROL_KIND:
+            pytest.fail(f"{case_id}: control cases must use the control phase", pytrace=False)
         passes_by_frame = {}
         for row in passes[case_id]:
             passes_by_frame.setdefault(row["frame"], []).append(row)
@@ -214,13 +237,15 @@ def validate(cases, passes, frames):
         pass_ms = []
         pass_alloc = []
         pass_calls = []
+        passes_by_event = {}
         pass_ms_by_frame = {}
         pass_alloc_by_frame = {}
+        pass_calls_by_frame = {}
         layout_passes = 0
         for frame in ordered_frames:
             index = frame["frame"]
             frame_passes = sorted(passes_by_frame.get(index, []), key=lambda r: r["pass"])
-            if not frame_passes:
+            if not frame_passes and not is_control:
                 pytest.fail(f"{case_id}: frame {index} has no passes", pytrace=False)
             if frame["passes"] != len(frame_passes):
                 pytest.fail(
@@ -238,11 +263,16 @@ def validate(cases, passes, frames):
                 pass_alloc.append(row["alloc_bytes"])
                 pass_calls.append(row["calls"])
                 layout_passes += row["did_layout"]
+                passes_by_event.setdefault(row["event_type"], []).append(row)
             pass_ms_by_frame[index] = sum(p["ms"] for p in frame_passes)
             pass_alloc_by_frame[index] = sum(p["alloc_bytes"] for p in frame_passes)
+            pass_calls_by_frame[index] = sum(p["calls"] for p in frame_passes)
 
         frame_ms_values = [r["frame_ms"] for r in ordered_frames]
         frame_alloc_values = [pass_alloc_by_frame[i] for i in range(expected_frames)]
+        frame_pass_stats = stats(list(pass_ms_by_frame.values()))
+        frame_pass_alloc_stats = stats(list(frame_alloc_values))
+        frame_calls_stats = stats(list(pass_calls_by_frame.values()))
         pass_stats = stats(pass_ms)
         alloc_stats = stats(pass_alloc)
         frame_stats = stats(frame_ms_values)
@@ -265,6 +295,15 @@ def validate(cases, passes, frames):
             "pass_alloc_p50": alloc_stats["p50"],
             "pass_alloc_p95": alloc_stats["p95"],
             "pass_alloc_p99": alloc_stats["p99"],
+            "frame_pass_ms_mean": frame_pass_stats["mean"],
+            "frame_pass_ms_p50": frame_pass_stats["p50"],
+            "frame_pass_ms_p95": frame_pass_stats["p95"],
+            "frame_pass_ms_p99": frame_pass_stats["p99"],
+            "frame_pass_alloc_mean": frame_pass_alloc_stats["mean"],
+            "frame_pass_alloc_p50": frame_pass_alloc_stats["p50"],
+            "frame_pass_alloc_p95": frame_pass_alloc_stats["p95"],
+            "frame_pass_alloc_p99": frame_pass_alloc_stats["p99"],
+            "frame_calls_mean": frame_calls_stats["mean"],
             "frame_ms_mean": frame_stats["mean"],
             "frame_ms_p50": frame_stats["p50"],
             "frame_ms_p95": frame_stats["p95"],
@@ -279,6 +318,23 @@ def validate(cases, passes, frames):
             "frame_ms_values": frame_ms_values,
             "frame_alloc_values": frame_alloc_values,
             "pass_ms_by_frame": pass_ms_by_frame,
+            "events": [
+                {
+                    "event": rows[0]["event"],
+                    "event_type": rows[0]["event_type"],
+                    "passes": len(rows),
+                    "passes_per_frame": len(rows) / expected_frames,
+                    "share": len(rows) / total_passes,
+                    **{
+                        f"pass_ms_{k}": v
+                        for k, v in stats([r["ms"] for r in rows]).items()
+                    },
+                    "pass_alloc_mean": stats([r["alloc_bytes"] for r in rows])["mean"],
+                    "pass_alloc_p95": stats([r["alloc_bytes"] for r in rows])["p95"],
+                    "layout_passes": sum(r["did_layout"] for r in rows),
+                }
+                for rows in passes_by_event.values()
+            ],
         }
         summaries[case_id] = summary
     return summaries
@@ -287,6 +343,8 @@ def validate(cases, passes, frames):
 def build_pairs(cases, summaries):
     groups = {}
     for case in cases.values():
+        if case["kind"] == CONTROL_KIND:
+            continue
         key = (case["scenario"], case["workload"], case["size"])
         groups.setdefault(key, {})
         phase = case["phase"]
@@ -309,6 +367,10 @@ def build_pairs(cases, summaries):
                     f"got {baseline['variant']} vs {active['variant']}",
                     pytrace=False,
                 )
+        elif baseline["kind"] != "workload":
+            pytest.fail(
+                f"{key}: unknown case kind {baseline['kind']}", pytrace=False
+            )
         elif baseline["variant"] != "baseline" or active["variant"] != "active":
             pytest.fail(
                 f"{key}: workload variants must be baseline vs active, "
@@ -466,8 +528,19 @@ def save(stdout, directory, scenario, log=None):
         result_rows.append({"scenario": scenario_key, **case})
 
     paired_rows = [{"scenario": scenario_key, **row} for row in pairs]
+    event_rows = [
+        {
+            "scenario": scenario_key,
+            **{key: case[key] for key in ("case_id", "workload", "kind", "phase", "variant", "size")},
+            **event,
+        }
+        for case_id in sorted(cases)
+        for case in (summaries[case_id],)
+        for event in case["events"]
+    ]
     append_csv(folder / "samples.csv", SAMPLES_FIELDS, sample_rows)
     append_csv(folder / "frames.csv", FRAMES_FIELDS, frame_rows)
+    append_csv(folder / "events.csv", EVENT_FIELDS, event_rows)
     append_csv(folder / "results.csv", RESULT_FIELDS, result_rows)
     append_csv(folder / "paired.csv", PAIRED_FIELDS, paired_rows)
 
@@ -481,12 +554,20 @@ def save(stdout, directory, scenario, log=None):
                 "commit": git("rev-parse", "HEAD"),
                 "branch": git("rev-parse", "--abbrev-ref", "HEAD"),
                 "dirty": bool(git("status", "--porcelain")),
+                "dirty_files": [
+                    line[2:].strip()
+                    for line in (git("status", "--porcelain") or "").splitlines()
+                ],
+                "diff_sha256": hashlib.sha256(
+                    (git("diff", "HEAD") or "").encode("utf-8")
+                ).hexdigest(),
             },
             "environment": {},
             "scenarios": {},
             "files": [
                 "samples.csv",
                 "frames.csv",
+                "events.csv",
                 "results.csv",
                 "paired.csv",
                 "metadata.json",
@@ -511,6 +592,23 @@ def save(stdout, directory, scenario, log=None):
     metadata_path.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
 
     lines = ["", f"Performance · {scenario.as_posix()}"]
+    controls = sorted(
+        (summaries[c] for c in summaries if summaries[c]["kind"] == CONTROL_KIND),
+        key=lambda r: r["case_id"],
+    )
+    if controls:
+        lines.append("  controls (measurement boundaries, not subtracted):")
+        for control in controls:
+            lines.append(
+                f"    {control['case_id']}  frame p50 {control['frame_ms_p50']:.3f} ms "
+                f"(mean {control['frame_ms_mean']:.3f}, p95 {control['frame_ms_p95']:.3f}, "
+                f"p99 {control['frame_ms_p99']:.3f}, ~{1000.0 / control['frame_ms_p50']:.1f} fps)  "
+                f"pass p50 {control['pass_ms_p50']:.4f} ms "
+                f"(mean {control['pass_ms_mean']:.4f}, p95 {control['pass_ms_p95']:.4f})  "
+                f"alloc p50 {control['pass_alloc_p50']:.0f} B/pass  "
+                f"passes/frame {control['passes_per_frame']:.2f}  "
+                f"gc {control['gc_total']}"
+            )
     for pair in pairs:
         baseline = pair["_baseline"]
         active = pair["_active"]
@@ -520,6 +618,7 @@ def save(stdout, directory, scenario, log=None):
             f"({pct(pair['frame_ms_delta_pct'])}, p95 {baseline['frame_ms_p95']:.3f}→{active['frame_ms_p95']:.3f})  "
             f"pass {baseline['pass_ms_mean']:.3f}→{active['pass_ms_mean']:.3f} ms "
             f"({pct(pair['pass_ms_delta_pct'])})  "
+            f"frame UI {baseline['frame_pass_ms_mean']:.3f}→{active['frame_pass_ms_mean']:.3f} ms  "
             f"alloc {baseline['pass_alloc_mean']:.0f}→{active['pass_alloc_mean']:.0f} B/pass "
             f"({pct(pair['pass_alloc_delta_pct'])})  "
             f"gc {baseline['gc_total']}→{active['gc_total']}"
