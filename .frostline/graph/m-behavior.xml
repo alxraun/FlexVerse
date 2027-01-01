@@ -5,7 +5,7 @@
   <statements>
     <behavior-abstract-contract>Behavior and Behavior&lt;T&gt; abstract classes: Activate/Update/UnionWith/SemEquals/Reset.</behavior-abstract-contract>
     <lifecycle-idle-stability>Lifecycle states (Inactive/Active) with IsUpdating as the separate execution flag: completion is idle stability (Active + IsUpdating == false), not a state transition; IsUpdating guards nested mutation during dispatch.</lifecycle-idle-stability>
-    <null-empty-behavior>NullBehavior as the canonical empty behavior.</null-empty-behavior>
+    <null-empty-behavior>NullBehavior.Instance is the canonical empty untyped Behavior. Typed behaviors have no shared empty singleton.</null-empty-behavior>
     <type-utils-conversion>TypeUtils: type conversion/compatibility used by union and coercion paths.</type-utils-conversion>
     <interpolation-strategies-excluded>Concrete interpolation strategies — owned by SS-BEHAVIOR-PRIMITIVES and SS-BEHAVIOR-COMPOSITES.</interpolation-strategies-excluded>
     <tick-scheduling-excluded>Tick scheduling and ownership — owned by SS-RUNTIME-SERVICES.</tick-scheduling-excluded>
