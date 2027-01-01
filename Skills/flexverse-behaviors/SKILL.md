@@ -605,7 +605,7 @@ Easing.{Quad,Cubic,Sine,Back,Circ,Expo,Elastic,Quart,Quint}Ease{In,Out,InOut}
 - Both duration bounds default to `duration`. Widen the bounds to allow travel time to vary with distance.
 - `OnUpdate` receives eased progress. Back and Elastic easing can exceed the 0–1 range.
 - Use `int`, `float`, `Vector2`, `Color` or numeric `Length` values with matching units.
-- `Easing` exposes static delegates, e.g. `Easing.BackEaseOut`. The layout enum overloads of `Animate.State` for `FlexDirections`, `Align`, `Justify` and `Wrap` throw `NotImplementedException`.
+- `Easing` exposes static delegates, e.g. `Easing.BackEaseOut`.
 
 ### Examples
 

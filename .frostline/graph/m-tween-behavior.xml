@@ -20,7 +20,6 @@
 * `TweenBehavior<T>.Update(deltaTime)` -> `EasingFunction(progress)` => value
 * `Animate.To<T>(target, duration, easing)` + `Animate.From<T>(...)` + `Animate.FromTo<T>(...)` + `Animate.State<T>(...)` -> `TweenBehavior<T>`
 * `Animate.Keyframes<T>(...)` -> `KeyframeBehavior<T>`
-* `Animate.State(FlexDirections|Align|Justify|Wrap)` -> `Behavior<T>`
 * `EasingFunction(float progress) -> float`
 * `Easing.(Linear|QuadEaseIn|QuadEaseOut|QuadEaseInOut|CubicEaseIn|CubicEaseOut|CubicEaseInOut|SineEaseIn|SineEaseOut|SineEaseInOut|BackEaseIn|BackEaseOut|BackEaseInOut|CircEaseIn|CircEaseOut|CircEaseInOut|ExpoEaseIn|ExpoEaseOut|ExpoEaseInOut|ElasticEaseIn|ElasticEaseOut|ElasticEaseInOut|QuartEaseIn|QuartEaseOut|QuartEaseInOut|QuintEaseIn|QuintEaseOut|QuintEaseInOut)` : `EasingFunction`
 ]]>
