@@ -27,7 +27,7 @@ ReleaseFvp()             void
 
 ### Semantics
 
-- Use auto-properties on a `partial` class. The source generator supplies refs and lifecycle code. The weaver redirects the accessors. Ordinary models accept concrete slots such as `TimelineBehavior` without a parameterless constructor.
+- Use auto-properties on a `partial` class. The source generator supplies refs and lifecycle code. The weaver redirects the accessors. Ordinary models accept concrete slots such as `TimelineBehavior` without a parameterless constructor; widget slots do so when a declaration initializer supplies their fallback.
 - The first reactive access activates initialized slots. `Initialize()` in examples is an explicit model method. Assigning a new behavior activates it and releases the old one.
 - `Refs` addresses the slot. `Bind` detaches on replacement. `Watch` follows replacements. Subscribe after assignment when binding a specific run.
 - Assigning `null` clears the slot. `NullBehavior.Instance` is a shared no-op for an untyped `Behavior` slot such as an optional effect. For a typed slot, use `Static.Value<T>(default)` when readers need a behavior.

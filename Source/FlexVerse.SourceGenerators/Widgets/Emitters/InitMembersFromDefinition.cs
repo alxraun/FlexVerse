@@ -43,8 +43,8 @@ namespace FlexVerse.SourceGenerators.Widgets.Emitters
                         {
                             if (prop.IsOverride)
                                 continue;
-                            string defaultInitializer = GetDefaultInitializer(prop);
-                            cb.Line($"this.{prop.Name} = def.{prop.Name} ?? {defaultInitializer};");
+                            string fallbackInitializer = GetFallbackInitializer(prop);
+                            cb.Line($"this.{prop.Name} = def.{prop.Name} ?? {fallbackInitializer};");
                         }
                     });
                     cb.Line();
@@ -60,6 +60,16 @@ namespace FlexVerse.SourceGenerators.Widgets.Emitters
             cb.Line();
             cb.Line("#endregion");
             cb.Line();
+        }
+
+        private static string GetFallbackInitializer(PropertyModel prop)
+        {
+            if (prop.Initializer.IsDefined)
+            {
+                return $"({prop.TypeName})({prop.Initializer.Code})";
+            }
+
+            return GetDefaultInitializer(prop);
         }
 
         private static string GetDefaultInitializer(PropertyModel prop)

@@ -144,6 +144,46 @@ namespace FlexVerse.Test.SourceGenerators
             }
             """;
 
+        private const string ExplicitInitializerFixture = """
+            using FlexVerse;
+
+            namespace FVGen
+            {
+                public partial class SampleWidget : Widget
+                {
+                    private static readonly bool Flag = true;
+
+                    [State] private TimelineBehavior Playback { get; set; } =
+                        Timeline.Create(Timeline.Wait(1f));
+                    [Prop] private Behavior<int> Count { get; set; } = 0;
+                    [Prop] private TweenBehavior<int> Tween { get; set; } = Animate.State(1);
+                    [Prop] private EffectBehavior ReactionEffect { get; set; } =
+                        FlexVerse.Effect.Create();
+                    [Prop] private Behavior Conditional { get; set; } =
+                        Flag ? FlexVerse.Effect.Create() : NullBehavior.Instance;
+
+                    [Prop] private Behavior<int> UninitializedTyped { get; set; }
+                    [Prop] private Behavior UninitializedUntyped { get; set; }
+                    [Prop] private TweenBehavior<int> UninitializedTween { get; set; }
+                    [Prop] private EffectBehavior UninitializedEffect { get; set; }
+                    [Prop] private Behavior<int> NullInitialized { get; set; } = null;
+                    [Prop] private Behavior<int> DefaultInitialized { get; set; } = default;
+                }
+            }
+            """;
+
+        private const string UninitializedTimelineFixture = """
+            using FlexVerse;
+
+            namespace FVGen
+            {
+                public partial class SampleWidget : Widget
+                {
+                    [State] private TimelineBehavior Playback { get; set; }
+                }
+            }
+            """;
+
         private static List<Diagnostic> Errors(ImmutableArray<Diagnostic> diagnostics) =>
             diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).ToList();
 
@@ -161,6 +201,13 @@ namespace FlexVerse.Test.SourceGenerators
         public void AllLifecyclePropertyShapes_CompilesWithoutErrors_AfterGeneration()
         {
             var (diagnostics, _) = GeneratorRunner.Run(LifecycleFixture);
+            AssertNoErrors(diagnostics);
+        }
+
+        [Fact]
+        public void ExplicitInitializerShapes_CompilesWithoutErrors_AfterGeneration()
+        {
+            var (diagnostics, _) = GeneratorRunner.Run(ExplicitInitializerFixture);
             AssertNoErrors(diagnostics);
         }
 
@@ -260,6 +307,77 @@ namespace FlexVerse.Test.SourceGenerators
                 "this.NonGenericConcreteState = def.NonGenericConcreteState ?? new EffectBehavior();",
                 initRegion
             );
+        }
+
+        [Fact]
+        public void InitMembersFromDefinition_UsesTypedInitializerFallbackAndPreservesDefaults_Oracle()
+        {
+            var (_, generated) = GeneratorRunner.Run(ExplicitInitializerFixture);
+
+            var initRegion = Region(generated, "InitMembersFromDefinition");
+            Assert.Contains(
+                "this.Playback = def.Playback ?? (TimelineBehavior)(Timeline.Create(Timeline.Wait(1f)));",
+                initRegion
+            );
+            Assert.DoesNotContain("new TimelineBehavior()", initRegion);
+            Assert.Contains("this.Count = def.Count ?? (Behavior<int>)(0);", initRegion);
+            Assert.Contains(
+                "this.Tween = def.Tween ?? (TweenBehavior<int>)(Animate.State(1));",
+                initRegion
+            );
+            Assert.Contains(
+                "this.ReactionEffect = def.ReactionEffect ?? (EffectBehavior)(FlexVerse.Effect.Create());",
+                initRegion
+            );
+            Assert.Contains(
+                "this.Conditional = def.Conditional ?? (Behavior)(Flag ? FlexVerse.Effect.Create() : NullBehavior.Instance);",
+                initRegion
+            );
+
+            Assert.Contains(
+                "this.UninitializedTyped = def.UninitializedTyped ?? new FlexVerse.StaticBehavior<int>();",
+                initRegion
+            );
+            Assert.Contains(
+                "this.UninitializedUntyped = def.UninitializedUntyped ?? FlexVerse.NullBehavior.Instance;",
+                initRegion
+            );
+            Assert.Contains(
+                "this.UninitializedTween = def.UninitializedTween ?? new TweenBehavior<int>();",
+                initRegion
+            );
+            Assert.Contains(
+                "this.UninitializedEffect = def.UninitializedEffect ?? new EffectBehavior();",
+                initRegion
+            );
+            Assert.Contains(
+                "this.NullInitialized = def.NullInitialized ?? new FlexVerse.StaticBehavior<int>();",
+                initRegion
+            );
+            Assert.Contains(
+                "this.DefaultInitialized = def.DefaultInitialized ?? new FlexVerse.StaticBehavior<int>();",
+                initRegion
+            );
+        }
+
+        [Fact]
+        public void TimelineBehaviorWithoutInitializer_LeavesConstructorErrorToCSharp()
+        {
+            var (diagnostics, generated) = GeneratorRunner.Run(UninitializedTimelineFixture);
+
+            var initRegion = Region(generated, "InitMembersFromDefinition");
+            Assert.Contains(
+                "this.Playback = def.Playback ?? new TimelineBehavior();",
+                initRegion
+            );
+
+            var errors = Errors(diagnostics);
+            Assert.NotEmpty(errors);
+            Assert.DoesNotContain(
+                errors,
+                d => d.Id.StartsWith("FV", StringComparison.Ordinal)
+            );
+            Assert.Contains(errors, d => d.Id.StartsWith("CS", StringComparison.Ordinal));
         }
 
         [Fact]
