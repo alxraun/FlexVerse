@@ -422,9 +422,10 @@ public sealed class YogaNode
         get => _style.Display;
         set
         {
-            if (value == Displays.Grid)
-                throw new NotImplementedException(
-                    "Grid layout is not yet implemented in this C# port of Yoga."
+            // Displays.Grid (3) is retained only for Yoga numeric compatibility.
+            if ((int)value == 3)
+                throw new NotSupportedException(
+                    "Grid layout is not supported in this C# port of Yoga."
                 );
             _style.Display = value;
             MarkDirtyAndPropagate();

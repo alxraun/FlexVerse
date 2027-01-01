@@ -192,7 +192,7 @@ Displays         Flex | None | Contents | Grid
 
 ### Semantics
 
-- Base defaults are listed above. `View`, `ScrollView` and `CanvasView` start in a column. `Displays.Grid` throws `NotImplementedException`.
+- Base defaults are listed above. `View`, `ScrollView` and `CanvasView` start in a column. `Displays.Grid` is an obsolete error hidden from IntelliSense because grid layout is unsupported; assigning numeric value `3` to `YogaNode.Display` throws `NotSupportedException`.
 - `ZIndex` orders sibling subtrees. Ties preserve declaration order. Hit testing checks reverse paint order. `Overflows.Hidden` clips descendants to the rectangular padding box even with rounded corners.
 - `Translate`, `Rotate` and `Scale` affect rendering and hit testing without moving siblings. `TransformOrigin` is normalized. Tween numeric lengths in matching units. For [spring motion](../flexverse-behaviors/SKILL.md#springbehavior), project a float to `Length`.
 

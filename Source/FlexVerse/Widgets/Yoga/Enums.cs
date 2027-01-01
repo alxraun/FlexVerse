@@ -73,9 +73,12 @@ namespace FlexVerse
         Contents = 2,
 
         /// <summary>
-        /// Grid layout is not yet implemented in this port.
-        /// Setting this value throws <see cref="System.NotImplementedException"/>.
+        /// Retained for numeric compatibility with Yoga.
+        /// Grid layout is not supported; setting this value on a layout node throws
+        /// <see cref="System.NotSupportedException"/>.
         /// </summary>
+        [System.Obsolete("Grid layout is not supported.", error: true)]
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
         Grid = 3,
     }
 

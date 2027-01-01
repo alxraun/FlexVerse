@@ -2,6 +2,8 @@
 
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Reflection;
 using FlexVerse;
 using FlexVerse.Yoga;
 using UnityEngine;
@@ -80,7 +82,7 @@ namespace FlexVerse.Test
             Assert.Equal(0, (int)Displays.Flex);
             Assert.Equal(1, (int)Displays.None);
             Assert.Equal(2, (int)Displays.Contents);
-            Assert.Equal(3, (int)Displays.Grid);
+            Assert.Equal(3, (int)Enum.Parse<Displays>("Grid"));
 
             Assert.Equal(0, (int)Overflows.Visible);
             Assert.Equal(1, (int)Overflows.Hidden);
@@ -241,6 +243,51 @@ namespace FlexVerse.Test
                     w => w.PositionType = value,
                     n => Assert.Equal(value, n.PositionType)
                 );
+            }
+        }
+
+        [Fact]
+        public void DisplaysGrid_IsObsoleteErrorAndHiddenFromEditorBrowsing()
+        {
+            var field = typeof(Displays).GetField("Grid");
+            Assert.NotNull(field);
+
+            var obsolete = field!.GetCustomAttribute<ObsoleteAttribute>();
+            Assert.NotNull(obsolete);
+            Assert.True(obsolete!.IsError);
+
+            var editorBrowsable = field.GetCustomAttribute<EditorBrowsableAttribute>();
+            Assert.NotNull(editorBrowsable);
+            Assert.Equal(EditorBrowsableState.Never, editorBrowsable!.State);
+        }
+
+        [Fact]
+        public void YogaNode_DisplayGridValue_ThrowsNotSupportedException()
+        {
+            var node = new YogaNode();
+
+            var exception = Assert.Throws<NotSupportedException>(
+                () => node.Display = (Displays)3
+            );
+
+            Assert.Contains("Grid", exception.Message, StringComparison.Ordinal);
+            Assert.Equal(Displays.Flex, node.Display);
+        }
+
+        [Fact]
+        public void Widget_DisplayGridValue_ThrowsNotSupportedException()
+        {
+            var engine = new WidgetEngine();
+            var definition = new Probe { Display = (Displays)3 };
+            try
+            {
+                Assert.Throws<NotSupportedException>(
+                    () => engine.ProcessUI(definition, Bounds)
+                );
+            }
+            finally
+            {
+                engine.Shutdown();
             }
         }
 
