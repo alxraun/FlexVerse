@@ -25,7 +25,7 @@
 <![CDATA[
 * `WidgetExtractor.Build` -> `WidgetModel`
 * `HeaderExtractor.Extract` + `HierarchyExtractor.Extract` + `UsingExtractor.Extract` + `PropertyExtractor.Extract`
-* `AttributeReader.TryResolveKind` + `BehaviorReader`
+* `AttributeReader.TryResolveKind` + `BehaviorReader` -> `PropertyKind.InheritedContext`
 * `ReactivityAnalyzer.(AnalyzeClassDefaults|Defaults|ResolveReactivity|UsageFacts)`
 * `DiagnosticEngine.Run` -> `IRule` -> `TypeMustBePartialRule.Check`
 * `DiagnosticRules` => FV0001

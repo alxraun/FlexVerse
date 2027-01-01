@@ -4,13 +4,13 @@
 
   <statements>
     <widget-and-structure-models>WidgetModel and StructureModel: widget identity, hierarchy, usings, members.</widget-and-structure-models>
-    <property-model-verdicts>PropertyModel with PropertyKind and Reactivity flags: per-property analysis verdict.</property-model-verdicts>
+    <property-model-verdicts>PropertyModel with PropertyKind, Reactivity flags and InheritedContext provider/consumer role by initializer: per-property analysis verdict.</property-model-verdicts>
     <type-identity-initializer>TypeIdentity and Initializer: type reference and construction description.</type-identity-initializer>
     <extraction-owned-elsewhere>Extraction of models from source — owned by M-REACTIVITY-ANALYZER.</extraction-owned-elsewhere>
     <consumption-owned-elsewhere>Consumption of models into generated code — owned by M-WIDGET-EMITTER.</consumption-owned-elsewhere>
     <passive-data-models>Models are passive data: no Roslyn dependencies leak past analysis, no emission logic inside.</passive-data-models>
     <schema-coordinated-evolution>The model schema evolves only through coordinated change of m-reactivity-analyzer.inference-start-symbols and m-widget-emitter.widget-models-schema-external.</schema-coordinated-evolution>
-    <property-kind-slot-owner>PropertyKind has only Fvp, Prop, State and InheritedContext. SlotOwner stores the original declaration owner as a string, without Roslyn objects or a separate layout category.</property-kind-slot-owner>
+    <property-kind-slot-owner>PropertyKind has only Fvp, Prop, State and InheritedContext; ContextAttribute maps to InheritedContext. SlotOwner stores the original declaration owner as a string, without Roslyn objects or a separate layout category.</property-kind-slot-owner>
     <analysis-verdict-output>analysis verdicts: extraction output filling the models.</analysis-verdict-output>
     <emission-sufficient-description>widget models: complete description of a widget sufficient for emission.</emission-sufficient-description>
   </statements>

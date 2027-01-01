@@ -23,7 +23,7 @@ namespace FlexVerse.Test.Explorer.Tests
 
         public partial class IcspsFirstProvider : Widget
         {
-            [InheritedContext]
+            [Context]
             public Behavior<Color> Color { get; set; } = UnityEngine.Color.green;
 
             public override IEnumerable<Widget> BuildRenderTree()
@@ -35,7 +35,7 @@ namespace FlexVerse.Test.Explorer.Tests
 
         public partial class IcspsSecondProvider : Widget
         {
-            [InheritedContext]
+            [Context]
             public Behavior<Color> Color { get; set; } = UnityEngine.Color.blue;
 
             public override IEnumerable<Widget> BuildRenderTree()
@@ -46,7 +46,7 @@ namespace FlexVerse.Test.Explorer.Tests
 
         public partial class IcspsConsumer : Widget
         {
-            [InheritedContext]
+            [Context]
             public Behavior<Color> Color { get; set; }
 
             public override IEnumerable<Widget> BuildRenderTree()

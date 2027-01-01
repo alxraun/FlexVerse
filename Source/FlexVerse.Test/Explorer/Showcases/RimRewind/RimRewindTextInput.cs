@@ -7,7 +7,7 @@ namespace FlexVerse.Test.Explorer.Showcases
 {
     public partial class RimRewindTextInput : Widget
     {
-        [InheritedContext]
+        [Context]
         public Behavior<RimRewind> Session { get; set; }
 
         [Prop]

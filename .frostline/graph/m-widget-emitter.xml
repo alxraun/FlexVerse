@@ -10,13 +10,13 @@
     <shared-entry-and-utilities>Generator entry point and shared code-building/Roslyn/string utilities — owned by M-SOURCE-GENERATORS-COMMON.</shared-entry-and-utilities>
     <auto-property-il-external>IL redirection of auto-properties — owned by M-PROPERTY-WEAVER.</auto-property-il-external>
     <generated-code-compiles-clean>Generated widget code compiles clean per ss-source-generators.valid-input-compilable-output.</generated-code-compiles-clean>
-    <ancestor-update-generation>For every inherited-context property the emitter generates Widget._Update{Prop}FromAncestor — the shared symbol with M-INHERITED-CONTEXT.</ancestor-update-generation>
+    <ancestor-update-generation>For every inherited-context property the emitter generates Widget._Update{Prop}FromAncestor with a typed Behavior&lt;T&gt; parameter — the shared callback symbol with M-INHERITED-CONTEXT; concrete generic declarations accept Behavior&lt;T&gt; and non-generic declarations use their behavior type.</ancestor-update-generation>
     <setter-getter-counterparts>Setter emission produces the _Set{Prop}/_Get{Prop} counterparts the weaver redirects to (M-PROPERTY-WEAVER).</setter-getter-counterparts>
     <member-layout-fixed-rules>Widget member layout is derived from property names by fixed rules (ss-source-generators.deterministic-emission).</member-layout-fixed-rules>
     <lifecycle-switch-setter>The synchronized setter switches over LifecycleState, short-circuits on SemEquals, and activates/releases behaviors on the instance side.</lifecycle-switch-setter>
     <definition-init-behavior-default>Definition initialization uses the explicit property initializer as a lazy fallback when the definition value is null. Without an initializer, Behavior falls back to NullBehavior.Instance and Behavior&lt;T&gt; to a fresh StaticBehavior&lt;T&gt; with no explicitly assigned Target. For concrete behavior types, the generator emits a parameterless constructor call. Explicit null and default literals count as absent initializers.</definition-init-behavior-default>
     <apply-props-update-semantics>ApplyPropsFromDefinition re-applies [Prop] members on update; [State] members are instance-owned and never re-applied.</apply-props-update-semantics>
-    <inherited-context-emission>InheritedContext emission registers providers, subscribes consumers by name+type, preserves field initializers and releases on deinit (shared seam with M-INHERITED-CONTEXT).</inherited-context-emission>
+    <inherited-context-emission>InheritedContext emission classifies providers and consumers by initializer, registers typed providers, subscribes consumers through SubscribeConsumer&lt;T&gt; with nameof and Action&lt;Behavior&lt;T&gt;&gt;, preserves field initializers, tracks and detaches its own OnUpdate subscriptions for reactivity, and releases typed registrations on deinit (shared seam with M-INHERITED-CONTEXT).</inherited-context-emission>
     <reactivity-flag-signals>Reactivity flags wire ReconcileChildren/MarkNodeAsDirty signals through Engine.Post; ordinary non-layout Props with absent flags emit no signals. Base Widget layout Props always apply their current Behavior.Value to Yoga on assignment and OnUpdate.</reactivity-flag-signals>
     <refs-string-indexer>The Refs member emitter generates an explicit public string indexer `IPropertyRef this[string key]` on the widget's generated Refs struct/class.</refs-string-indexer>
     <refs-indexer-lookup>The generated `Refs[string key]` indexer uses an unallocated string switch over all visible local and inherited reactive property names, returning the corresponding IPropertyRef field, or null if the key is unrecognized.</refs-indexer-lookup>
@@ -43,7 +43,9 @@
 * `Widget.GetProperty(string)` -> `Widget.Refs[string]`
 * `GetProperty.Emit` -> `override GetProperty(string)` -> `Refs[string]`
 * `WidgetTree.RemoveInstance` -> `ReleaseBehaviors` + `BehaviorRegistry.UnregisterSubscriptions`
-* `Emitters/InheritedContext` -> `Widget._Update(Prop)FromAncestor` => `InheritedContextManager`
+* `Emitters/InheritedContext` -> `Widget._Update(Prop)FromAncestor(Behavior<T>)` => `InheritedContextManager.SubscribeConsumer<T>`
+* `Emitters/InheritedContext` -> `InheritedContextManager.RegisterProvider<T>` + `InheritedContextManager.ReleaseInheritedContext<T>`
+* `Emitters/InheritedContext` -> `Detach{Prop}ContextUpdate` -> `Behavior.OnUpdate`
 * `Emitters/Refs` -> `Refs` struct -> `IPropertyRef this[string key]` indexer
 * `WidgetModel` : input
 ]]>

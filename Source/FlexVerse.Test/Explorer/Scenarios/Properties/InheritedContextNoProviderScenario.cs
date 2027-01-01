@@ -23,7 +23,7 @@ namespace FlexVerse.Test.Explorer.Tests
 
         public partial class IcnpParent : Widget
         {
-            [InheritedContext]
+            [Context]
             public Behavior<Color> Color { get; set; }
 
             public override IEnumerable<Widget> BuildRenderTree()
@@ -34,7 +34,7 @@ namespace FlexVerse.Test.Explorer.Tests
 
         public partial class IcnpChild : Widget
         {
-            [InheritedContext]
+            [Context]
             public Behavior<Color> Color { get; set; }
 
             public override IEnumerable<Widget> BuildRenderTree()

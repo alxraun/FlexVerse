@@ -37,6 +37,11 @@ namespace FlexVerse.SourceGenerators.Widgets.Emitters
 
             cb.Line($"protected {modifier}Action {prop.FieldName}Changing;");
             cb.Line($"protected {modifier}Action {prop.FieldName}Changed;");
+            if (prop.Reactivity.TriggersUpdate)
+            {
+                cb.Line($"protected Behavior {prop.FieldName}ContextUpdateSource;");
+                cb.Line($"protected Action<float> {prop.FieldName}ContextUpdateHandler;");
+            }
             cb.Line($"protected {modifier}{prop.TypeName} {prop.FieldName}{prop.Assignment};");
             cb.Line($"protected {modifier}{prop.TypeName} {prop.LogicName}");
             cb.Block(() =>
@@ -86,6 +91,10 @@ namespace FlexVerse.SourceGenerators.Widgets.Emitters
                 cb.Line(
                     "if (!this._isInitializing && @old is not null && @old.SemEquals(@new) == true) return;"
                 );
+                if (prop.Reactivity.TriggersUpdate)
+                {
+                    cb.Line($"this.Detach{prop.Name}ContextUpdate();");
+                }
 
                 cb.Line(
                     $"FlexVerse.Log.Debug(\"prop.changed\", (\"property\", \"{prop.Name}\"), (\"new\", @new), (\"old\", @old));"
@@ -113,13 +122,18 @@ namespace FlexVerse.SourceGenerators.Widgets.Emitters
                         cb.Block(() => EmitOnUpdateActionBody(cb, prop));
                         cb.Line(";");
                         cb.Line(
-                            "@new.OnUpdate += (_) => this.Engine.Post(new SignalInfo(this, onUpdateAction));"
+                            $"System.Action<float> contextUpdateHandler = (_) => this.Engine.Post(new SignalInfo(this, onUpdateAction));"
                         );
+                        cb.Line($"this.{prop.FieldName}ContextUpdateSource = @new;");
+                        cb.Line(
+                            $"this.{prop.FieldName}ContextUpdateHandler = contextUpdateHandler;"
+                        );
+                        cb.Line("@new.OnUpdate += contextUpdateHandler;");
                     }
                 });
                 cb.Line();
                 cb.Line(
-                    $"this.Engine.InheritedContextManager.RegisterProvider(this, \"{prop.Name}\", @new);"
+                    $"this.Engine.InheritedContextManager.RegisterProvider<{prop.ContextTypeName}>(this, nameof({prop.Name}), @new);"
                 );
                 cb.Line("break;");
             });
@@ -134,12 +148,25 @@ namespace FlexVerse.SourceGenerators.Widgets.Emitters
 
             var modifier = prop.IsNew ? "new " : "";
 
-            cb.Line($"protected {modifier}void {prop.AncestorHookName}({prop.TypeName} value)");
+            cb.Line(
+                $"protected {modifier}void {prop.AncestorHookName}({prop.ContextUpdateParameterType} value)"
+            );
             cb.Block(() =>
             {
                 cb.Line("if (this.LifecycleState != Widget.Lifecycle.Instance) return;");
+                if (prop.Reactivity.TriggersUpdate)
+                {
+                    cb.Line($"this.Detach{prop.Name}ContextUpdate();");
+                }
                 cb.Line($"{prop.FieldName}Changing?.Invoke();");
-                cb.Line($"{prop.FieldName} = value;");
+                if (prop.ContextUpdateRequiresCast)
+                {
+                    cb.Line($"{prop.FieldName} = value as {prop.TypeName};");
+                }
+                else
+                {
+                    cb.Line($"{prop.FieldName} = value;");
+                }
                 cb.Line($"{prop.FieldName}Changed?.Invoke();");
 
                 cb.Line("if (value is not null)");
@@ -159,10 +186,39 @@ namespace FlexVerse.SourceGenerators.Widgets.Emitters
                         cb.Block(() => EmitOnUpdateActionBody(cb, prop));
                         cb.Line(";");
                         cb.Line(
-                            "value.OnUpdate += (_) => this.Engine.Post(new SignalInfo(this, onUpdateAction));"
+                            "System.Action<float> contextUpdateHandler = (_) => this.Engine.Post(new SignalInfo(this, onUpdateAction));"
                         );
+                        cb.Line($"this.{prop.FieldName}ContextUpdateSource = value;");
+                        cb.Line(
+                            $"this.{prop.FieldName}ContextUpdateHandler = contextUpdateHandler;"
+                        );
+                        cb.Line("value.OnUpdate += contextUpdateHandler;");
                     }
                 });
+            });
+            cb.Line();
+            if (prop.Reactivity.TriggersUpdate)
+            {
+                EmitDetachContextUpdate(cb, prop);
+            }
+        }
+
+        private void EmitDetachContextUpdate(CodeBuilder cb, PropertyModel prop)
+        {
+            cb.Line($"private void Detach{prop.Name}ContextUpdate()");
+            cb.Block(() =>
+            {
+                cb.Line(
+                    $"if (this.{prop.FieldName}ContextUpdateSource is not null && this.{prop.FieldName}ContextUpdateHandler is not null)"
+                );
+                cb.Block(() =>
+                {
+                    cb.Line(
+                        $"this.{prop.FieldName}ContextUpdateSource.OnUpdate -= this.{prop.FieldName}ContextUpdateHandler;"
+                    );
+                });
+                cb.Line($"this.{prop.FieldName}ContextUpdateSource = null;");
+                cb.Line($"this.{prop.FieldName}ContextUpdateHandler = null;");
             });
             cb.Line();
         }

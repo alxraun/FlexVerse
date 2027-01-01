@@ -19,7 +19,7 @@
     <explicit-area-contracts>Reconciliation owns instance identity and properties; Yoga owns layout calculation; IMGUI owns native drawing and input. These areas exchange data and measurement/context hooks through explicit contracts without requiring independence from each other.</explicit-area-contracts>
     <processui-pipeline-stages>ProcessUI dispatches input using the previous geometry snapshot, reconciles the current definition, processes signals/layout once, refreshes geometry/clips, then renders.</processui-pipeline-stages>
     <pointer-target-bubbling>Pointer input targets the highest painted eligible widget and bubbles target-first; StopPropagation prevents further bubbling.</pointer-target-bubbling>
-    <inherited-context-shadowing>Inherited context resolves to the nearest ancestor provider and shadows outer providers.</inherited-context-shadowing>
+    <inherited-context-shadowing>Inherited context resolves to the nearest ancestor provider with the same property name and context type and shadows outer providers.</inherited-context-shadowing>
     <controlled-props-onvaluechange>Props are externally supplied inputs, including Behavior objects. Controlled inputs report proposed changes through OnValueChange and do not assign the authoritative Value or Checked themselves.</controlled-props-onvaluechange>
     <instance-state-survival>State belongs to the widget instance, survives reconciliation by identity and is not duplicated when derivable from input.</instance-state-survival>
     <overflow-rect-clipping>Overflow clips descendants in the native rectangular padding box; decoration and BorderRadius of a widget's own surface do not imply rounded clipping of children.</overflow-rect-clipping>

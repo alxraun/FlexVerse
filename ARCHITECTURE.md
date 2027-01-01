@@ -23,9 +23,9 @@ A declarative reactive framework for RimWorld that includes a UI framework on to
 * `Source/FlexVerse.Weaver` -> `WeaveTask.Execute` -> `AssemblyWeaver.Weave` -> `PropertyWeaver.Execute` -> `_Get{Prop}` + `_Set{Prop}` (standalone Mono.Cecil 0.11.6)
 * `FVPAttribute` -> `EnsureFvpInitialized` -> `ActivateBehavior` -> `BehaviorRegistry.Increment` + `Behavior.Activate`
 * `_Set{Prop}` -> `SemEquals` -> `Changing` -> `Changed` -> `UnionWith` + `ActivateBehavior` + `ReleaseBehavior`
-* `PropAttribute` + `StateAttribute` + `InheritedContextAttribute` : `FVPAttribute`
+* `PropAttribute` + `StateAttribute` + `ContextAttribute` : `FVPAttribute`
 * `ApplyPropsFromDefinition` -> `PropAttribute`; `InitMembersFromDefinition` -> `PropAttribute` + `StateAttribute`
-* `InheritedContextManager` -> `InitInheritedContext` + `_Update{Prop}FromAncestor`
+* `InheritedContextManager` -> `SubscribeConsumer<T>` / `RegisterProvider<T>` + `_Update{Prop}FromAncestor`
 
 ## UI
 

@@ -9,7 +9,7 @@ namespace FlexVerse.Test.Explorer.Showcases
 {
     public partial class RimRewindToggleSetting : View
     {
-        [InheritedContext]
+        [Context]
         public Behavior<RimRewind> Session { get; set; }
 
         [Prop]

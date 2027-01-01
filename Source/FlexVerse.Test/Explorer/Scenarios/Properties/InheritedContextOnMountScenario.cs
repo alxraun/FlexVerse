@@ -27,7 +27,7 @@ namespace FlexVerse.Test.Explorer.Tests
 
         public partial class IcupwsProvider : Widget
         {
-            [InheritedContext]
+            [Context]
             public Behavior<Color> ContextColor { get; set; } = Color.green;
 
             public override IEnumerable<Widget> BuildRenderTree()
@@ -38,7 +38,7 @@ namespace FlexVerse.Test.Explorer.Tests
 
         public partial class IcupwsConsumer : Widget
         {
-            [InheritedContext]
+            [Context]
             public Behavior<Color> ContextColor { get; set; }
 
             [State]

@@ -54,6 +54,19 @@ namespace FlexVerse.Test.PropertyWeaver
             }
             """;
 
+        private const string ContextFixture = """
+            using FlexVerse;
+
+            namespace FVWeave
+            {
+                public class ContextFixture
+                {
+                    [Context] public Behavior<int> Accent { get; set; }
+                    public Behavior<int> _Accent { get; set; }
+                }
+            }
+            """;
+
         private const string GenericFixture = """
             using FlexVerse;
 
@@ -155,6 +168,22 @@ namespace FlexVerse.Test.PropertyWeaver
 
             Assert.Equal(3, counterGetter.Body.Instructions.Count);
             Assert.Equal(OpCodes.Ldfld, counterGetter.Body.Instructions[1].OpCode);
+        }
+
+        [Fact]
+        public void ContextAttributeAccessors_AreRedirectedToGeneratedCounterparts()
+        {
+            var assembly = weave.Compile(ContextFixture, "ContextILFixture", true);
+            weave.RunWeaver(assembly);
+
+            using var module = weave.OpenModule(assembly);
+            var getter = WeaveFixture.GetProperty(module, "ContextFixture", "Accent").GetMethod;
+            var setter = WeaveFixture.GetProperty(module, "ContextFixture", "Accent").SetMethod;
+
+            Assert.Equal(OpCodes.Call, getter.Body.Instructions[1].OpCode);
+            Assert.Contains("::get__Accent(", getter.Body.Instructions[1].Operand.ToString());
+            Assert.Equal(OpCodes.Call, setter.Body.Instructions[2].OpCode);
+            Assert.Contains("::set__Accent(", setter.Body.Instructions[2].Operand.ToString());
         }
 
         [Fact]

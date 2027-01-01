@@ -11,7 +11,7 @@ namespace FlexVerse.Test.Explorer.Showcases
         [Prop]
         public Behavior<int> Index { get; set; }
 
-        [InheritedContext]
+        [Context]
         public Behavior<RimRewind> Session { get; set; }
         private RimRewind _screen;
 

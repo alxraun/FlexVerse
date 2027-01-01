@@ -5,7 +5,7 @@ namespace FlexVerse.Test.Explorer.Showcases
 {
     public partial class RimRewindInstabilityPreview : View
     {
-        [InheritedContext]
+        [Context]
         public Behavior<RimRewind> Session { get; set; }
 
         [State]

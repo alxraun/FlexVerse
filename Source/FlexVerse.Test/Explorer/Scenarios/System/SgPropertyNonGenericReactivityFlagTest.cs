@@ -20,10 +20,10 @@ namespace FlexVerse.Test.Explorer.Tests
         [Prop]
         private Behavior AbstractMarkDirtyOnSetProp { get; set; }
 
-        [InheritedContext]
+        [Context]
         private Behavior AbstractReconcileOnSetInheritedContext { get; set; }
 
-        [InheritedContext]
+        [Context]
         private Behavior AbstractMarkDirtyOnSetInheritedContext { get; set; }
 
         [State]
@@ -38,10 +38,10 @@ namespace FlexVerse.Test.Explorer.Tests
         [Prop]
         private EffectBehavior ConcreteMarkDirtyOnSetProp { get; set; }
 
-        [InheritedContext]
+        [Context]
         private EffectBehavior ConcreteReconcileOnSetInheritedContext { get; set; }
 
-        [InheritedContext]
+        [Context]
         private EffectBehavior ConcreteMarkDirtyOnSetInheritedContext { get; set; }
 
         protected override YogaMeasureFunc MeasureFunc =>

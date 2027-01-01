@@ -5,7 +5,7 @@ namespace FlexVerse.Test.Explorer.Showcases
 {
     public partial class RimRewindWindow : View
     {
-        [InheritedContext]
+        [Context]
         public Behavior<RimRewind> Session { get; set; }
         private RimRewind _screen;
 

@@ -1,25 +1,27 @@
 <!-- parents: @.frostline/graph/ss-widget-runtime.xml -->
 <m-inherited-context>
-  <purpose>Inherited context propagation: register providers in the tree, resolve consumers to the nearest ancestor provider with shadowing, and rebind consumers through the generated _Update{Prop}FromAncestor seam.</purpose>
+  <purpose>Inherited context propagation: register typed providers by property name and context type, resolve consumers to the nearest compatible ancestor provider with shadowing, fall back to a fresh StaticBehavior&lt;T&gt;, and invoke generated typed update callbacks with subscription cleanup.</purpose>
 
   <statements>
-    <manager-registration-rebinding>InheritedContextManager: provider registration, nearest-provider lookup, shadowing, consumer rebinding.</manager-registration-rebinding>
+    <manager-registration-rebinding>InheritedContextManager keys providers and consumers by property name and typeof(T): typed registration, nearest compatible provider lookup, shadowing, descendant notification, callback release and stale OnUpdate cleanup without reflection, type-name strings, method cache or generator knowledge.</manager-registration-rebinding>
     <consumer-seam-excluded>Emission of the consumer seam — owned by M-WIDGET-EMITTER (shared symbol, no cross parents).</consumer-seam-excluded>
-    <nearest-provider-shadowing>Lookup resolves to the nearest ancestor provider and shadows outer providers per s-widgets.inherited-context-shadowing.</nearest-provider-shadowing>
-    <rebinding-hook-call>Consumer rebinding calls the generated Widget._Update{Prop}FromAncestor (m-widget-emitter.ancestor-update-generation).</rebinding-hook-call>
-    <provider-registration-input>provider registration keyed by context type on a widget instance.</provider-registration-input>
-    <consumer-hook-input>consumer widget with generated _Update{Prop}FromAncestor hook.</consumer-hook-input>
-    <resolved-context-output>resolved nearest context value for a consumer.</resolved-context-output>
-    <consumer-property-mutation>Mutates consumer widget properties during rebinding.</consumer-property-mutation>
+    <nearest-provider-shadowing>Lookup resolves to the nearest ancestor provider with the same property name and context type T, shadows outer providers per s-widgets.inherited-context-shadowing, and otherwise yields a fresh StaticBehavior&lt;T&gt; fallback.</nearest-provider-shadowing>
+    <rebinding-hook-call>Consumer rebinding invokes the generated Widget._Update{Prop}FromAncestor callback registered as Action&lt;Behavior&lt;T&gt;&gt; through SubscribeConsumer&lt;T&gt; (m-widget-emitter.ancestor-update-generation).</rebinding-hook-call>
+    <provider-registration-input>provider registration keyed by property name and typeof(T) with a typed Behavior&lt;T&gt; or derived behavior on a widget instance.</provider-registration-input>
+    <consumer-hook-input>consumer widget with generated _Update{Prop}FromAncestor(Behavior&lt;T&gt;) hook and typed subscribe callback.</consumer-hook-input>
+    <resolved-context-output>resolved nearest context behavior of matching type for a consumer, or a fresh StaticBehavior&lt;T&gt; fallback.</resolved-context-output>
+    <consumer-property-mutation>Mutates consumer widget properties and releases stale update subscriptions during rebinding, resubscription, consumer-to-provider transition and teardown without touching foreign subscriptions.</consumer-property-mutation>
   </statements>
 
   <codemap>
 <![CDATA[
 * `InheritedContextManager(widgetTree)`
-* `InheritedContextManager.RegisterProvider(provider, propertyName, behavior)`
-* `InheritedContextManager.SubscribeConsumer(consumer, propertyName, typeName)`
-* `InheritedContextManager.ReleaseInheritedContext(widget, propertyName)`
-* `InheritedContextManager` -> `WidgetTree.TraverseAncestors` => nearest provider
+* `InheritedContextManager.RegisterProvider<T>(provider, propertyName, behavior : Behavior<T>)`
+* `InheritedContextManager.SubscribeConsumer<T>(consumer, propertyName, onUpdate : Action<Behavior<T>>)`
+* `InheritedContextManager.ReleaseInheritedContext<T>(widget, propertyName)`
+* `(propertyName, typeof(T))` => provider registry + consumer bindings
+* `InheritedContextManager` -> `WidgetTree.GetParentInstance` => nearest compatible provider
+* `InheritedContextManager` -> provider behavior | `new StaticBehavior<T>()` => `Action<Behavior<T>>`
 * `InheritedContextManager` -> `Widget._Update(Prop)FromAncestor` : shared generated symbol
 ]]>
   </codemap>

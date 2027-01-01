@@ -8,7 +8,7 @@ namespace FlexVerse.Test.Explorer.Showcases
     /// <summary>Continuous settings document, section anchors and scroll-driven navigation selection.</summary>
     public partial class RimRewindDocumentScrollView : ScrollView
     {
-        [InheritedContext]
+        [Context]
         public Behavior<RimRewind> Session { get; set; }
 
         [State]

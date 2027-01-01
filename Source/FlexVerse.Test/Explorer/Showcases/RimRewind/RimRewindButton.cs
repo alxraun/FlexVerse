@@ -58,7 +58,7 @@ namespace FlexVerse.Test.Explorer.Showcases
         [State]
         private Behavior<bool> Focused { get; set; } = false;
 
-        [InheritedContext]
+        [Context]
         public Behavior<RimRewind> Session { get; set; }
 
         private RimRewind _screen;

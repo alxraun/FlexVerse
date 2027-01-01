@@ -7,7 +7,7 @@ namespace FlexVerse.Test.Explorer.Showcases
 {
     public partial class RimRewindSettingReset : Widget
     {
-        [InheritedContext]
+        [Context]
         public Behavior<RimRewind> Session { get; set; }
 
         [Prop]

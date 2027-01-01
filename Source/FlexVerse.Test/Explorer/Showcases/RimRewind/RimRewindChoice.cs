@@ -22,7 +22,7 @@ namespace FlexVerse.Test.Explorer.Showcases
         [Prop]
         public Behavior<Action<int>> OnValueChange { get; set; }
 
-        [InheritedContext]
+        [Context]
         public Behavior<RimRewind> Session { get; set; }
         private RimRewind _screen;
 

@@ -17,9 +17,8 @@ namespace FlexVerse.SourceGenerators.Widgets.Extraction
         /// <summary>Defines the Fvp Attribute Full Name constant.</summary>
         public const string FvpAttributeFullName = "FlexVerse.FVPAttribute";
 
-        /// <summary>Defines the Inherited Context Attribute Full Name constant.</summary>
-        public const string InheritedContextAttributeFullName =
-            "FlexVerse.InheritedContextAttribute";
+        /// <summary>Defines the Context Attribute Full Name constant.</summary>
+        public const string ContextAttributeFullName = "FlexVerse.ContextAttribute";
 
         /// <summary>Performs the Try Resolve Kind operation.</summary>
         public static bool TryResolveKind(
@@ -36,12 +35,12 @@ namespace FlexVerse.SourceGenerators.Widgets.Extraction
                 kind = PropertyKind.State;
                 primaryAttribute = RoslynUtils.GetAttribute(propertySymbol, StateAttributeFullName);
             }
-            else if (HasInheritedContextAttribute(propertySymbol))
+            else if (HasContextAttribute(propertySymbol))
             {
                 kind = PropertyKind.InheritedContext;
                 primaryAttribute = RoslynUtils.GetAttribute(
                     propertySymbol,
-                    InheritedContextAttributeFullName
+                    ContextAttributeFullName
                 );
             }
             else if (HasPropAttribute(propertySymbol))
@@ -79,7 +78,7 @@ namespace FlexVerse.SourceGenerators.Widgets.Extraction
         private static bool HasFvpAttribute(ISymbol symbol) =>
             RoslynUtils.GetAttribute(symbol, FvpAttributeFullName) != null;
 
-        private static bool HasInheritedContextAttribute(ISymbol symbol) =>
-            RoslynUtils.GetAttribute(symbol, InheritedContextAttributeFullName) != null;
+        private static bool HasContextAttribute(ISymbol symbol) =>
+            RoslynUtils.GetAttribute(symbol, ContextAttributeFullName) != null;
     }
 }

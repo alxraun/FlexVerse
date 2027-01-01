@@ -91,7 +91,7 @@ namespace FlexVerse.Weaver
             public TypeReference? FvpAttribute { get; private set; }
 
             /// <summary>Gets or sets the inherited context attribute.</summary>
-            public TypeReference? InheritedContextAttribute { get; private set; }
+            public TypeReference? ContextAttribute { get; private set; }
 
             /// <summary>Gets or sets the compiler generated attribute.</summary>
             public TypeReference? CompilerGeneratedAttribute { get; private set; }
@@ -117,12 +117,8 @@ namespace FlexVerse.Weaver
                 TryImport("FlexVerse.StateAttribute", out var stateAttr, isOptional: true);
                 StateAttribute = stateAttr;
 
-                TryImport(
-                    "FlexVerse.InheritedContextAttribute",
-                    out var inheritedContextAttr,
-                    isOptional: true
-                );
-                InheritedContextAttribute = inheritedContextAttr;
+                TryImport("FlexVerse.ContextAttribute", out var contextAttr, isOptional: true);
+                ContextAttribute = contextAttr;
 
                 TryImport("FlexVerse.FVPAttribute", out var fvpAttr, isOptional: true);
                 FvpAttribute = fvpAttr;
@@ -363,7 +359,7 @@ namespace FlexVerse.Weaver
                     IsAttribute(attr, _context.PropAttribute)
                     || IsAttribute(attr, _context.StateAttribute)
                     || IsAttribute(attr, _context.FvpAttribute)
-                    || IsAttribute(attr, _context.InheritedContextAttribute)
+                    || IsAttribute(attr, _context.ContextAttribute)
                 );
             }
 

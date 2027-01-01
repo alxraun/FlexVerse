@@ -30,30 +30,30 @@ namespace FlexVerse.Test.Explorer.Tests
         [State]
         private EffectBehavior NonGenericConcreteState { get; set; }
 
-        [InheritedContext]
+        [Context]
         private Behavior<int> GenericAbstractInheritedContextProvider { get; set; } = 1;
 
-        [InheritedContext]
+        [Context]
         private TweenBehavior<int> GenericConcreteInheritedContextProvider { get; set; } =
             Animate.State(1);
 
-        [InheritedContext]
+        [Context]
         private Behavior NonGenericAbstractInheritedContextProvider { get; set; } = Effect.Create();
 
-        [InheritedContext]
+        [Context]
         private EffectBehavior NonGenericConcreteInheritedContextProvider { get; set; } =
             Effect.Create();
 
-        [InheritedContext]
+        [Context]
         private Behavior<int> GenericAbstractInheritedContextConsumer { get; set; }
 
-        [InheritedContext]
+        [Context]
         private TweenBehavior<int> GenericConcreteInheritedContextConsumer { get; set; }
 
-        [InheritedContext]
+        [Context]
         private Behavior NonGenericAbstractInheritedContextConsumer { get; set; }
 
-        [InheritedContext]
+        [Context]
         private EffectBehavior NonGenericConcreteInheritedContextConsumer { get; set; }
     }
 }

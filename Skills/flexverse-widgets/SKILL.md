@@ -14,7 +14,7 @@ description: Build or modify declarative RimWorld UI with FlexVerse. Use for IMG
 - Property tables give the name, `T` in `Behavior<T>` and the initial value on a mounted widget. Ordinary members and state are marked separately. Brace groups expand into individual names.
 - `Widget` supplies [layout](#layout) and [input](#input). `Tooltip`, `Disabled` and `OnClick` belong only to the widgets that list them. Wrap lambdas and method groups in `new Action(...)`, `new Action<T>(...)` or the matching `Func`.
 - A plain value assigned to `Behavior<T>` becomes an immediate behavior. Read `Value` for the current result. Set `Target` on owned state to change it. Assign a different behavior to change how it evolves.
-- Use `[Prop]` for inputs, `[State]` for local values and `[InheritedContext]` for shared ancestor values. A controlled input proposes edits through `OnValueChange`. The owner accepts an edit by updating its state.
+- Use `[Prop]` for inputs, `[State]` for local values and `[Context]` for shared ancestor values. A controlled input proposes edits through `OnValueChange`. The owner accepts an edit by updating its state.
 - Derive display values with `Select` or `Group.Combine`. Keep these functions pure. Store `Effect.Create` in state for side effects. An effect can run once per frame.
 - Use `Animate.To` for timed transitions, `Spring.State` for repeated retargeting and `Timeline.Create` for coordinated actions. The [Behaviors skill](../flexverse-behaviors/SKILL.md) covers replacement and lifecycle details.
 
@@ -25,7 +25,7 @@ description: Build or modify declarative RimWorld UI with FlexVerse. Use for IMG
 ```text
 [Prop] public Behavior<string> Title { get; set; } = "";
 [State] private Behavior<int> Count { get; set; } = 0;
-[InheritedContext] public Behavior<Color> Accent { get; set; }
+[Context] public Behavior<Color> Accent { get; set; }
 
 Key                   object              null (ordinary property)
 Children              WidgetList          empty
@@ -40,7 +40,7 @@ Virtual hooks
   BeginChildrenGUI(Rect calculatedRect, Rect viewport) → ChildrenGuiSpace
   EndChildrenGUI() → void
 
-Generator defaults for [Prop], [State], [InheritedContext]
+Generator defaults for [Prop], [State], [Context]
 Read site                            Replacement           Behavior.OnUpdate
 BuildRenderTree: pass property       reconcile children    —
 BuildRenderTree: read property.Value reconcile children    reconcile children
@@ -53,7 +53,7 @@ MeasureFunc: read property           mark layout dirty     mark layout dirty
 - `BuildRenderTree` runs on initial child construction and child reconciliation. A call to `FVUI.Render` alone does not force a rebuild. Keep builds free of side effects. Create persistent graphs in `OnMount` and release owned models in `OnUnmount`.
 - Dependency inference is static. It follows same-type nonvirtual instance helpers, skips lambda bodies in `BuildRenderTree` and does not track reads through arbitrary objects. Explicit `ReconcileOnSet`, `ReconcileOnUpdate`, `MarkDirtyOnSet` and `MarkDirtyOnUpdate` override inference. Plain `[FVP]` slots do not infer widget signals.
 - A `SemEquals` match retains the old behavior. Delegates with the same target and method can compare equal. Fresh closures and rebuilt `Select` or typed `Group.Combine` projections can cause replacement. Rebuild projections of replaceable props when needed. `Bind` follows the current instance only. `Watch` follows replacements.
-- For `[InheritedContext]`, a declaration initializer defines a provider. Omit it to consume the nearest provider with matching name and type. Without a provider the fallback is `StaticBehavior<T>` with `default(T)`. Put custom defaults on an outer provider. Assigning the property on a mounted instance registers a provider for descendants.
+- For `[Context]`, a declaration initializer defines a provider; `null`, `default`, `default()` and an omitted initializer leave a consumer. Providers and consumers are keyed by property name and context type `T`, and a consumer binds to the nearest compatible ancestor provider. Without a provider the consumer gets a fresh `StaticBehavior<T>` with `default(T)`. Put custom defaults on an outer provider. Assigning the property on a mounted instance registers a provider for descendants, releases its consumer binding and rebinds descendants.
 - Widget initialization assigns `def.{Prop} ?? fallback`: a declaration initializer is the fallback expression (cast to the property type); without one, `Behavior<T>` falls back to `StaticBehavior<T>`, `Behavior` to `NullBehavior.Instance` and a concrete type to `new Concrete()`. An initialized `TimelineBehavior` slot works directly; an uninitialized concrete type needs a parameterless constructor or C# reports the error. Assigning `null` later clears the slot. Ordinary [FVP models](../flexverse-behaviors/SKILL.md#fvp) can declare `TimelineBehavior` directly.
 - `OnGUI` receives a drawing rectangle in the current GUI scope. Call `base.OnGUI` to keep native drawing. The renderer scopes `GUI.matrix`. Save and restore any GUI or text state you change in `finally`, including `GUI.color`, `GUI.enabled`, `Text.Font` and `Text.Anchor`.
 
@@ -1423,7 +1423,7 @@ public partial class BatchPanel : View
     [Prop]
     public Behavior<Action[]> Steps { get; set; } = Array.Empty<Action>();
 
-    [InheritedContext]
+    [Context]
     public Behavior<Color> Accent { get; set; }
     private readonly BatchFlow flow = new();
 
@@ -1455,7 +1455,7 @@ public partial class BatchPanel : View
 ```csharp
 public partial class ThemeScope : View
 {
-    [InheritedContext]
+    [Context]
     public Behavior<Color> Accent { get; set; } = Color.cyan;
 }
 

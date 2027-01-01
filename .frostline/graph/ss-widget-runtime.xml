@@ -15,7 +15,7 @@
     <hit-testing-uses-previous-snapshot>Pointer hit testing uses the geometry and clip snapshots retained from the previous ProcessUI call.</hit-testing-uses-previous-snapshot>
     <renderer-orchestration-gui-scopes>WidgetRenderer owns render orchestration and GUI.matrix scopes; widgets provide native child-context hooks without concrete-type checks.</renderer-orchestration-gui-scopes>
     <keyed-identity-lifecycle-release>Matched keys retain instance identity across reconciliation; removed widgets release lifecycle resources and subscriptions.</keyed-identity-lifecycle-release>
-    <inherited-context-update-hook>InheritedContextManager uses generated Widget._Update{Prop}FromAncestor to update consumers.</inherited-context-update-hook>
+    <inherited-context-update-hook>InheritedContextManager invokes generated Widget._Update{Prop}FromAncestor registered as typed Action&lt;Behavior&lt;T&gt;&gt; through SubscribeConsumer&lt;T&gt;, keyed by property name and typeof(T).</inherited-context-update-hook>
     <keyed-engine-discovery>Active engines are keyed and discoverable through EngineRegistry.</keyed-engine-discovery>
     <geometry-publication-order>The engine publishes geometry after signals/layout; native child-transform changes request another publication before rendering descendants.</geometry-publication-order>
     <paint-order-zindex-reverse-hittest>Paint order is increasing sibling ZIndex with stable ties; hit testing examines the reverse order.</paint-order-zindex-reverse-hittest>

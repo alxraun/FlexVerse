@@ -23,7 +23,7 @@
 * `PropertyWeaver.Execute` -> `Widget.(Prop)` getter => `Widget._Get(Prop)`
 * `PropertyWeaver.Execute` -> `Widget.(Prop)` setter => `Widget._Set(Prop)`
 * `PropertyWeaver.Execute` -> `[FVP].(Prop)` => `_Get(Prop)` | `_Set(Prop)` (M-FLEXVERSE-PROPERTY)
-* `FvpAttribute` + `(PropAttribute|StateAttribute|InheritedContextAttribute)` => `IsTarget`
+* `FvpAttribute` + `(PropAttribute|StateAttribute|ContextAttribute)` => `IsTarget`
 * missing counterpart => build error
 ]]>
   </codemap>

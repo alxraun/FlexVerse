@@ -35,7 +35,7 @@ namespace FlexVerse.Test.Explorer.Tests
 
         public partial class IccpProvider : Widget
         {
-            [InheritedContext]
+            [Context]
             public Behavior<Color> Color { get; set; } = UnityEngine.Color.green;
 
             [Prop]
@@ -57,7 +57,7 @@ namespace FlexVerse.Test.Explorer.Tests
 
         public partial class IccpConsumer : Widget
         {
-            [InheritedContext]
+            [Context]
             public Behavior<Color> Color { get; set; }
 
             public override IEnumerable<Widget> BuildRenderTree()

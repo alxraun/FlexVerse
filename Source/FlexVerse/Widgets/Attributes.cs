@@ -40,7 +40,7 @@ namespace FlexVerse
 
     /// <summary>Marks a widget property as an inherited context provider and consumer.</summary>
     [AttributeUsage(AttributeTargets.Property, Inherited = true, AllowMultiple = false)]
-    public sealed class InheritedContextAttribute : FVPAttribute
+    public sealed class ContextAttribute : FVPAttribute
     {
         /// <summary>Requests reconciliation after property assignment.</summary>
         public bool ReconcileOnSet { get; set; }

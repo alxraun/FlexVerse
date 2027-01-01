@@ -18,7 +18,7 @@ namespace FlexVerse.Test.SourceGenerators
     /// FlexVerse.Test.Explorer (legacy fixtures)). Those classes stay as compile-time
     /// documentation fixtures; these tests run FlexVerseGenerator in-process
     /// over the same property shapes:
-    /// [Prop]/[State]/[InheritedContext] on Behavior/int,
+    /// [Prop]/[State]/[Context] on Behavior/int,
     /// TweenBehavior/int (generic concrete), Behavior (non-generic
     /// abstract) and EffectBehavior (non-generic concrete), plus the
     /// ReconcileOnSet/ReconcileOnUpdate/MarkDirtyOnSet/MarkDirtyOnUpdate
@@ -47,18 +47,18 @@ namespace FlexVerse.Test.SourceGenerators
                     [State] private Behavior NonGenericAbstractState { get; set; }
                     [State] private EffectBehavior NonGenericConcreteState { get; set; }
 
-                    [InheritedContext] private Behavior<int> GenericAbstractInheritedContextProvider { get; set; } = 1;
-                    [InheritedContext] private TweenBehavior<int> GenericConcreteInheritedContextProvider { get; set; } =
+                    [Context] private Behavior<int> GenericAbstractInheritedContextProvider { get; set; } = 1;
+                    [Context] private TweenBehavior<int> GenericConcreteInheritedContextProvider { get; set; } =
                         Animate.State(1);
-                    [InheritedContext] private Behavior NonGenericAbstractInheritedContextProvider { get; set; } =
+                    [Context] private Behavior NonGenericAbstractInheritedContextProvider { get; set; } =
                         Effect.Create();
-                    [InheritedContext] private EffectBehavior NonGenericConcreteInheritedContextProvider { get; set; } =
+                    [Context] private EffectBehavior NonGenericConcreteInheritedContextProvider { get; set; } =
                         Effect.Create();
 
-                    [InheritedContext] private Behavior<int> GenericAbstractInheritedContextConsumer { get; set; }
-                    [InheritedContext] private TweenBehavior<int> GenericConcreteInheritedContextConsumer { get; set; }
-                    [InheritedContext] private Behavior NonGenericAbstractInheritedContextConsumer { get; set; }
-                    [InheritedContext] private EffectBehavior NonGenericConcreteInheritedContextConsumer { get; set; }
+                    [Context] private Behavior<int> GenericAbstractInheritedContextConsumer { get; set; }
+                    [Context] private TweenBehavior<int> GenericConcreteInheritedContextConsumer { get; set; }
+                    [Context] private Behavior NonGenericAbstractInheritedContextConsumer { get; set; }
+                    [Context] private EffectBehavior NonGenericConcreteInheritedContextConsumer { get; set; }
                 }
             }
             """;
@@ -80,10 +80,10 @@ namespace FlexVerse.Test.SourceGenerators
                     [Prop(MarkDirtyOnSet = true)] private Behavior<int> AbstractMarkDirtyOnSetProp { get; set; }
                     [Prop(MarkDirtyOnUpdate = true)] private Behavior<int> AbstractMarkDirtyOnUpdateProp { get; set; }
 
-                    [InheritedContext(ReconcileOnSet = true)] private Behavior<int> AbstractReconcileOnSetInheritedContext { get; set; }
-                    [InheritedContext(ReconcileOnUpdate = true)] private Behavior<int> AbstractReconcileOnUpdateInheritedContext { get; set; }
-                    [InheritedContext(MarkDirtyOnSet = true)] private Behavior<int> AbstractMarkDirtyOnSetInheritedContext { get; set; }
-                    [InheritedContext(MarkDirtyOnUpdate = true)] private Behavior<int> AbstractMarkDirtyOnUpdateInheritedContext { get; set; }
+                    [Context(ReconcileOnSet = true)] private Behavior<int> AbstractReconcileOnSetInheritedContext { get; set; }
+                    [Context(ReconcileOnUpdate = true)] private Behavior<int> AbstractReconcileOnUpdateInheritedContext { get; set; }
+                    [Context(MarkDirtyOnSet = true)] private Behavior<int> AbstractMarkDirtyOnSetInheritedContext { get; set; }
+                    [Context(MarkDirtyOnUpdate = true)] private Behavior<int> AbstractMarkDirtyOnUpdateInheritedContext { get; set; }
 
                     [State(ReconcileOnSet = true)] private TweenBehavior<int> ConcreteReconcileOnSetState { get; set; }
                     [State(ReconcileOnUpdate = true)] private TweenBehavior<int> ConcreteReconcileOnUpdateState { get; set; }
@@ -95,10 +95,10 @@ namespace FlexVerse.Test.SourceGenerators
                     [Prop(MarkDirtyOnSet = true)] private TweenBehavior<int> ConcreteMarkDirtyOnSetProp { get; set; }
                     [Prop(MarkDirtyOnUpdate = true)] private TweenBehavior<int> ConcreteMarkDirtyOnUpdateProp { get; set; }
 
-                    [InheritedContext(ReconcileOnSet = true)] private TweenBehavior<int> ConcreteReconcileOnSetInheritedContext { get; set; }
-                    [InheritedContext(ReconcileOnUpdate = true)] private TweenBehavior<int> ConcreteReconcileOnUpdateInheritedContext { get; set; }
-                    [InheritedContext(MarkDirtyOnSet = true)] private TweenBehavior<int> ConcreteMarkDirtyOnSetInheritedContext { get; set; }
-                    [InheritedContext(MarkDirtyOnUpdate = true)] private TweenBehavior<int> ConcreteMarkDirtyOnUpdateInheritedContext { get; set; }
+                    [Context(ReconcileOnSet = true)] private TweenBehavior<int> ConcreteReconcileOnSetInheritedContext { get; set; }
+                    [Context(ReconcileOnUpdate = true)] private TweenBehavior<int> ConcreteReconcileOnUpdateInheritedContext { get; set; }
+                    [Context(MarkDirtyOnSet = true)] private TweenBehavior<int> ConcreteMarkDirtyOnSetInheritedContext { get; set; }
+                    [Context(MarkDirtyOnUpdate = true)] private TweenBehavior<int> ConcreteMarkDirtyOnUpdateInheritedContext { get; set; }
                 }
             }
             """;
@@ -116,8 +116,8 @@ namespace FlexVerse.Test.SourceGenerators
                     [Prop(ReconcileOnSet = true)] private Behavior AbstractReconcileOnSetProp { get; set; }
                     [Prop(MarkDirtyOnSet = true)] private Behavior AbstractMarkDirtyOnSetProp { get; set; }
 
-                    [InheritedContext(ReconcileOnSet = true)] private Behavior AbstractReconcileOnSetInheritedContext { get; set; }
-                    [InheritedContext(MarkDirtyOnSet = true)] private Behavior AbstractMarkDirtyOnSetInheritedContext { get; set; }
+                    [Context(ReconcileOnSet = true)] private Behavior AbstractReconcileOnSetInheritedContext { get; set; }
+                    [Context(MarkDirtyOnSet = true)] private Behavior AbstractMarkDirtyOnSetInheritedContext { get; set; }
 
                     [State(ReconcileOnSet = true)] private EffectBehavior ConcreteReconcileOnSetState { get; set; }
                     [State(MarkDirtyOnSet = true)] private EffectBehavior ConcreteMarkDirtyOnSetState { get; set; }
@@ -125,8 +125,8 @@ namespace FlexVerse.Test.SourceGenerators
                     [Prop(ReconcileOnSet = true)] private EffectBehavior ConcreteReconcileOnSetProp { get; set; }
                     [Prop(MarkDirtyOnSet = true)] private EffectBehavior ConcreteMarkDirtyOnSetProp { get; set; }
 
-                    [InheritedContext(ReconcileOnSet = true)] private EffectBehavior ConcreteReconcileOnSetInheritedContext { get; set; }
-                    [InheritedContext(MarkDirtyOnSet = true)] private EffectBehavior ConcreteMarkDirtyOnSetInheritedContext { get; set; }
+                    [Context(ReconcileOnSet = true)] private EffectBehavior ConcreteReconcileOnSetInheritedContext { get; set; }
+                    [Context(MarkDirtyOnSet = true)] private EffectBehavior ConcreteMarkDirtyOnSetInheritedContext { get; set; }
                 }
             }
             """;
@@ -437,7 +437,7 @@ namespace FlexVerse.Test.SourceGenerators
                 contextRegion
             );
             Assert.Contains(
-                "this.Engine.InheritedContextManager.RegisterProvider(this, \"GenericAbstractInheritedContextProvider\", @new);",
+                "this.Engine.InheritedContextManager.RegisterProvider<int>(this, nameof(GenericAbstractInheritedContextProvider), @new);",
                 contextRegion
             );
             Assert.Contains(
@@ -455,7 +455,7 @@ namespace FlexVerse.Test.SourceGenerators
 
             var deinitRegion = Region(generated, "DeinitInheritedContext");
             Assert.Contains(
-                "this.Engine.InheritedContextManager.ReleaseInheritedContext(this, \"GenericAbstractInheritedContextProvider\");",
+                "this.Engine.InheritedContextManager.ReleaseInheritedContext<int>(this, nameof(GenericAbstractInheritedContextProvider));",
                 deinitRegion
             );
         }
@@ -467,7 +467,7 @@ namespace FlexVerse.Test.SourceGenerators
 
             var initRegion = Region(generated, "InitInheritedContext");
             Assert.Contains(
-                "this.Engine.InheritedContextManager.SubscribeConsumer(this, \"GenericAbstractInheritedContextConsumer\", \"int\");",
+                "this.Engine.InheritedContextManager.SubscribeConsumer<int>(this, nameof(GenericAbstractInheritedContextConsumer), _UpdateGenericAbstractInheritedContextConsumerFromAncestor);",
                 initRegion
             );
 
@@ -478,7 +478,7 @@ namespace FlexVerse.Test.SourceGenerators
             );
 
             Assert.Contains(
-                "InheritedContextManager.RegisterProvider(this, \"GenericAbstractInheritedContextConsumer\"",
+                "InheritedContextManager.RegisterProvider<int>(this, nameof(GenericAbstractInheritedContextConsumer), @new);",
                 contextRegion
             );
         }

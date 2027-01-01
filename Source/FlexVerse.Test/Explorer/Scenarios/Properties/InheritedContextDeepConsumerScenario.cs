@@ -23,7 +23,7 @@ namespace FlexVerse.Test.Explorer.Tests
 
         public partial class IcdcParent : Widget
         {
-            [InheritedContext]
+            [Context]
             public Behavior<Color> Color { get; set; } = UnityEngine.Color.green;
 
             public override IEnumerable<Widget> BuildRenderTree()
@@ -42,7 +42,7 @@ namespace FlexVerse.Test.Explorer.Tests
 
         public partial class IcdcGrandchild : Widget
         {
-            [InheritedContext]
+            [Context]
             public Behavior<Color> Color { get; set; }
 
             public override IEnumerable<Widget> BuildRenderTree()

@@ -25,8 +25,12 @@ namespace FlexVerse.SourceGenerators.Widgets.Emitters
                 {
                     if (ic.IsOverride)
                         continue;
+                    if (ic.Reactivity.TriggersUpdate)
+                    {
+                        cb.Line($"this.Detach{ic.Name}ContextUpdate();");
+                    }
                     cb.Line(
-                        $"this.Engine.InheritedContextManager.ReleaseInheritedContext(this, \"{ic.Name}\");"
+                        $"this.Engine.InheritedContextManager.ReleaseInheritedContext<{ic.ContextTypeName}>(this, nameof({ic.Name}));"
                     );
                 }
             });

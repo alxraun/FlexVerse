@@ -15,7 +15,7 @@
     <lazy-behavior-subscription>A newly activated behavior subscribes to BehaviorUpdater lazily via OnStart and unsubscribes via OnComplete.</lazy-behavior-subscription>
     <nonpartial-diagnostic>A non-partial type using [FVP] reports FV0002 and generates nothing.</nonpartial-diagnostic>
     <widget-exclusion-predicate>FvpProvider uses its local IsWidget predicate to exclude Widget classes, preserving exclusive type ownership per ss-source-generators.one-pipeline-per-type.</widget-exclusion-predicate>
-    <attribute-family-root>FVPAttribute is the root of the reactive attribute family; [Prop]/[State]/[InheritedContext] subclass it (Attributes, M-WIDGET).</attribute-family-root>
+    <attribute-family-root>FVPAttribute is the root of the reactive attribute family; [Prop]/[State]/[Context] subclass it (Attributes, M-WIDGET).</attribute-family-root>
     <prop-change-logging>Generated setters log behavior state changes through FlexVerse.Log (prop.changed).</prop-change-logging>
     <typed-ref-surfaces>FVP generates IPropertyRef-compatible Refs, Bind and Watch surfaces, including typed Get/Set and slot Changing/Changed events. Behavior value types are resolved through the Behavior inheritance chain, independently of concrete class generic arity.</typed-ref-surfaces>
     <terminal-release-chain>The root FVP owner exposes idempotent terminal ReleaseFvp, inherited by derived owners: it marks the entire owner released, unregisters subscriptions once and invokes ReleaseBehaviors through virtual dispatch. Internal ReleaseBehaviors clears registered local slots and chains to the base; ReleaseBehavior resets only on final release. Generated reactive access after release throws ObjectDisposedException, including through base slots.</terminal-release-chain>
@@ -53,7 +53,7 @@
 * `FvpExtractor.Build` -> `FvpPropertyExtractor.Extract` -> `BehaviorReader.Read` -> `TypeIdentity`
 * `_Set(Prop)` -> `SemEquals` + `UnionWith` + `BehaviorRegistry.(Increment|Decrement)` => `BehaviorUpdater.(Subscribe|Unsubscribe)` + `Behavior.Activate` + `Behavior.Reset`
 * `FlexVerse.Log.Debug` => `M-FLEXVERSE-PROPERTY`
-* `FVPAttribute` : `Attribute` <= `(PropAttribute|StateAttribute|InheritedContextAttribute)`
+* `FVPAttribute` : `Attribute` <= `(PropAttribute|StateAttribute|ContextAttribute)`
 * `PropertyWeaver` => `FvpAttribute` redirect seam
 ]]>
   </codemap>

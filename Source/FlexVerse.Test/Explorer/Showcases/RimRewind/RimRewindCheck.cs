@@ -23,7 +23,7 @@ namespace FlexVerse.Test.Explorer.Showcases
         [State]
         private Behavior<(bool Value, int Revision)> Input { get; set; } = (false, 0);
 
-        [InheritedContext]
+        [Context]
         public Behavior<RimRewind> Session { get; set; }
 
         [State]

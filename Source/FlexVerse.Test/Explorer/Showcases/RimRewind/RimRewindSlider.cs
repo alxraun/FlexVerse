@@ -49,7 +49,7 @@ namespace FlexVerse.Test.Explorer.Showcases
         private const float FastFriction = 26f;
         private RimRewindSliderInput _nativeInput;
 
-        [InheritedContext]
+        [Context]
         public Behavior<RimRewind> Session { get; set; }
         private RimRewind _screen;
         public bool CanReceiveFocus => !Disabled.Value;

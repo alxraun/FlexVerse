@@ -32,16 +32,16 @@ namespace FlexVerse.Test.Explorer.Tests
         [Prop]
         private Behavior<int> AbstractMarkDirtyOnUpdateProp { get; set; }
 
-        [InheritedContext]
+        [Context]
         private Behavior<int> AbstractReconcileOnSetInheritedContext { get; set; }
 
-        [InheritedContext]
+        [Context]
         private Behavior<int> AbstractReconcileOnUpdateInheritedContext { get; set; }
 
-        [InheritedContext]
+        [Context]
         private Behavior<int> AbstractMarkDirtyOnSetInheritedContext { get; set; }
 
-        [InheritedContext]
+        [Context]
         private Behavior<int> AbstractMarkDirtyOnUpdateInheritedContext { get; set; }
 
         [State]
@@ -68,16 +68,16 @@ namespace FlexVerse.Test.Explorer.Tests
         [Prop]
         private TweenBehavior<int> ConcreteMarkDirtyOnUpdateProp { get; set; }
 
-        [InheritedContext]
+        [Context]
         private TweenBehavior<int> ConcreteReconcileOnSetInheritedContext { get; set; }
 
-        [InheritedContext]
+        [Context]
         private TweenBehavior<int> ConcreteReconcileOnUpdateInheritedContext { get; set; }
 
-        [InheritedContext]
+        [Context]
         private TweenBehavior<int> ConcreteMarkDirtyOnSetInheritedContext { get; set; }
 
-        [InheritedContext]
+        [Context]
         private TweenBehavior<int> ConcreteMarkDirtyOnUpdateInheritedContext { get; set; }
 
         protected override YogaMeasureFunc MeasureFunc =>
