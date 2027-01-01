@@ -55,21 +55,6 @@ namespace FlexVerse
             RegisterProviderCore(provider, new ContextKey(propertyName, typeof(T)), behavior);
         }
 
-        /// <summary>Registers a non-generic or derived behavior provider and notifies descendants.</summary>
-        public void RegisterProvider<TBehavior>(
-            Widget provider,
-            string propertyName,
-            TBehavior behavior
-        )
-            where TBehavior : Behavior
-        {
-            RegisterProviderCore(
-                provider,
-                new ContextKey(propertyName, typeof(TBehavior)),
-                behavior
-            );
-        }
-
         /// <summary>Registers a provider for an untyped Behavior context.</summary>
         public void RegisterProvider(Widget provider, string propertyName, Behavior behavior)
         {
@@ -91,21 +76,6 @@ namespace FlexVerse
                 consumer,
                 new ContextKey(propertyName, typeof(T)),
                 new ConsumerBinding<Behavior<T>>(onUpdate, () => new StaticBehavior<T>())
-            );
-        }
-
-        /// <summary>Binds a non-generic or derived behavior consumer to the nearest provider.</summary>
-        public void SubscribeConsumer<TBehavior>(
-            Widget consumer,
-            string propertyName,
-            Action<TBehavior> onUpdate
-        )
-            where TBehavior : Behavior
-        {
-            SubscribeConsumerCore(
-                consumer,
-                new ContextKey(propertyName, typeof(TBehavior)),
-                new ConsumerBinding<TBehavior>(onUpdate, CreateBehaviorFallback<TBehavior>)
             );
         }
 
@@ -133,12 +103,6 @@ namespace FlexVerse
         public void ReleaseInheritedContext(Widget widget, string propertyName)
         {
             ReleaseInheritedContextCore(widget, new ContextKey(propertyName, typeof(Behavior)));
-        }
-
-        private static Behavior CreateBehaviorFallback<TBehavior>()
-            where TBehavior : Behavior
-        {
-            return typeof(TBehavior) == typeof(Behavior) ? NullBehavior.Instance : null!;
         }
 
         private void RegisterProviderCore(Widget provider, ContextKey key, Behavior behavior)

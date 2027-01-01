@@ -30,7 +30,7 @@ namespace FlexVerse.SourceGenerators.Widgets.Emitters
                         cb.Line($"this.Detach{ic.Name}ContextUpdate();");
                     }
                     cb.Line(
-                        $"this.Engine.InheritedContextManager.ReleaseInheritedContext<{ic.ContextTypeName}>(this, nameof({ic.Name}));"
+                        $"this.Engine.InheritedContextManager.ReleaseInheritedContext{ic.ContextTypeArgument}(this, nameof({ic.Name}));"
                     );
                 }
             });

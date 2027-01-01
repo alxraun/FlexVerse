@@ -69,16 +69,20 @@ namespace FlexVerse.Test.Explorer.Tests
         private TweenBehavior<int> ConcreteMarkDirtyOnUpdateProp { get; set; }
 
         [Context]
-        private TweenBehavior<int> ConcreteReconcileOnSetInheritedContext { get; set; }
+        private TweenBehavior<int> ConcreteReconcileOnSetInheritedContext { get; set; } =
+            Animate.State(1);
 
         [Context]
-        private TweenBehavior<int> ConcreteReconcileOnUpdateInheritedContext { get; set; }
+        private TweenBehavior<int> ConcreteReconcileOnUpdateInheritedContext { get; set; } =
+            Animate.State(1);
 
         [Context]
-        private TweenBehavior<int> ConcreteMarkDirtyOnSetInheritedContext { get; set; }
+        private TweenBehavior<int> ConcreteMarkDirtyOnSetInheritedContext { get; set; } =
+            Animate.State(1);
 
         [Context]
-        private TweenBehavior<int> ConcreteMarkDirtyOnUpdateInheritedContext { get; set; }
+        private TweenBehavior<int> ConcreteMarkDirtyOnUpdateInheritedContext { get; set; } =
+            Animate.State(1);
 
         protected override YogaMeasureFunc MeasureFunc =>
             (node, width, widthMode, height, heightMode) =>

@@ -56,9 +56,9 @@ namespace FlexVerse.Test.SourceGenerators
                         Effect.Create();
 
                     [Context] private Behavior<int> GenericAbstractInheritedContextConsumer { get; set; }
-                    [Context] private TweenBehavior<int> GenericConcreteInheritedContextConsumer { get; set; }
+                    [Context] private Behavior<int> GenericConcreteInheritedContextConsumer { get; set; }
                     [Context] private Behavior NonGenericAbstractInheritedContextConsumer { get; set; }
-                    [Context] private EffectBehavior NonGenericConcreteInheritedContextConsumer { get; set; }
+                    [Context] private Behavior NonGenericConcreteInheritedContextConsumer { get; set; }
                 }
             }
             """;
@@ -95,10 +95,10 @@ namespace FlexVerse.Test.SourceGenerators
                     [Prop(MarkDirtyOnSet = true)] private TweenBehavior<int> ConcreteMarkDirtyOnSetProp { get; set; }
                     [Prop(MarkDirtyOnUpdate = true)] private TweenBehavior<int> ConcreteMarkDirtyOnUpdateProp { get; set; }
 
-                    [Context(ReconcileOnSet = true)] private TweenBehavior<int> ConcreteReconcileOnSetInheritedContext { get; set; }
-                    [Context(ReconcileOnUpdate = true)] private TweenBehavior<int> ConcreteReconcileOnUpdateInheritedContext { get; set; }
-                    [Context(MarkDirtyOnSet = true)] private TweenBehavior<int> ConcreteMarkDirtyOnSetInheritedContext { get; set; }
-                    [Context(MarkDirtyOnUpdate = true)] private TweenBehavior<int> ConcreteMarkDirtyOnUpdateInheritedContext { get; set; }
+                    [Context(ReconcileOnSet = true)] private TweenBehavior<int> ConcreteReconcileOnSetInheritedContext { get; set; } = Animate.State(1);
+                    [Context(ReconcileOnUpdate = true)] private TweenBehavior<int> ConcreteReconcileOnUpdateInheritedContext { get; set; } = Animate.State(1);
+                    [Context(MarkDirtyOnSet = true)] private TweenBehavior<int> ConcreteMarkDirtyOnSetInheritedContext { get; set; } = Animate.State(1);
+                    [Context(MarkDirtyOnUpdate = true)] private TweenBehavior<int> ConcreteMarkDirtyOnUpdateInheritedContext { get; set; } = Animate.State(1);
                 }
             }
             """;
@@ -125,8 +125,8 @@ namespace FlexVerse.Test.SourceGenerators
                     [Prop(ReconcileOnSet = true)] private EffectBehavior ConcreteReconcileOnSetProp { get; set; }
                     [Prop(MarkDirtyOnSet = true)] private EffectBehavior ConcreteMarkDirtyOnSetProp { get; set; }
 
-                    [Context(ReconcileOnSet = true)] private EffectBehavior ConcreteReconcileOnSetInheritedContext { get; set; }
-                    [Context(MarkDirtyOnSet = true)] private EffectBehavior ConcreteMarkDirtyOnSetInheritedContext { get; set; }
+                    [Context(ReconcileOnSet = true)] private EffectBehavior ConcreteReconcileOnSetInheritedContext { get; set; } = Effect.Create();
+                    [Context(MarkDirtyOnSet = true)] private EffectBehavior ConcreteMarkDirtyOnSetInheritedContext { get; set; } = Effect.Create();
                 }
             }
             """;

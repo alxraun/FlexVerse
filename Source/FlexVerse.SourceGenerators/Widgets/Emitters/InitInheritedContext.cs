@@ -26,7 +26,7 @@ namespace FlexVerse.SourceGenerators.Widgets.Emitters
                     if (ic.IsOverride)
                         continue;
                     cb.Line(
-                        $"this.Engine.InheritedContextManager.SubscribeConsumer<{ic.ContextTypeName}>(this, nameof({ic.Name}), {ic.AncestorHookName});"
+                        $"this.Engine.InheritedContextManager.SubscribeConsumer{ic.ContextTypeArgument}(this, nameof({ic.Name}), {ic.AncestorHookName});"
                     );
                 }
             });

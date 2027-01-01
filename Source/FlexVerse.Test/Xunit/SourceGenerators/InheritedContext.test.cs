@@ -55,9 +55,41 @@ namespace FlexVerse.Test.SourceGenerators
                         Effect.Create();
 
                     [Context] public Behavior<int> GenericAbstractConsumer { get; set; }
-                    [Context] public TweenBehavior<int> GenericConcreteConsumer { get; set; }
                     [Context] public Behavior NonGenericAbstractConsumer { get; set; }
-                    [Context] public EffectBehavior NonGenericConcreteConsumer { get; set; }
+                }
+            }
+            """;
+
+        private const string InvalidConsumerFixture = """
+            using FlexVerse;
+
+            namespace FVGen
+            {
+                public partial class InvalidConsumerWidget : Widget
+                {
+                    [Context] public TweenBehavior<int> Tween { get; set; }
+                    [Context(ReconcileOnSet = true)] public EffectBehavior Effect { get; set; }
+                    [Context(MarkDirtyOnUpdate = true)] public TweenBehavior<int> NullTween { get; set; } =
+                        null;
+                    [Context(ReconcileOnUpdate = true)] public EffectBehavior DefaultEffect { get; set; } =
+                        default;
+                }
+            }
+            """;
+
+        private const string ConcreteProviderFixture = """
+            using FlexVerse;
+
+            namespace FVGen
+            {
+                public partial class ConcreteProviderWidget : Widget
+                {
+                    [Context(ReconcileOnSet = true)] public TweenBehavior<int> Tween { get; set; } =
+                        Animate.State(1);
+                    [Context(MarkDirtyOnUpdate = true)] public EffectBehavior Effect { get; set; } =
+                        FlexVerse.Effect.Create();
+                    [Context(ReconcileOnUpdate = true)] public Behavior Untyped { get; set; } =
+                        FlexVerse.Effect.Create();
                 }
             }
             """;
@@ -142,58 +174,126 @@ namespace FlexVerse.Test.SourceGenerators
 
             var init = Region(generated, "InitInheritedContext");
             Assert.Contains(
-                "SubscribeConsumer<int>(this, nameof(GenericConcreteConsumer), _UpdateGenericConcreteConsumerFromAncestor);",
+                "SubscribeConsumer<int>(this, nameof(GenericAbstractConsumer), _UpdateGenericAbstractConsumerFromAncestor);",
                 init
             );
             Assert.Contains(
-                "SubscribeConsumer<Behavior>(this, nameof(NonGenericAbstractConsumer), _UpdateNonGenericAbstractConsumerFromAncestor);",
-                init
-            );
-            Assert.Contains(
-                "SubscribeConsumer<EffectBehavior>(this, nameof(NonGenericConcreteConsumer), _UpdateNonGenericConcreteConsumerFromAncestor);",
+                "SubscribeConsumer(this, nameof(NonGenericAbstractConsumer), _UpdateNonGenericAbstractConsumerFromAncestor);",
                 init
             );
 
             var context = Region(generated, "InheritedContext");
             Assert.Contains(
-                "protected void _UpdateGenericConcreteConsumerFromAncestor(Behavior<int> value)",
+                "protected void _UpdateGenericAbstractConsumerFromAncestor(Behavior<int> value)",
                 context
             );
-            Assert.Contains("_genericConcreteConsumer = value as TweenBehavior<int>;", context);
             Assert.Contains(
                 "protected void _UpdateNonGenericAbstractConsumerFromAncestor(Behavior value)",
                 context
             );
             Assert.Contains(
-                "protected void _UpdateNonGenericConcreteConsumerFromAncestor(EffectBehavior value)",
+                "protected void _UpdateGenericConcreteProviderFromAncestor(TweenBehavior<int> value)",
                 context
             );
+            Assert.Contains("_genericConcreteProvider = value;", context);
+            Assert.Contains(
+                "protected void _UpdateNonGenericConcreteProviderFromAncestor(EffectBehavior value)",
+                context
+            );
+            Assert.Contains("_nonGenericConcreteProvider = value;", context);
             Assert.Contains(
                 "RegisterProvider<int>(this, nameof(GenericConcreteProvider), @new);",
                 context
             );
             Assert.Contains(
-                "RegisterProvider<Behavior>(this, nameof(NonGenericAbstractProvider), @new);",
+                "RegisterProvider(this, nameof(NonGenericAbstractProvider), @new);",
                 context
             );
             Assert.Contains(
-                "RegisterProvider<EffectBehavior>(this, nameof(NonGenericConcreteProvider), @new);",
+                "RegisterProvider(this, nameof(NonGenericConcreteProvider), @new);",
                 context
             );
+            Assert.DoesNotContain(" as ", context);
 
             var deinit = Region(generated, "DeinitInheritedContext");
             Assert.Contains(
-                "ReleaseInheritedContext<int>(this, nameof(GenericConcreteConsumer));",
+                "ReleaseInheritedContext<int>(this, nameof(GenericConcreteProvider));",
                 deinit
             );
             Assert.Contains(
-                "ReleaseInheritedContext<Behavior>(this, nameof(NonGenericAbstractConsumer));",
+                "ReleaseInheritedContext(this, nameof(NonGenericConcreteProvider));",
                 deinit
             );
             Assert.Contains(
-                "ReleaseInheritedContext<EffectBehavior>(this, nameof(NonGenericConcreteConsumer));",
+                "ReleaseInheritedContext(this, nameof(NonGenericAbstractConsumer));",
                 deinit
             );
+        }
+
+        [Fact]
+        public void ConcreteContextConsumers_ReportFV0003WithReplacementSuggestion()
+        {
+            var result = GeneratorRunner.Run(InvalidConsumerFixture);
+            var diagnostics = result.Diagnostics.Where(d => d.Id == "FV0003").ToList();
+
+            Assert.Equal(4, diagnostics.Count);
+            Assert.All(diagnostics, d => Assert.Equal(DiagnosticSeverity.Error, d.Severity));
+            Assert.All(diagnostics, d => Assert.True(d.Location.IsInSource));
+
+            var tween = Assert.Single(diagnostics, d => d.GetMessage().Contains("'Tween'"));
+            Assert.Contains("'TweenBehavior<int>'", tween.GetMessage());
+            Assert.Contains("use 'Behavior<int>' instead", tween.GetMessage());
+            Assert.Equal(
+                "Tween",
+                tween.Location.SourceTree!.GetText().ToString(tween.Location.SourceSpan)
+            );
+
+            var effect = Assert.Single(diagnostics, d => d.GetMessage().Contains("'Effect'"));
+            Assert.Contains("'EffectBehavior'", effect.GetMessage());
+            Assert.Contains("use 'Behavior' instead", effect.GetMessage());
+
+            var nullTween = Assert.Single(
+                diagnostics,
+                d => d.GetMessage().Contains("'NullTween'")
+            );
+            Assert.Contains("use 'Behavior<int>' instead", nullTween.GetMessage());
+
+            var defaultEffect = Assert.Single(
+                diagnostics,
+                d => d.GetMessage().Contains("'DefaultEffect'")
+            );
+            Assert.Contains("use 'Behavior' instead", defaultEffect.GetMessage());
+
+            Assert.DoesNotContain("#region InheritedContext", result.GeneratedSource);
+        }
+
+        [Fact]
+        public void ConcreteContextProvidersWithArguments_RemainSupported()
+        {
+            var result = GeneratorRunner.Run(ConcreteProviderFixture);
+            result.AssertNoErrors();
+            Assert.DoesNotContain(result.Diagnostics, d => d.Id == "FV0003");
+            var generated = result.GeneratedSource;
+
+            var context = Region(generated, "InheritedContext");
+            Assert.Contains("RegisterProvider<int>(this, nameof(Tween), @new);", context);
+            Assert.Contains("RegisterProvider(this, nameof(Effect), @new);", context);
+            Assert.Contains(
+                "protected void _UpdateTweenFromAncestor(TweenBehavior<int> value)",
+                context
+            );
+            Assert.Contains("_tween = value;", context);
+            Assert.Contains(
+                "protected void _UpdateEffectFromAncestor(EffectBehavior value)",
+                context
+            );
+            Assert.Contains("_effect = value;", context);
+            Assert.DoesNotContain(" as ", context);
+
+            var deinit = Region(generated, "DeinitInheritedContext");
+            Assert.Contains("ReleaseInheritedContext<int>(this, nameof(Tween));", deinit);
+            Assert.Contains("ReleaseInheritedContext(this, nameof(Effect));", deinit);
+            Assert.Contains("ReleaseInheritedContext(this, nameof(Untyped));", deinit);
         }
 
         [Fact]

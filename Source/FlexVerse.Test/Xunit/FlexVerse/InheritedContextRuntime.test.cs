@@ -46,6 +46,39 @@ namespace FlexVerse.Test
                         yield break;
                     }
                 }
+
+                public partial class BranchProvider : Widget
+                {
+                    [Context(MarkDirtyOnUpdate = true)]
+                    public Behavior<int> Value { get; set; } = 1;
+
+                    public override IEnumerable<Widget> BuildRenderTree()
+                    {
+                        yield return new BranchConsumer();
+                    }
+                }
+
+                public partial class BranchConsumer : Widget
+                {
+                    [Context(MarkDirtyOnUpdate = true)]
+                    public Behavior<int> Value { get; set; }
+
+                    public override IEnumerable<Widget> BuildRenderTree()
+                    {
+                        yield return new BranchLeaf();
+                    }
+                }
+
+                public partial class BranchLeaf : Widget
+                {
+                    [Context(MarkDirtyOnUpdate = true)]
+                    public Behavior<int> Value { get; set; }
+
+                    public override IEnumerable<Widget> BuildRenderTree()
+                    {
+                        yield break;
+                    }
+                }
             }
             """;
 
@@ -130,6 +163,41 @@ namespace FlexVerse.Test
             Assert.Equal(1, foreignOnConsumerProviderCalls);
             Assert.True(registry.Decrement(consumerProviderValue));
             Assert.True(registry.Decrement(firstBehavior));
+        }
+
+        [Fact]
+        public void BehaviorConsumer_BecomesProviderWhenAssignedConcreteTweenBehavior()
+        {
+            var assembly = LazyFixture.Value;
+            var providerType = assembly.GetType("FVContextRuntime.BranchProvider")!;
+            var engine = new WidgetEngine("ctx_runtime_branch_" + Guid.NewGuid().ToString("N"));
+            var providerDefinition = Assert.IsAssignableFrom<Widget>(
+                Activator.CreateInstance(providerType)
+            );
+
+            engine.ProcessUI(providerDefinition, new Rect(0, 0, 100, 100));
+            var providerInstance = engine.GetRoot();
+            var consumerInstance = engine.GetChildren(providerInstance).Single();
+            var leafInstance = engine.GetChildren(consumerInstance).Single();
+
+            var rootBehavior = GetValue(providerInstance);
+            Assert.Same(rootBehavior, GetValue(consumerInstance));
+            Assert.Same(rootBehavior, GetValue(leafInstance));
+
+            var tween = Animate.State(30);
+            Assert.IsType<TweenBehavior<int>>(tween);
+            SetValue(consumerInstance, tween);
+
+            Assert.Same(tween, GetValue(consumerInstance));
+            Assert.Same(tween, GetValue(leafInstance));
+            Assert.Equal(Behavior.Lifecycle.Active, tween.State);
+
+            var nextRoot = new StaticBehavior<int> { Target = 40 };
+            SetValue(providerInstance, nextRoot);
+            Assert.Same(tween, GetValue(consumerInstance));
+            Assert.Same(tween, GetValue(leafInstance));
+
+            engine.Shutdown();
         }
 
         private static Behavior<int> GetValue(Widget instance)

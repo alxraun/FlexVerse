@@ -43,16 +43,8 @@ namespace FlexVerse.SourceGenerators.Widgets.Models
         /// <summary>Gets the type name.</summary>
         public string TypeName => Type.ConstructedName;
 
-        /// <summary>Gets the context type argument used for keying inherited context.</summary>
-        public string ContextTypeName => Type.IsGeneric ? Type.ArgName : Type.ConstructedName;
-
-        /// <summary>Gets the parameter type of the generated ancestor update hook.</summary>
-        public string ContextUpdateParameterType =>
-            Type.IsGeneric ? $"Behavior<{Type.ArgName}>" : TypeName;
-
-        /// <summary>Reports whether the generated ancestor update value must be cast to the property type.</summary>
-        public bool ContextUpdateRequiresCast =>
-            Type.IsGeneric && TypeName != $"Behavior<{Type.ArgName}>";
+        /// <summary>Gets the context method type argument suffix.</summary>
+        public string ContextTypeArgument => Type.IsGeneric ? $"<{Type.ArgName}>" : string.Empty;
 
         /// <summary>Gets the assignment.</summary>
         public string Assignment => Initializer.Assignment;

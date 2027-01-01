@@ -1,15 +1,15 @@
 <!-- parents: @.frostline/graph/ss-source-generators.xml -->
 <m-reactivity-analyzer>
-  <purpose>Static analysis stage of the widget generator: extract widget declarations and Build method bodies from the AST, infer reactivity flags, and report diagnostic rules including FV0001.</purpose>
+  <purpose>Static analysis stage of the widget generator: extract widget declarations and Build method bodies from the AST, infer reactivity flags, and report diagnostic rules including FV0001 and FV0003.</purpose>
 
   <statements>
     <roslyn-widget-extraction>Roslyn extraction of widget partial classes, properties and Build bodies.</roslyn-widget-extraction>
     <reactivity-flag-inference>Prop, State and InheritedContext properties use inferred reactivity flags unless explicitly overridden. ResolveReactivity always disables all four flags for FVP properties.</reactivity-flag-inference>
-    <diagnostic-rules-reporting>Diagnostic rule evaluation and reporting (FV0001 and siblings).</diagnostic-rules-reporting>
+    <diagnostic-rules-reporting>Diagnostic rule evaluation and reporting (FV0001 and siblings including FV0003 for concrete inherited-context consumer properties).</diagnostic-rules-reporting>
     <unsupported-analysis-cases>Interprocedural parameter data flow, delegate invocation, static helpers, virtual dispatch, base calls, calls through other receivers and helpers outside the analyzed declaring type.</unsupported-analysis-cases>
     <emission-owned-by-emitter>Source text emission — owned by M-WIDGET-EMITTER.</emission-owned-by-emitter>
     <inference-start-symbols>Reactivity inference starts at locally declared BuildRenderTree and MeasureFunc and identifies instance properties declared on the analyzed class by Roslyn symbol identity. Inherited properties without a local declaration are excluded.</inference-start-symbols>
-    <invalid-usage-diagnostic>Invalid reactive usage reports FV0001 with a location pointing at the offending syntax.</invalid-usage-diagnostic>
+    <invalid-usage-diagnostic>Invalid reactive usage reports FV0001 for non-partial widgets and FV0003 for [Context] consumers without initializers whose property type is neither Behavior&lt;T&gt; nor Behavior, with a suggested replacement and a location pointing at the offending property.</invalid-usage-diagnostic>
     <valid-widgets-zero-diagnostics>Valid widget declarations produce zero FV* diagnostics.</valid-widgets-zero-diagnostics>
     <extractor-resolves-overrides>PropertyExtractor resolves the original declaration through overridden symbols and records its containing type as SlotOwner.</extractor-resolves-overrides>
     <traversal-scope-and-termination>Analysis follows source-defined non-static, non-virtual, non-override methods and getters on the same declaring type through implicit or explicit this receivers, and directly called non-static local functions. Traversal has no depth limit and visits each symbol once per entry point to terminate recursive chains.</traversal-scope-and-termination>
@@ -18,7 +18,7 @@
     <all-branches-contribute>All branches of a visited body contribute dependencies without execution-path feasibility or alias analysis. For dependencies hidden from traversal, explicit flags on eligible widget properties can request reconciliation or measurement. These flags do not subscribe to changes inside external objects.</all-branches-contribute>
     <roslyn-syntax-semantic-models>compilation/partial classes: Roslyn syntax and semantic models.</roslyn-syntax-semantic-models>
     <widget-models-schema-external>widget models: schema owned by M-WIDGET-MODELS.</widget-models-schema-external>
-    <invalid-usage-diagnostics-output>diagnostics: FV0001 for invalid Widget declarations.</invalid-usage-diagnostics-output>
+    <invalid-usage-diagnostics-output>diagnostics: FV0001 for invalid Widget declarations; FV0003 for unsupported concrete [Context] consumer declarations.</invalid-usage-diagnostics-output>
   </statements>
 
   <codemap>
@@ -27,8 +27,9 @@
 * `HeaderExtractor.Extract` + `HierarchyExtractor.Extract` + `UsingExtractor.Extract` + `PropertyExtractor.Extract`
 * `AttributeReader.TryResolveKind` + `BehaviorReader` -> `PropertyKind.InheritedContext`
 * `ReactivityAnalyzer.(AnalyzeClassDefaults|Defaults|ResolveReactivity|UsageFacts)`
-* `DiagnosticEngine.Run` -> `IRule` -> `TypeMustBePartialRule.Check`
-* `DiagnosticRules` => FV0001
+* `DiagnosticEngine.Run` -> `IRule` -> `TypeMustBePartialRule.Check` | `ContextConsumerTypeRule.Check`
+* `DiagnosticRules` => FV0001 | FV0003
+* `ContextConsumerTypeRule.Check` -> `AttributeReader.TryResolveKind` + `BehaviorReader.Read` => FV0003
 * `WidgetExtractor.Build` + `ReactivityAnalyzer.ResolveReactivity` -> `WidgetModel` + `PropertyModel`
 ]]>
   </codemap>

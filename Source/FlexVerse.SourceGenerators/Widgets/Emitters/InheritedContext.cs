@@ -133,7 +133,7 @@ namespace FlexVerse.SourceGenerators.Widgets.Emitters
                 });
                 cb.Line();
                 cb.Line(
-                    $"this.Engine.InheritedContextManager.RegisterProvider<{prop.ContextTypeName}>(this, nameof({prop.Name}), @new);"
+                    $"this.Engine.InheritedContextManager.RegisterProvider{prop.ContextTypeArgument}(this, nameof({prop.Name}), @new);"
                 );
                 cb.Line("break;");
             });
@@ -149,7 +149,7 @@ namespace FlexVerse.SourceGenerators.Widgets.Emitters
             var modifier = prop.IsNew ? "new " : "";
 
             cb.Line(
-                $"protected {modifier}void {prop.AncestorHookName}({prop.ContextUpdateParameterType} value)"
+                $"protected {modifier}void {prop.AncestorHookName}({prop.TypeName} value)"
             );
             cb.Block(() =>
             {
@@ -159,14 +159,7 @@ namespace FlexVerse.SourceGenerators.Widgets.Emitters
                     cb.Line($"this.Detach{prop.Name}ContextUpdate();");
                 }
                 cb.Line($"{prop.FieldName}Changing?.Invoke();");
-                if (prop.ContextUpdateRequiresCast)
-                {
-                    cb.Line($"{prop.FieldName} = value as {prop.TypeName};");
-                }
-                else
-                {
-                    cb.Line($"{prop.FieldName} = value;");
-                }
+                cb.Line($"{prop.FieldName} = value;");
                 cb.Line($"{prop.FieldName}Changed?.Invoke();");
 
                 cb.Line("if (value is not null)");

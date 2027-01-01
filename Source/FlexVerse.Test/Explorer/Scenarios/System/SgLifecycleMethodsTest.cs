@@ -48,12 +48,12 @@ namespace FlexVerse.Test.Explorer.Tests
         private Behavior<int> GenericAbstractInheritedContextConsumer { get; set; }
 
         [Context]
-        private TweenBehavior<int> GenericConcreteInheritedContextConsumer { get; set; }
+        private Behavior<int> GenericConcreteInheritedContextConsumer { get; set; }
 
         [Context]
         private Behavior NonGenericAbstractInheritedContextConsumer { get; set; }
 
         [Context]
-        private EffectBehavior NonGenericConcreteInheritedContextConsumer { get; set; }
+        private Behavior NonGenericConcreteInheritedContextConsumer { get; set; }
     }
 }

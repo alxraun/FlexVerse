@@ -228,25 +228,17 @@ namespace FlexVerse.Test
         }
 
         [Fact]
-        public void NonGenericBehaviorContexts_AreKeyedByBehaviorType()
+        public void NonGenericBehaviorContext_UsesBehaviorKey()
         {
             var (tree, manager) = CreateContext("ctx_non_generic");
             var root = tree.CreateInstance(new TestWidget(), null);
             var child = CreateChild(tree, root);
 
             var effect = new EffectBehavior();
-            EffectBehavior? receivedEffect = null;
-            manager.RegisterProvider<EffectBehavior>(root, "Effect", effect);
-            manager.SubscribeConsumer<EffectBehavior>(
-                child,
-                "Effect",
-                value => receivedEffect = value
-            );
-            Assert.Same(effect, receivedEffect);
-
             Behavior? receivedBehavior = null;
-            manager.SubscribeConsumer<Behavior>(child, "Effect", value => receivedBehavior = value);
-            Assert.IsType<NullBehavior>(receivedBehavior);
+            manager.RegisterProvider(root, "Effect", effect);
+            manager.SubscribeConsumer(child, "Effect", value => receivedBehavior = value);
+            Assert.Same(effect, receivedBehavior);
         }
     }
 }

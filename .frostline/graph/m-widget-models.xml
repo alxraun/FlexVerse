@@ -4,7 +4,7 @@
 
   <statements>
     <widget-and-structure-models>WidgetModel and StructureModel: widget identity, hierarchy, usings, members.</widget-and-structure-models>
-    <property-model-verdicts>PropertyModel with PropertyKind, Reactivity flags and InheritedContext provider/consumer role by initializer: per-property analysis verdict.</property-model-verdicts>
+    <property-model-verdicts>PropertyModel with PropertyKind, Reactivity flags and InheritedContext provider/consumer role by initializer; consumers are restricted to Behavior&lt;T&gt; or Behavior while providers may use concrete behavior types: per-property analysis verdict.</property-model-verdicts>
     <type-identity-initializer>TypeIdentity and Initializer: type reference and construction description.</type-identity-initializer>
     <extraction-owned-elsewhere>Extraction of models from source — owned by M-REACTIVITY-ANALYZER.</extraction-owned-elsewhere>
     <consumption-owned-elsewhere>Consumption of models into generated code — owned by M-WIDGET-EMITTER.</consumption-owned-elsewhere>

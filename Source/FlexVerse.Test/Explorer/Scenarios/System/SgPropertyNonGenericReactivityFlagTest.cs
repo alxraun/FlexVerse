@@ -39,10 +39,12 @@ namespace FlexVerse.Test.Explorer.Tests
         private EffectBehavior ConcreteMarkDirtyOnSetProp { get; set; }
 
         [Context]
-        private EffectBehavior ConcreteReconcileOnSetInheritedContext { get; set; }
+        private EffectBehavior ConcreteReconcileOnSetInheritedContext { get; set; } =
+            Effect.Create();
 
         [Context]
-        private EffectBehavior ConcreteMarkDirtyOnSetInheritedContext { get; set; }
+        private EffectBehavior ConcreteMarkDirtyOnSetInheritedContext { get; set; } =
+            Effect.Create();
 
         protected override YogaMeasureFunc MeasureFunc =>
             (node, width, widthMode, height, heightMode) =>

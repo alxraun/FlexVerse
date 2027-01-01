@@ -14,7 +14,10 @@ namespace FlexVerse.SourceGenerators.Widgets.Diagnostics
         /// <summary>Initializes a new instance of the DiagnosticEngine class.</summary>
         public DiagnosticEngine()
         {
-            _rules = ImmutableArray.Create<IRule<INamedTypeSymbol>>(new TypeMustBePartialRule());
+            _rules = ImmutableArray.Create<IRule<INamedTypeSymbol>>(
+                new TypeMustBePartialRule(),
+                new ContextConsumerTypeRule()
+            );
         }
 
         /// <summary>Performs the Run operation.</summary>
